@@ -1,0 +1,33 @@
+{
+  "mode": "observed",
+  "archive": "data/behavior_dataset_scale_v5r_two_body_j2",
+  "ledger": "data/verified_groups.csv",
+  "prefix_csv": "data/prefix.csv",
+  "upstream_provenance": "data/upstream_provenance.json",
+  "degradation": "clean",
+  "max_age_s": 180,
+  "output": "outputs/observed",
+  "horizon_s": 1800,
+  "anchor_seconds": [
+    1800,
+    3600,
+    5400,
+    7200,
+    9000
+  ],
+  "variant": "full",
+  "regularization_C": [
+    0.1,
+    1,
+    10
+  ],
+  "alpha": 0.1,
+  "top_k": 2,
+  "seed": 2026,
+  "support_weights": [
+    0
+  ],
+  "support_csv": "data/support.csv",
+  "support_provenance": "data/support_provenance.json",
+  "budget_kmps": 0.06
+}

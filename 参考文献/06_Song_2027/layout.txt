@@ -1,0 +1,1076 @@
+===== PDF PAGE 001 =====
+
+                                                                      Acta Astronautica 251 (2027) 675–689
+
+
+                                                                   Contents lists available at ScienceDirect
+
+
+                                                                         Acta Astronautica
+                                                        journal homepage: www.elsevier.com/locate/actaastro
+
+
+Research paper
+
+Data-driven reachable-set-based receding-horizon adaptive dynamic
+programming for proximity operations of non-cooperative targetsI
+Shuo Song a , Peng Shi a                    ,∗, Qi Li b
+a
+  School of Astronautics, Beihang University, Key Laboratory of Spacecraft Design Optimization & Dynamic Simulation Technologies, Ministry of
+Education, Beijing, 100191, China
+b
+  Xi’an Modern Control Technology Research Institute, Xi’an, Shaanxi, 710072, China
+
+
+
+ARTICLE               INFO                                ABSTRACT
+
+Keywords:                                                 This paper proposes an online learning adaptive control method that integrates data-driven reachable domain
+Non-cooperative target approaching                        evolution with receding-horizon adaptive dynamic programming (RHADP) to address the challenges posed
+Data-driven reachable domain                              by incomplete state information and unknown dynamics model parameters of the non-cooperative target.
+Receding-horizon control
+                                                          Firstly, a data-driven evolutionary approach based on matrix zonotopes is developed to over-approximate
+Neural adaptive control
+                                                          and propagate the short-term reachable trajectory set of the target solely from measured trajectory data,
+Adaptive learning rate
+                                                          thereby completely eliminating the dependence on precise dynamic model parameters. Secondly, the reachable
+                                                          domain evolution mechanism is embedded into the RHADP-based online neural adaptive control framework.
+                                                          By introducing predicted reachable states as prior information, active learning and sample expansion of
+                                                          future states are enabled, effectively enriching the training sample diversity available to neural network
+                                                          approximators under information-limited conditions. Finally, a novel smoothed performance-guided AdaBound
+                                                          (SPA) optimization algorithm is proposed, by integrating performance feedback guidance into the adaptive
+                                                          learning rate adjustment while suppressing oscillations and premature convergence through a smoothing
+                                                          mechanism, improving the stability and convergence performance of neural networks (NNs). The simulation
+                                                          results demonstrate that the proposed method achieves enhanced robustness, learning efficiency, and control
+                                                          performance in non-cooperative target approaching scenarios.
+
+
+
+1. Introduction                                                                                control scheme to deal with fixed-time rendezvous problem, guaran-
+                                                                                               teeing convergence within a predefined time bound under any initial
+    With the rapid growth of on-orbit technology, the number of non-                           conditions [8]. Sun et al. proposed an adaptive backstepping control
+cooperative space targets has increased significantly, including non-                          scheme for spacecraft rendezvous and proximity operations, effectively
+functional spacecraft, space debris, and maneuver-capable spacecraft                           suppressing external disturbances with input saturation and full-state
+[1,2]. In particular, maneuver-capable non-cooperative targets pose                            constraints [9]. To address external disturbance and model parameter
+substantial challenges to safe proximity operations due to their un-                           uncertainties, Li et al. introduced an extended state observer and a slid-
+predictable and potentially adversarial behaviors [3]. Consequently,                           ing mode controller to solve the attitude and orbit coupling rendezvous
+safe proximity operations with non-cooperative targets have become                             and docking problem of spacecraft [10].
+a critical enabling technology for on-orbit servicing, active debris re-                           Subsequently, optimal control and planning strategies were in-
+moval, and space security assurance [4,5]. Early research on proximity
+                                                                                               troduced into PRO, among which model predictive control (MPC)
+operation has primarily focused on cooperative or weakly uncertain
+                                                                                               has emerged as a representative optimal control approach [11]. By
+targets. Under the assumption of accurate dynamics model, robust
+                                                                                               performing rolling-horizon optimization, MPC explicitly incorporates
+control strategies, such as sliding mode control [6] and active distur-
+                                                                                               state and control constraints, improving the safety and flexibility of
+bance rejection control [7], have been extensively applied to suppress
+                                                                                               the system [12]. Dong et al. proposed a stable-by-design and safety-
+orbital perturbations, external disturbance, and actuator deviations.
+                                                                                               guaranteed MPC framework for autonomous rendezvous and docking
+For instance, Hu et al. proposed a non-singular sliding mode–based
+
+
+ I This work was supported by the Joint Fund of the National Natural Science Foundation of China (Grant No. U23B6002) and the National Key Laboratory of
+Space Intelligent Control (Grant No. HTKJ2024KL502008).
+  ∗ Corresponding author.
+    E-mail addresses: songshuo1234@126.com (S. Song), shipeng@buaa.edu.cn (P. Shi), liqi_nwpu@126.com (Q. Li).
+
+https://doi.org/10.1016/j.actaastro.2026.10.013
+Received 13 March 2026; Received in revised form 15 September 2026; Accepted 11 October 2026
+Available online 22 October 2026
+0094-5765/© 2026 IAA. Published by Elsevier Ltd. All rights are reserved, including those for text and data mining, AI training, and similar technologies.
+
+===== PDF PAGE 002 =====
+
+S. Song et al.                                                                                                                Acta Astronautica 251 (2027) 675–689
+
+
+with a tumbling target under the line-of-sight constraint [13]. Wang              et al. developed a data-driven reachability analysis framework, taking
+et al. developed a MPC-based strategy for close-proximity maneuvering             into account measurement noise, external disturbance, and unknown
+of the spacecraft to avoid collision against a rotating target, where an          maneuver [36]. Based on the Koopman operator, a data-driven reach-
+expanded ellipsoid is introduced to describe the keep-out zone [14].              ability verification framework was proposed in [37], enabling rigorous
+However, the MPC method relies on the accurate system dynamics                    reachability verification without requiring an explicit motion model. In
+model, only exhibiting robustness and optimality under small-scale                general, data-driven reachable domains directly utilize measured or ob-
+disturbances and uncertainties [15]. In scenarios involving the non-              served trajectory data to extrapolate the future motion range, describe
+cooperative target, MPC may suffer from degraded robustness and loss              uncertainty propagation, and maintain computational efficiency.
+of optimality when dealing with unpredictable maneuvering behavior,
+                                                                                      This paper presents a method for proximity operations with ma-
+incomplete information, and unmodeled disturbances of the target
+                                                                                  neuverable non-cooperative spacecraft. The proposed work aims at
+spacecraft [16].
+                                                                                  solving the challenges of external disturbances and unknown model
+    In recent years, with the development of computing power and
+                                                                                  parameters by integrating reachable set analysis with receding-horizon
+machine learning theory, adaptive dynamic programming (ADP) and
+its NNs-based realization have attracted increasing attention [17,18].            control, thereby achieving an approximation of the optimal solution.
+Owing to the powerful universal approximation capability of NNs,                  The specific contributions of this work are summarized as follows:
+ADP enables online learning of approximate optimal control policies,                  1. Considering the incomplete information of non-cooperative space
+alleviating the effect of model uncertainties [19]. An optimal impul-             target, a data-driven evolutionary method is introduced to
+sive control framework based on ADP for spacecraft rendezvous was                 over-approximate the short-term reachable trajectory set. The reach-
+proposed in [20], where NNs were employed to approximate the value                able domain is directly constructed and propagated from measured
+function and derive near-optimal impulse sequences in an online man-              trajectory data using matrix zonotopes, avoiding the reliance on explicit
+ner. Ma et al. investigated a finite-horizon approximate optimal attitude         dynamics model parameters.
+control approach for ultra-low-orbit Earth orbit satellites, in which                 2. By embedding reachable domain evolution into a RHADP online
+an online learning strategy was adopted to accommodate external                   neural adaptive control framework, an active learning strategy for
+disturbances, actuator faults, and actuator saturation [21]. Li et al.            future trajectory states is established. Predicted future reachable states
+proposed an ADP-based optimal control framework for the reconfigu-                are actively exploited to enrich the sample diversity available to the
+ration of chained tethered satellite formations, in which a disturbance           NNs approximator, rather than relying solely on historical data.
+observer was introduced to estimate model uncertainties and external
+                                                                                      3. A smoothed performance-guided AdaBound algorithm is pro-
+disturbances in the present of actuator limitations [22]. However,
+                                                                                  posed for adaptive learning rate adjustment. A smoothing mechanism
+conventional ADP methods rely on integral reinforcement or historical
+                                                                                  is employed to avoid oscillations and premature convergence, thereby
+samples to approximate the value function [23], leading to potentially
+                                                                                  improving training stability and convergence.
+limited learning efficiency and stability. To address these limitations,
+RHADP has been developed, which significantly improves adaptability                   This paper is organized as follows: Section 2 introduces the problem
+to complex non-cooperative target maneuvers by incorporating rolling              formulation and preliminaries. The reachable domain analysis is given
+prediction and online update mechanisms [24,25].                                  in Section 3. The RHADP based on NNs approximator is presented in
+    However, the inherent challenge associated with the receding-                 Section 4. Section 5 provides the SPA adaptive learning rate method.
+horizon mechanism is predicting the future maneuvering behaviors and              Four numerical simulation scenarios are presented in Section 6. Finally,
+reachable state sets of the target [26]. Existing research typically rely         conclusion is drawn in Section 7.
+on parameter identification or Kalman filtering techniques to infer the
+maneuvering behavior of the target by estimating the weights in its
+                                                                                  2. Problem formulation and preliminaries
+payoff function [27–29]. Such methods, however, generally require
+prior knowledge or an assumption regarding the structure of the
+target’s payoff function, which imposes significant limitations [30]. To          2.1. Notations
+overcome these limitations, the reachable domain method were devel-
+oped, enabling the construction of the set of all possible future states.            In this article, the following symbol definitions are standardized for
+Without relying on explicit assumptions or prior information about the            ease of description. R denotes the set of real numbers. R𝑚×𝑛 and R𝑛
+target’s payoff function, possible future state sets can be extrapolated.         represent 𝑚 × 𝑛-dimensional real matrices and 𝑛-dimensional Euclidean
+By exploiting the bang–bang control principle, analytical reachable
+                                                                                  space. 𝐼𝑛 ∈ R𝑛×𝑛 denotes the 𝑛 × 𝑛-dimensional identity matrix. For
+set boundaries was investigated for spacecraft relative motion safety
+                                                                                  any vector 𝒙 ∈ R𝑛 , ‖𝒙‖ represents the Euclidean norm of 𝒙. For a
+analysis under bounded thrust constraints in [31]. Xue et al. derived
+                                                                                  matrix ∀𝑨 ∈ R𝑚×𝑛 , 𝑨T and 𝑨−1 denote the transpose and the inverse,
+the reachable domain of a spacecraft under a single impulsive maneu-
+                                                                                  respectively. ‖𝑨‖ represents the induced 2-norm (spectral norm).
+ver, providing closed-form or structured analytical characterizations
+of the attainable state set [32]. Based on the minimum-time trajec-
+tories, a sampling-based rapid reachable-set approximation method                 2.2. Coordinate frames
+for low-thrust spacecraft operating in complex two-body and cislunar
+dynamical environments was proposed in [33]. The finite energy
+                                                                                      The following coordinate frames are adopted for spacecraft rel-
+reachable sets were enclosed by optimal ellipsoidal approximation
+                                                                                  ative motion modeling throughout this paper. The ECI frame 𝑖 =
+method in [34], significantly reduces the complexity of reachable                 {                  }
+domain computation. The above reachable domain research methods                     𝑂𝑖 , 𝑥𝑖 , 𝑦𝑖 , 𝑧𝑖 is centered at the mass center of the Earth, 𝑂𝑖 𝑥𝑖 axis is
+generally assume that the system dynamics model is accurately known,              along the direction of the vernal equinox, 𝑂𝑖 𝑧𝑖 axis is aligned with
+constructing the state reachable set through analytical or numerical              the north pole. The Hill’s coordinate system (also known as Local
+                                                                                                                                        {               }
+approaches, such as polyhedral or ellipsoids. Considering the presence            Vertical Local Horizontal, LVLH frame) 𝐿 = 𝑂𝐿 , 𝑥𝐿 , 𝑦𝐿 , 𝑧𝐿 , with
+of the uncertainty of the model and external disturbance, researchers             its origin located at the center of mass of the reference spacecraft,
+have explored data-driven approaches for reachable domain analysis.               𝑂𝐿 𝑥𝐿 axis points radially from the center of the Earth to the reference
+Devonport et al. presented a data-driven reachability analysis ap-                spacecraft, 𝑂𝐿 𝑦𝐿 axis is aligned with the velocity direction of the
+proach based on Christoffel functions, constructing approximations of             reference spacecraft (tangential), 𝑂𝐿 𝑧𝐿 is perpendicular to the orbital
+reachable sets directly from sampled trajectory data [35]. Alanwar                plane, forming a right-handed coordinate system [38,39].
+
+                                                                            676
+
+===== PDF PAGE 003 =====
+
+S. Song et al.                                                                                                                                                      Acta Astronautica 251 (2027) 675–689
+
+
+
+
+                                                     Fig. 1. Block diagram of the proposed control scheme and simulation scenarios.
+
+
+2.3. System dynamics model                                                                                      relative motion model of two spacecraft in 𝐿 during the mission can
+                                                                                                                be expressed as [42]
+   The relative translational dynamics of two spacecraft described in                                           𝑿̇ 𝑝 = 𝐴𝑝 𝑿 𝑝 + 𝐵𝑝 𝒖𝑝 + 𝒅 𝑝
+𝑖 can be written as:                                                                                                                                                                               (4)
+                                                                                                                𝑿̇ 𝑡 = 𝐴𝑡 𝑿 𝑡 + 𝐵𝑡 𝒖𝑡 + 𝒅 𝑡
+                      𝜇 ′         𝜇      𝒅 ′𝑝   𝒖′𝑝  𝒅′  𝒖′                                                        The control objective of this paper is to design an adaptive learning-
+𝒓̈ ′𝑝 − 𝒓̈ ′𝑡 = −           𝒓𝑝 + ′ 𝒓′𝑡 +      +     − 𝑡 − 𝑡                                       (1)
+                    ‖𝒓𝑝 ‖
+                      ′   3     ‖𝒓𝑡 ‖3   𝑚𝑝 𝑚𝑝 𝑚𝑡 𝑚𝑡                                                            based policy for non-cooperative target approaching in the presence
+                                                                                                                of unknown dynamics model parameters and external disturbance,
+where 𝜇 is the gravitational constant, 𝒓′𝑝 ∈ R3 and 𝒓′𝑡 ∈ R3 are the                                            ensuring that the learning performance remains uniformly ultimately
+position vectors of the pursuer and the target with respect to 𝑖 , 𝑚𝑝                                          bounded.
+and 𝑚𝑡 are the mass of two spacecrafts, 𝒖′𝑝 ∈ R3 , 𝒖′𝑡 ∈ R3 , 𝒅 ′𝑝 ∈ R3
+and 𝒅 ′𝑡 ∈ R3 denote the control force and external disturbance of the                                          3. Data-driven reachable domain analysis
+pursuer and the target.
+    Under the assumptions that the reference spacecraft follows a circu-                                        Definition 1. Given a center 𝑐𝑍 ∈ R𝑛 and generator matrix 𝐺𝑍 =
+                                                                                                                  (1)        (𝛾)
+lar or near-circular Keplerian orbit with approximately constant angu-                                          [𝑔𝑍   , … , 𝑔𝑍   ] ∈ R𝑛×𝛾 with 𝛾 ∈ N, the zonotope is defined as
+lar velocity, the relative distances and velocities remain small compared                                                                   ∑
+                                                                                                                                            𝛾
+                                                                                                                                                         (𝑖) (𝑖)
+with the orbital radius and velocity, and higher-order gravitational                                            𝑍 = {𝑧 ∈ R𝑛 |𝑧 = 𝑐𝑍 +             𝛽 (𝑖) 𝑔𝑍  , 𝛽 ∈ [−1, 1]} =< 𝑐𝑍 , 𝐺𝑍 >             (5)
+terms and unmodeled effects are included in lumped disturbances, the                                                                        𝑖=1
+
+relative motion of the pursuer and the non-cooperative target can be                                            The basic operations of zonotopes, including the Minkowski sum, fol-
+described by the Clohessy–Wiltshire equations in 𝐿 [40]                                                        low the results in [43].
+
+𝑥̈ = 3𝑛2 𝑥 + 2𝑛𝑦̇ + 𝑢𝑥 + 𝑑𝑥                                                                                     Definition 2. Given a center matrix 𝐶𝑀 ∈ R𝑛×𝑇 and generator matrices
+                                                                                                                         (1)        (𝛾)                     (𝑖)
+𝑦̈ = −2𝑛𝑥̇ + 𝑢𝑦 + 𝑑𝑦                                                                              (2)           𝐺̃ 𝑀 = [𝐺𝑀   , … , 𝐺𝑀   ] ∈ R𝑛×(𝑇 ×𝛾) with 𝐺𝑀   ∈ R𝑛×𝑇 and 𝛾 ∈ N, the Matrix
+𝑧̈ = −𝑛2 𝑧 + 𝑢𝑧 + 𝑑𝑧                                                                                            zonotope is defined as
+                                                                                                                                                   ∑
+                                                                                                                                                   𝛾
+where 𝒓 = [𝑥, 𝑦, 𝑧]T ∈ R3 is the relative position between the pur-                                             𝑀 = {𝑚 ∈ R𝑛×𝑇 |𝑚 = 𝐶𝑀 +                         (𝑖) (𝑖)
+                                                                                                                                                         𝛽 (𝑖) 𝐺𝑀  , 𝛽 ∈ [−1, 1]} =< 𝐶𝑀 , 𝐺̃ 𝑀 >    (6)
+suer/target spacecraft and the reference spacecraft, 𝒖 = [𝑢𝑥 , 𝑢𝑦 , 𝑢𝑧 ]T ∈                                                                        𝑖=1
+R3 is the control inputs, 𝒅 = [0, 0, 0, 𝑑𝑥 , 𝑑𝑦 , 𝑑𝑧 ]T ∈ R6 is the external                                       By discretization, the system state of the target Eq. (4) can be
+                                                √
+disturbance with respect to 𝐿 , and 𝑛 = 𝜇∕‖𝒓′𝑟 ‖3 , 𝒓𝑟 is the position                                         written as
+vectors of the reference spacecraft [41].                                                                       𝑿 𝑡 (𝑘 + 1) = 𝑨𝑡𝑑 𝑿 𝑡 (𝑘) + 𝑩 𝑡𝑑 𝒖𝑡 (𝑘) + 𝒅 𝑡 (𝑘)                                   (7)
+    Define 𝑿 = [𝑥, 𝑦, 𝑧, 𝑥,    ̇ T ∈ R6 , Eq. (2) can be written as
+                         ̇ 𝑦,̇ 𝑧]
+                                                                                                                                                   𝑇
+                                                                                                                where 𝑨𝑡𝑑 = 𝑒𝑨𝑡 𝑇 , 𝑩 𝑡𝑑 = ∫0 𝑒𝑨𝑡 (𝑇 −𝑠) 𝐵𝑡 d𝑠. Due to uncertainty, the initial
+𝑿̇ = 𝑨𝑿 + 𝑩𝒖 + 𝒅                                                                                  (3)           state of the target reachable domain extrapolation is described as a
+                                                                                                                bounded initial state set with 𝑿 𝑡 (0) ∈ 𝑋0 .
+where
+
+  ⎡ 0               0    0      1        0      0⎤       ⎡0        0     0⎤                                     Assumption 1. The external disturbance 𝒅 𝑡 (𝑘) is bounded, which sat-
+  ⎢ 0               0    0      0        1      0⎥       ⎢0        0     0⎥                                     isfies 𝒅 𝑡 (𝑘) ∈ 𝒁 𝑑 =< 𝑐𝑍𝑑 , 𝐺𝑍𝑑 >⊂ R6 [44,45].
+  ⎢                                               ⎥      ⎢                 ⎥
+    0               0    0      0        0      1⎥        0        0     0⎥
+𝑨=⎢ 2                                               ,𝑩 = ⎢
+  ⎢3𝑛               0    0      0        2𝑛     0⎥       ⎢1        0     0⎥                                     Assumption 2. From an engineering standpoint, the control input 𝒖𝑡 (𝑘)
+  ⎢ 0               0    0     −2𝑛       0      0⎥⎥      ⎢0        1     0⎥⎥
+  ⎢                                                      ⎢                                                      is bounded, satisfying 𝒖𝑡 (𝑘) ∈ 𝒁 𝑢 =< 𝑐𝑍𝑢 , 𝐺𝑍𝑢 >∈ R3 [46].
+  ⎣ 0               0   −𝑛2     0        0      0⎦       ⎣0        0     1⎦
+For the pursuer and the target, their states are represented as 𝑿 𝑝 =                                           Definition 3. After 𝑁 time steps, the reachable domain 𝑹𝑁 , with input
+[𝑥𝑝 , 𝑦𝑝 , 𝑧𝑝 , 𝑥̇ 𝑝 , 𝑦̇ 𝑝 , 𝑧̇ 𝑝 ]T ∈ R6 , 𝑿 𝑡 = [𝑥𝑡 , 𝑦𝑡 , 𝑧𝑡 , 𝑥̇ 𝑡 , 𝑦̇ 𝑡 , 𝑧̇ 𝑡 ]T ∈ R6 , and the         𝒖𝑡 (𝑘) ∈ 𝒁 𝑢 , external disturbance 𝒅 𝑡 (𝑘) ∈ 𝑍𝑑 , initial state 𝑿 𝑡 (0) ∈ 𝑋0
+
+                                                                                                          677
+
+===== PDF PAGE 004 =====
+
+S. Song et al.                                                                                                                         Acta Astronautica 251 (2027) 675–689
+
+
+
+
+                 Fig. 2. Time responses of relative position error.                                   Fig. 3. Time responses of relative velocity error.
+
+
+
+(∀𝑘 = 0, 1, … , 𝑁 − 1), and available data sequences 𝑫 = {𝑿 𝑡 , 𝑼 𝑡− }, can
+be written as
+𝑹𝑁 = {𝑿 𝑡 (𝑘) ∈ R6 |𝑿 𝑡 (𝑘 + 1) = 𝑨𝑡𝑑 𝑿 𝑡 (𝑘) + 𝑩 𝑡𝑑 𝒖𝑡 (𝑘) + 𝒅 𝑡 (𝑘),
+                                                                           (8)
+ 𝒖𝑡 (𝑘) ∈ 𝒁 𝑢 , 𝒅 𝑡 (𝑘) ∈ 𝒁 𝑑 , 𝑿 𝑡 (0) ∈ 𝑋0 , ∀𝑘 = 0, 1, 2, … , 𝑁 − 1}
+where
+      [               ]          [                 ]        [              ]
+𝑿 𝑡 = 𝑋𝑡 (0)...𝑋𝑡 (𝑁) , 𝑿 𝑡+ = 𝑋𝑡 (1)...𝑋𝑡 (𝑁) , 𝑿 𝑡− = 𝑋𝑡 (0)...𝑋𝑡 (𝑁 − 1) ,
+        [                 ]        [                     ]
+𝑼 𝑡− = 𝑢𝑡 (0)...𝑢𝑡 (𝑁 − 1) , 𝒅 𝑡− = 𝒅 𝑡 (0)...𝒅 𝑡 (𝑁 − 1) ,
+                                                                           (9)
+                               ̃ 𝑀 >. Due to measurement noise, mul-
+and 𝒅 𝑡− ∈ 𝑴 𝑑 , 𝑴 𝑑 =< 𝑪 𝑀𝑑 , 𝑮   𝑑
+tiple system matrices [𝐴𝑡𝑑 , 𝐵𝑡𝑑 ] are consistent with the data satisfying
+Eq. (7). All possible system matrices [𝐴𝑡𝑑 , 𝐵𝑡𝑑 ] are contained in the set
+𝑴 𝛴 ∈ R6×9 , it has
+
+𝑴 𝛴 = (𝑿 𝑡+ − 𝑴 𝑑 )𝑯                                                      (10)
+
+and 𝐻 is satisfied                                                                                 Fig. 4. Time responses of the pursuer’s control input.
+
+                 T
+[𝑿 𝑡− ,   𝑼 𝑡− ] 𝑯 = 𝑰                                                    (11)
+
+This set compactly characterizes all linear dynamics consistent with the
+noisy measurements and the assumed disturbance bound. Let 0 denote
+the initial relative state uncertainties set, the data-driven reachable set
+𝑹̂ 𝑘 is recursively computed as
+
+̂ 𝑘+1 = 𝑀𝛴 (𝑹
+𝑹           ̂ 𝑘 × 𝒁𝑢) + 𝒁𝑑 ,           ̂ 0 = 0
+                                       𝑹                                  (12)
+
+    This recursion propagates the state-input set to the zonotope
+through the entire set of data-consistent models. Due to the matrix
+                                                                  ̂ 𝑘 is
+of the real system [𝐴𝑡𝑑 , 𝐵𝑡𝑑 ] ∈ 𝑀𝛴 , the obtained reachable set 𝑹
+guaranteed to be an over-approximation of the model-based reachable
+set 𝑹𝑘 at each time step [43].
+
+4. Receding-horizon adaptive dynamic programming
+
+    This article studies the proximity operations control problem of the
+pursuer spacecraft approaching the non-cooperative target. In order
+to quantify the optimal control performance of the pursuing party, a                                    Fig. 5. Time responses of the target’s states.
+discrete rolling time-domain cost function was constructed, and the
+optimization objective of the controller is to minimize the cost function
+during the approach process. After N-step prediction, the cost function                where 𝒓(𝑷 (𝑖), 𝒖𝑝 (𝑖)) = 𝑷 T (𝑖)𝑸𝑷 (𝑖)+𝒖T𝑝 (𝑖)𝑹𝒖𝑝 (𝑖), 𝑷 (𝑖) = 𝑿 𝑝 (𝑖)−arg min𝑿 ∈𝑹̂
+                                                                                                                                                                      𝑡    𝑖
+can be described as [47]                                                               ‖𝑿 𝑝 (𝑖) − 𝑿 𝑡 (𝑖)‖ ∈ R6 the relative state between the pursuer and the
+                      ∑
+                     𝐾+𝑁−1                                                             closest point in the reachable set of the target 𝑹        ̂ 𝑖 . 𝑸 ∈ R6×6 and 𝑹 ∈
+𝐽𝑝 (𝑷 (𝐾), 𝐾) =              𝒓(𝑷 (𝑖), 𝒖𝑝 (𝑖)) + 𝜆𝑽 𝑓 (𝑷 (𝐾 + 𝑁))          (13)
+                                                                                       R3×3 are positive definite matrices representing weight coefficients;
+                      𝑖=𝐾
+
+
+                                                                                 678
+
+===== PDF PAGE 005 =====
+
+S. Song et al.                                                                                                                           Acta Astronautica 251 (2027) 675–689
+
+
+
+
+Fig. 6. Time responses of the pursuer’s optimal weight estimation under
+                                                                                   Fig. 9. Time responses of the pursuer’s learning rate under RHDD-SPA.
+RHMD-SPA.
+
+
+
+                                                                                 𝜆 ∈ (0, 1) is the discount factor; 𝑽 𝑓 (𝑷 (𝐾 + 𝑁)) = 𝑷 T (𝐾 + 𝑁)𝑸𝑷 (𝐾 + 𝑁)
+                                                                                 is the terminal cost function in step K.
+                                                                                     To obtain the optimal control force 𝒖∗𝑝 , a discrete one-step cost-to-go
+                                                                                 function  is constructed
+
+                                                                                 𝐽𝑝∗ (𝑷 (𝐾), 𝐾) = 𝑚𝑖𝑛 (𝑷 (𝐾), 𝒖𝑝 (𝐾))                                                   (14)
+                                                                                                    𝒖𝑝 (𝐾)
+
+                                                                                 and
+
+                                                                                 𝒖∗𝑝 (𝐾) = 𝑎𝑟𝑔 𝑚𝑖𝑛 (𝑷 (𝐾), 𝒖𝑝 (𝐾))                                                      (15)
+                                                                                                 𝒖𝑝 (𝐾)
+
+
+                                                                                 (𝑷 (𝐾), 𝒖𝑝 (𝐾)) = 𝒓(𝑷 (𝐾), 𝒖𝑝 (𝐾)) + 𝜆𝐽𝑝 (𝑷 (𝐾 + 1), 𝐾 + 1)                            (16)
+
+                                                                                 Remark 1. The formulation in Eq. (16) follows the finite-horizon
+                                                                                 dynamic programming under a receding-horizon framework, justified
+                                                                                 by the recursive principle of dynamic programming in [48]. On the
+                                                                                 premise that value function is accurately approximated and the system
+                                                                                 dynamics have sufficient predictability within the prediction range, it
+                                                                                 can significantly reduce computational complexity while maintaining
+Fig. 7. Time responses of the pursuer’s optimal weight estimation under          near optimal performance.
+RHDD-SPA.
+                                                                                     The control input is continuous and the value function is differen-
+                                                                                 tiable, a stationary condition of the one-step cost-to-go function can be
+                                                                                 obtained by minimizing  with respect to 𝒖𝑝 (𝐾).
+
+                                                                                 𝜕𝐻(𝑷 (𝐾), 𝒖𝑝 (𝐾))            𝜕𝒓(𝑷 (𝐾), 𝒖𝑝 (𝐾))        𝜕𝐽𝑝 (𝑷 (𝐾 + 1), 𝐾 + 1) 𝜕𝑷 (𝐾 + 1)
+                                                                                                          =                       +𝜆
+                                                                                       𝜕𝒖𝑝 (𝐾)                    𝜕𝒖𝑝 (𝐾)                   𝜕𝑷 (𝐾 + 1)         𝜕𝒖𝑝 (𝐾)
+                                                                                                                                  𝜕𝐽𝑝 (𝑷 (𝐾 + 1), 𝐾 + 1)
+                                                                                                          = 2𝑹𝒖𝑝 (𝐾) + 𝜆𝑩 T𝑝
+                                                                                                                            𝑑           𝜕𝑷 (𝐾 + 1)
+                                                                                                          = 2𝑹𝒖𝑝 (𝐾) + 𝜆𝑩 T𝑝 ∇𝑷 𝐽𝑝 (𝑷 (𝐾 + 1), 𝐾 + 1)
+                                                                                                                              𝑑
+
+                                                                                                          =0
+                                                                                                                                                                         (17)
+
+                                                                                 Then, the receding-horizon approximate optimal control strategy can
+                                                                                 be obtained
+                                                                                            1
+                                                                                 𝒖∗𝑝 (𝐾) = − 𝜆𝑹−1 𝑩 T𝑝 ∇𝑷 𝐽𝑝 (𝑷 (𝐾 + 1), 𝐾 + 1)                    (18)
+                                                                                            2         𝑑
+
+                                                                                 For the system in Eq. (18), obtaining an exact analytical solution is
+                                                                                 computationally prohibitive. To enable adaptive online learning of the
+                                                                                 optimal control law, an ADP algorithm with a critic network structure
+   Fig. 8. Time responses of the pursuer’s learning rate under RHMD-SPA.         is introduced to approximate the optimal value function
+
+                                                                                 𝐽𝑝∗ (𝑷 (𝐾 + 1), 𝐾 + 1) = 𝑾 ∗T 𝜻(𝐾) + 𝜖(𝐾)                                               (19)
+                                                                                           ∗
+                                                                                 where 𝑾       ∈ R𝑛 is the ideal weight, 𝜻(𝐾) is a set of basis functions, and
+                                                                                 𝝐(𝐾) is the NNs approximation error.
+
+                                                                           679
+
+===== PDF PAGE 006 =====
+
+S. Song et al.                                                                                                                                   Acta Astronautica 251 (2027) 675–689
+
+
+
+
+                                                                    Fig. 10. Time responses of the target’s reachable sets.
+
+
+
+Remark 2. Under the framework of receding-horizon online learn-                                      vector 𝑾̂ (𝐾) yields
+ing, the cost function should be described as 𝐽𝑝 (𝑷 (𝐾 + 1), 𝐾 + 1) =
+𝑾 ∗T 𝜻(𝐾 + 1). However, due to unknown disturbance and maneuvering                                   𝜕𝐿(𝐾)
+                                                                                                                = 𝛿(𝐾)
+                                                                                                                       𝜕𝛿(𝐾)
+                                                                                                                               + 𝜅 𝑾̂ (𝐾)
+behavior, the accurate future state 𝑷 (𝐾 + 1) and 𝜻(𝐾 + 1) are un-                                   𝜕 𝑾̂ (𝐾)         𝜕 𝑾̂ (𝐾)                                                 (25)
+predictable. To ensure feasibility, the cost function at time 𝐾 + 1 is                                          = 𝛿(𝐾)𝝍(𝐾) + 𝜅 𝑾̂ (𝐾)
+approximated by the current available state basis function at time 𝐾 in
+Eq. (19) [49,50].                                                                                    According to the loss function, the NN weights are adaptively updated
+    Although the system is discretized in time, the basis functions                                  along the negative gradient direction as
+are continuous and differentiable with respect to the relative state
+𝑷 (𝐾). The receding-horizon approximate optimal control strategy 𝒖∗𝑝                                                     𝜕𝐿(𝐾)
+                                                                                                     𝛥𝑾̂ (𝐾) = −𝛼𝑡 (𝐾)
+in Eq. (18) can be rewritten as                                                                                          𝜕 𝑾̂ (𝐾)                                              (26)
+                                                                                                                         [                   ]
+           1           (                  )                                                                     = −𝛼𝑡 (𝐾) 𝛿(𝐾)𝝍(𝐾) + 𝜅 𝑾̂ (𝐾)
+𝒖∗𝑝 (𝐾) = − 𝜆𝑹−1 𝑩 T𝑝 ∇𝑷 𝜻(𝐾)𝑾 ∗ + ∇𝑷 𝜖(𝐾)                                              (20)
+           2         𝑑
+
+                                                                                                     A scale normalization parameter ℎ0 (𝐾) = 1+𝝍(𝐾)1 T 𝝍(𝐾) ∈ (0, 1] is
+Since 𝑾 is unknown, an approximate weight 𝑾̂ is designed to estimate
+                                                                                                     introduced to adapt the learning rate to the magnitude of the feature
+the ideal weight, and the weight approximation error is written as
+̃ (𝐾) = 𝑾 ∗ − 𝑾̂ (𝐾). The approximation of 𝒖𝑝 is denoted by                                          vector, which mitigates excessively large weight updates caused by
+𝑾
+                                                                                                     abrupt variations in the loss function. Accordingly, Eq. (26) can be
+            1                                                                                        reformulated as
+𝒖̂ 𝑝 (𝐾) = − 𝜆𝑹−1 𝑩 T𝑝 ∇𝑷 𝜻(𝐾)𝑾̂ (𝐾)                                                    (21)
+            2         𝑑
+                                                                                                                      [                         ]
+To construct the loss function of the NNs, the Bellman error is computed                             𝛥𝑾̂ (𝐾) = −𝛼𝑡 (𝐾) ℎ0 (𝐾)𝛿(𝐾)𝝍(𝐾) + 𝜅 𝑾̂ (𝐾)                               (27)
+as (𝐾 = 1, 2, … , 𝑁)
+                                                                                                     Substituting Eq. (22) into Eq. (27) yields
+𝛿(𝐾) = 𝒓(𝑷 (𝐾), 𝒖̂ 𝑝 (𝐾)) + 𝜆𝐽̂𝑝 (𝑷 (𝐾 + 1), 𝐾 + 1) − 𝐽̂𝑝 (𝑷 (𝐾), 𝐾)
+                                                                                                                       [                        ]
+      = 𝒓(𝑷 (𝐾), 𝒖̂ 𝑝 (𝐾)) + 𝜆𝐽̂𝑝 (𝑷 (𝐾 + 1), 𝐾 + 1) − 𝐽̂𝑝 (𝑷 (𝐾), 𝐾)                                𝛥𝑾̂ (𝐾) = −𝛼𝑡 (𝐾) ℎ0 (𝐾)𝛿(𝐾)𝝍(𝐾) + 𝜅 𝑾̂ (𝐾)
+                                                                                                                       [     (                       )                ]
+        − 𝒓(𝑷 (𝐾), 𝒖∗𝑝 (𝐾)) − 𝜆𝐽𝑝∗ (𝑷 (𝐾 + 1), 𝐾 + 1) + 𝐽𝑝∗ (𝑷 (𝐾), 𝐾)                                       = −𝛼𝑡 (𝐾) ℎ0 (𝐾) −𝝍 T (𝐾)𝑾̃ (𝐾) + 𝜖𝑒 (𝐾) 𝝍(𝐾) + 𝜅 𝑾̂ (𝐾)
+                                T            T
+      = 𝒓(𝑷 (𝐾), 𝒖̂ 𝑝 (𝐾)) + 𝜆𝑾̂ (𝐾)𝜻(𝐾) − 𝑾̂ (𝐾)𝜻(𝐾 − 1)                                                            [                                                    ]
+                                                                                                             = 𝛼𝑡 (𝐾) ℎ0 (𝐾)𝝍(𝐾)𝝍 T (𝐾)𝑾
+                                                                                                                                       ̃ (𝐾) − ℎ0 (𝐾)𝜖𝑒 (𝐾)𝝍(𝐾) − 𝜅 𝑾̂ (𝐾)
+        − 𝒓(𝑷 (𝐾), 𝒖∗𝑝 (𝐾)) − 𝜆𝑾 ∗T (𝐾)𝜻(𝐾) − 𝜆𝜖(𝐾) + 𝑾 ∗T (𝐾)𝜻(𝐾 − 1) + 𝜖(𝐾 − 1)
+
+      = 𝒖̂ T𝑝 (𝐾)𝑹𝒖̂ 𝑝 (𝐾) − 𝒖∗T     ∗       ̃
+                                                 T                                                                                                                             (28)
+                              𝑝 (𝐾)𝑹𝒖𝑝 (𝐾) − 𝑾 (𝐾)(𝜆𝜻(𝐾) − 𝜻(𝐾 − 1)) − 𝜆𝜖(𝐾) + 𝜖(𝐾 − 1)
+            T ̃ (𝐾) + 𝜖𝑒 (𝐾)
+      = −𝝍 (𝐾)𝑾
+                                                                                                     Assumption 3. The approximation error of the NN 𝜖(𝐾) and recon-
+                                                                                        (22)         struction error 𝜖𝑒 (𝐾) satisfy ‖𝜖(𝐾)‖ ≤ 𝜖̄ and ‖𝜖𝑒 (𝐾)‖ ≤ 𝜖̄𝑒 , where 𝜖̄ and
+                                                                                                     𝜖̄𝑒 are positive scalar constants [22].
+where 𝜖𝑒 (𝐾) is reconstruction error [23], 𝝍(𝐾) = 𝜆𝜻(𝐾) − 𝜻(𝐾 − 1). By
+linearizing the basis functions around 𝑷 (𝐾 − 1)
+                                                                                                     Assumption 4. The optimal weight 𝑾 ∗ is bounded with ‖𝑾 ∗ ‖ ≤ 𝑊̄ ,
+𝝍(𝐾) = 𝜆𝜻(𝐾) − 𝜻(𝐾 − 1)                                                                              where 𝑊̄ is an unknown positive constant [23].
+        [
+     = 𝜆 𝜻(𝐾 − 1) + ∇𝑷 𝜻(𝐾 − 1)(𝑷 (𝐾) − 𝑷 (𝐾 − 1))
+                               ]                                                        (23)         Assumption 5. There exists a positive constant 𝜓̄ such that the regres-
+     + O(‖𝑷 (𝐾) − 𝑷 (𝐾 − 1)‖2 ) − 𝜻(𝐾 − 1)
+                                                                                                     sor vector satisfies [51,52]
+        ≈ (𝜆 − 1)𝜻(𝐾 − 1) + 𝜆∇𝑷 𝜻(𝐾 − 1) (𝑷 (𝐾) − 𝑷 (𝐾 − 1))
+
+where (‖𝑷 (𝐾)−𝑷 (𝐾 −1)‖2 ) is a second-order small term. Accordingly,                               ‖𝝍(𝐾)‖ ≤ 𝜓̄                                                               (29)
+a 𝐿2 regularization loss function is constructed as
+                                                                                                     Theorem 1. Considering the discrete-time dynamic system governed by
+           1 2      1                                                                                Eq. (7) under Assumptions 1–5, the data-driven reachable domain defined
+𝐿(𝐾) =       𝛿 (𝐾) + 𝜅‖𝑾̂ (𝐾)‖2                                                         (24)
+           2        2                                                                                in Eq. (12), the proposed RHADP optimal control scheme in Eq. (21), and
+where 𝜅 > 0 is a regularization weighting parameter. Taking the                                      the adaptive weight update law in Eq. (27) guarantees that the Bellman error
+derivative of the loss function 𝐿(𝐾) with respect to the critic weight                               𝛿(𝐾) and approximation error 𝑾  ̃ (𝐾) are uniformly ultimately bounded.
+
+
+                                                                                               680
+
+===== PDF PAGE 007 =====
+
+S. Song et al.                                                                                                                        Acta Astronautica 251 (2027) 675–689
+
+
+Proof. According to Eq. (28), it can be obtained                                               𝑚(𝐾)
+                                                                                    𝑚(𝐾)
+                                                                                    ̂    =                                                                          (42)
+                                                                                              1 − 𝛽1𝐾
+ ̃ (𝐾) = 𝑾
+𝛥𝑾       ̃ (𝐾 + 1) − 𝑾
+                     ̃ (𝐾)
+                                                                                               𝑣(𝐾)
+       = −𝑾 (𝐾 + 1) + 𝑾̂ (𝐾)
+           ̂                                                                        𝑣(𝐾)
+                                                                                    ̂    =                                                                          (43)
+                                                                                             1 − 𝛽2𝐾
+          = −𝛥𝑾̂ (𝐾)
+                    [                                                     ]         𝛼𝑡𝐴 (𝐾) = √
+                                                                                                   𝑚(𝐾)
+                                                                                                   ̂
+                                                                                                                                                                    (44)
+          = −𝛼𝑡 (𝐾) ℎ0 (𝐾)𝝍(𝐾)𝝍 T (𝐾)𝑾̃ (𝐾) − ℎ0 (𝐾)𝜖𝑒 (𝐾)𝝍(𝐾) − 𝜅 𝑾̂ (𝐾)
+                                                                                                  𝑣(𝐾)
+                                                                                                  ̂    + 𝜖𝑠
+                    [                       ]
+          = −𝛼𝑡 (𝐾) ℎ0 (𝐾)𝝍(𝐾)𝝍 T (𝐾) + 𝜅𝑰 𝑛 𝑾 ̃ (𝐾)
+                                                                                    where 𝜖𝑠 ∈ (10−9 , 10−7 ) is a minimum value that ensures stability,
+                     [                        ]
+            + 𝛼𝑡 (𝐾) ℎ0 (𝐾)𝜖𝑒 (𝐾)𝝍(𝐾) + 𝜅𝑾  ∗                                       𝑔𝑡 (𝐾) = 𝜕𝐿(𝐾)    . The learning rate will then be truncated to a preset
+                                                                                             𝜕 𝑾̂ (𝐾)
+                         ̃ (𝐾) + 𝛼𝑡 (𝐾)𝒃𝑤 (𝐾)                                       range
+          = −𝛼𝑡 (𝐾)𝑨𝑤 (𝐾)𝑾
+                                                                       (30)         𝛼𝑡 (𝐾) = 𝑐𝑙𝑖𝑝(𝛼𝑡𝐴 (𝐾), 𝜂𝑙 , 𝜂𝑢 )                                                (45)
+
+where 𝑨𝑤 (𝐾) = ℎ0 𝝍(𝐾)𝝍 T (𝐾) + 𝜅𝐼𝑛 , and 𝒃𝑤 (𝐾) = ℎ0 (𝐾)𝜖𝑒 (𝐾)𝝍(𝐾) +                   Since fixed boundary conditions may fail to adapt to the non-
+𝜅𝑾 ∗ . The discrete recursive relationship of weight error is                       stationary characteristics of the optimization process, particularly when
+             [                 ]                                                    the loss function exhibits different decay rates, the Adabound algorithm
+̃ (𝐾 + 1) = 𝑰 𝑛 − 𝛼𝑡 (𝐾)𝑨𝑤 (𝐾) 𝑾
+𝑾                                ̃ (𝐾) + 𝛼𝑡 (𝐾)𝒃𝑤 (𝐾)            (31)               may truncate regions outside the predefined bounds (as shown in
+According to the definition of 𝑨𝑤 (𝐾), it has                                       Eq. (45)), resulting in potentially valuable information being ignored.
+                                                                                    To overcome this limitation, we introduce a dynamically smoothed
+                                        𝜓̄ 2                                        boundary mechanism guided by loss-function feedback. This mecha-
+0 ≤ 𝜆(ℎ0 (𝐾)𝝍(𝐾)𝝍 T (𝐾)) ≤                     = 𝜌̄                    (32)
+                                      1 + 𝜓̄ 2                                      nism adaptively adjusts the lower and upper bounds of the learning rate
+where 0 ≤ 𝜌̄ ≤ 1. The boundary of 𝑨𝑤 (𝐾) can be written as                          in response to variations in performance. Specifically, the smoothed
+                                                                                    loss difference is employed to dynamically adjust boundary update
+𝜅𝑰 𝑛 ⪯ 𝑨𝑤 (𝐾) ⪯ (𝜅 + 𝜌)𝑰
+                     ̄ 𝑛                                               (33)         rules, ensuring a gradual and continuous transition. Define the Loss
+Thus, we have                                                                       function difference
+
+‖𝑰 𝑛 − 𝛼𝑡 (𝐾)𝑨𝑤 (𝐾)‖ ≤ 1 − 𝛼𝑡 (𝐾)𝜅                                     (34)         𝛥𝐿(𝑡) = 𝐿(𝑡 − 1) − 𝐿(𝑡)                                                         (46)
+
+with 0 < ‖𝛼𝑡 (𝐾)‖ ≤ 𝜅+1 𝜌̄ . Similarly, it can be obtained                          Then, the smoothed loss difference is written as
+
+                  ‖𝝍‖                                                                ̂
+                                                                                    𝛥𝐿(𝐾)       ̂
+                                                                                          = 𝛽𝑙 𝛥𝐿(𝐾 − 1) + (1 − 𝛽𝑙 )𝛥𝐿(𝐾)                                           (47)
+                              1
+‖ℎ0 (𝐾)𝝍(𝐾)‖ =             ≤
+                1 + ‖𝝍 2 ‖    2
+                                                                       (35)         where 𝛽𝑙 > 0 is the smoothing factor. The upper and lower boundaries
+                     𝜖̄𝑒
+    ‖𝒃𝑤 (𝐾)‖ ≤ 𝑏𝑤 =
+                ̄        + 𝜅 𝑊̄                                                     of the learning rate are
+                      2
+                                                                                                                         1
+Then, by combining Eqs. (31), (34), and (35), we can obtain                         𝑝𝑙 (𝐾) ≤ 𝛼𝑡 (𝐾) ≤ 𝑝𝑢 (𝐾) ≤
+              [                 ]                                                                                      𝜅 + 𝜌̄
+‖𝑾
+ ̃ (𝐾 + 1)‖ = 𝑰 𝑛 − 𝛼𝑡 (𝐾)𝑨𝑤 (𝐾) 𝑾̃ (𝐾) + 𝛼𝑡 (𝐾)𝒃𝑤 (𝐾)                              𝑝𝑙 (𝐾) = 𝜂1                                                                     (48)
+                                                                       (36)
+                                 ̃ (𝐾)‖ + 𝛼𝑡 (𝐾)𝑏̄ 𝑤
+                 ≤ (1 − 𝛼𝑡 (𝐾)𝜅)‖𝑾                                                                                         ̂
+                                                                                                                        −𝛾𝛥𝐿(𝐾)
+                                                                                    𝑝𝑢 (𝐾) = 𝜂2 + (𝜂0 + 𝜂2 )(1 − 𝑒                )
+                                         ̃ converges to a bounded
+Accordingly, the weight estimation error 𝑾                                           where 𝑝𝑢 (𝐾) > 𝑝𝑙 (𝐾) > 0, 𝜂𝑖 (𝑖 = 0, 1, 2) and 𝛾 are positive constant. The
+region, such that                                                                   conversion function is designed as
+                    𝑏̄ 𝑤                                                                            1
+ ̃ = { 𝑾 ∣ ‖𝑾 ‖ ≤
+𝛺𝑾     ̃    ̃            }                                             (37)         𝜃(𝐾) =                                                                          (49)
+                                                                                                        𝐴
+                      𝜅                                                                      1 + 𝑒−𝛼𝑡 (𝐾)
+According to Eq. (22), the Bellman error can be described as                        The final adaptive learning rate is
+|𝛿(𝐾)| ≤ ‖𝝍(𝐾)‖‖𝑾
+                ̃ (𝐾)‖ + |𝜖𝑒 (𝐾)|
+                                                                       (38)         𝛼𝑡 (𝐾) = 𝑝𝑙 (𝐾) + 𝜃(𝐾)(𝑝𝑢 (𝐾) − 𝑝𝑙 (𝐾))                                         (50)
+        ≤ 𝜓‖
+          ̄ 𝑾̃ (𝐾)‖ + 𝜖̄𝑒
+                                                                                       The block diagram of the proposed control scheme for the closed-
+It can be concluded that there is a convergence domain 𝛺𝛿
+                                                                                    loop system and simulation scenarios are shown in Fig. 1
+                    𝑏̄ 𝑤 𝜓̄
+𝛺𝛿 = {𝛿 ∣ ‖𝛿‖ ≤             + 𝜖̄𝑒 }                                    (39)
+                       𝜅                                                            6. Simulation result
+
+5. Smoothed performance-guided AdaBound
+                                                                                        In this section, four sets of simulation cases are conducted to
+                                                                                    validate the effectiveness of the proposed RHDD-SPA algorithm. To
+    Considering the characteristics of different optimization algorithms,
+                                                                                    highlight its advantages, we denote the four methods as RHDD-SPA,
+Adam exhibits fast convergence but often suffers from inferior gener-
+                                                                                    RHMD-SPA, NRDD-SPA, RHDD-FLR, and Tube MPC, respectively cor-
+alization performance in certain tasks, whereas SGD with Momentum
+                                                                                    responding to the Receding-Horizon Data-Driven approach with the
+generally provides stronger generalization ability but converges more
+                                                                                    SPA scheme (RHDD-SPA), the Receding-Horizon Model-Driven ap-
+slowly. To address this trade-off, [53] proposed the AdaBound method,
+                                                                                    proach with SPA scheme (RHMD-SPA), the Non-Receding-Horizon
+which imposes both lower and upper bounds on Adam’s dynamic
+                                                                                    Data-Driven approach with the same SPA adaptive learning rate, the
+learning rates. In this way, the optimizer behaves like Adam in the early
+                                                                                    Receding-Horizon Data-Driven approach with a Fixed Learning Rate
+stage of training, while gradually transitioning toward SGD in the later
+                                                                                    (RHDD-FLR), and tube-based robust model predictive control (Tube
+stage. The underlying principle can be described as follows:
+                                                                                    MPC) approach in [12].
+𝑚(𝐾) = 𝛽1 𝑚(𝐾 − 1) + (1 − 𝛽1 )𝑔𝑡 (𝐾)                                   (40)             • In the first set of simulations, RHDD-SPA and RHMD-SPA are
+                                                                                    used to verify the impact of data-driven reachable sets on algorithm
+𝑣(𝐾) = 𝛽2 𝑣(𝐾 − 1) + (1 − 𝛽2 )𝑔𝑡2 (𝐾)                                  (41)         convergence performance in contrast to model-driven reachable sets.
+
+                                                                              681
+
+===== PDF PAGE 008 =====
+
+S. Song et al.                                                                                                                                                Acta Astronautica 251 (2027) 675–689
+
+
+   • In the second simulation scenario, RHDD-SPA and NRDD-SPA                                               Table 1
+are applied to examine the improvement of NNs fitting performance                                           The initial states and parameters of the SPA.
+achieved through long-term expected trajectory learning.                                                     Parameters                  Value                  Parameters                Value
+
+    • The RHDD-FLR and RHDD-SPA methods are compared in the                                                  𝑚(0)                        0                      𝑣(0)                      0
+                                                                                                             𝐿(0)                        0                      𝛽1                        0.9
+simulation scenario three to evaluate the effectiveness of the proposed
+                                                                                                             𝛽2                          0.999                  𝛽𝑠                        0.9
+learning rate dynamic adjustment strategy (i.e. SPA method).                                                 𝜖                           1 × 10−8               𝜂0                        1 × 10−2
+    • In the final set of simulations, the performance of the proposed                                       𝜂1                          1 × 10−4               𝜂2                        2 × 10−4
+RHDD-SPA algorithm is compared with that of the Tube MPC method,                                             𝛾                           1
+
+to verify the robustness and convergence performance of the proposed
+method.
+    In the simulation, we extrapolate the reachable domain of non-
+                                                                                                            Table 2
+cooperative targets based on the current state 𝑷 (𝐾), and select a
+                                                                                                            Projected areas and over-approximation ratios for data-driven and model-
+random set of states in 𝑹(𝐾 + 1) as 𝑷 (𝐾 + 1), all simulations are                                          driven.
+conducted with a fixed random seed 1 to ensure reproducibility.
+                                                                                                             Table 2.1 Projected area comparison and over-approximation ratio in the 𝑋𝑡1 –𝑋𝑡2
+The adopted orbital configuration and initial spacecraft states are se-                                      plane
+lected, which represent a low-thrust-actuated three-dimensional prox-
+                                                                                                             𝑇 𝑖𝑚𝑒 (s)            𝑆𝑚𝑜𝑑𝑒𝑙 (m2 )         𝑆𝑑𝑎𝑡𝑎 (m2 )           𝜂𝑑 (%)
+imity operation scenario near GEO [54]. The virtual reference space-
+                                                                                                             0                    4.00                 4.00                  0.00
+craft follows a nominal circular equatorial orbit with orbital ele-
+                                                                                                             30                   4.01                 4.02                  0.20
+ments [42170 𝑘𝑚, 0, 0◦ , 0◦ , 0◦ , 0◦ ]. Lumped disturbances, measurement                                    60                   4.10                 4.63                  12.81
+biases, and thrust-magnitude constraints are considered, and the pa-                                         90                   4.27                 6.18                  44.79
+rameters of the following scenarios are specified in 𝐿 [30,55]: The                                         120                  4.52                 9.09                  101.05
+reference orbital elements of the reference spacecraft are given as                                          150                  4.86                 14.39                 196.30
+                                                                                                             180                  5.27                 24.56                 365.98
+[42170 𝑘𝑚, 0, 0◦ , 0◦ , 0◦ , 0◦ ], The initial state of two spacecrafts are given                            210                  5.77                 45.30                 685.05
+as 𝑋𝑝 (0) = [1500𝑚, 1700 𝑚, 1800 𝑚, 1.0 𝑚∕𝑠, −1.0 𝑚∕𝑠, −0.5 𝑚∕𝑠]T and                                        240                  6.35                 88.93                 1299.79
+𝑋𝑡 (0) = [100𝑚, −200𝑚, 100 𝑚, 0.02 𝑚∕𝑠, −0.01 𝑚∕𝑠, −0.01 𝑚∕𝑠]T . In the                                      270                  7.02                 181.33                2483.36
+present point-mass translational model, the control input is treated                                         300                  7.78                 376.73                4744.82
+as an ideal three-dimensional resultant acceleration command and is
+assumed to be realizable within the prescribed bound [56–58]. The                                            Table 2.2 Projected area comparison and over-approximation ratio in the 𝑋𝑡1 –𝑋𝑡3
+boundary of external disturbance and control input of the target are 1×                                      plane
+10−6 𝑚∕𝑠2 and 1 × 10−5 𝑚∕𝑠2 , and the limitation of the pursuer spacecraft                                   𝑇 𝑖𝑚𝑒 (s)            𝑆𝑚𝑜𝑑𝑒𝑙 (m2 )         𝑆𝑑𝑎𝑡𝑎 (m2 )           𝜂𝑑 (%)
+control input is 2 × 10−3 𝑚∕𝑠2 . The external disturbance acceleration of                                    0                    4.00                 4.00                  0.00
+purser is given as                                                                                           30                   4.01                 4.02                  0.20
+                                                                                                             60                   4.10                 4.63                  12.91
+                  ⎡ (1 + 𝑠𝑖𝑛(𝑛𝑡) + 𝑐𝑜𝑠(𝑛𝑡)) × (1 × 10−5 ) ⎤                                                  90                   4.27                 6.20                  45.14
+                  ⎢                                        ⎥                                                 120                  4.52                 9.13                  101.81
+[𝑑𝑥 , 𝑑𝑦 , 𝑑𝑧 ] = ⎢ (1 + 𝑠𝑖𝑛(𝑛𝑡) + 𝑐𝑜𝑠(𝑛𝑡)) × (−2 × 10−5 ) ⎥ + 𝑟𝑎𝑛𝑑𝑛(3, 1) × 10−4 𝑚∕𝑠2
+            T
+                                                                                                             150                  4.86                 14.46                 197.65
+                  ⎢ (1 + 𝑠𝑖𝑛(𝑛𝑡) + 𝑐𝑜𝑠(𝑛𝑡)) × (2 × 10−5 ) ⎥
+                  ⎣                                        ⎦                                                 180                  5.27                 24.70                 368.28
+                                                                                                             210                  5.78                 45.58                 689.22
+    The simulation step is 𝑇𝑠 = 10𝑠, the extrapolation steps are 𝑁𝑝 =                                        240                  6.36                 89.60                 1308.20
+30, and the roll steps are 𝑁𝑅𝐻 = 6. The adopted uncertainty set                                              270                  7.04                 183.17                2503.59
+                                                                                                             300                  7.80                 380.82                4784.97
+is intentionally conservative. To account for the additional uncer-
+tainty associated with observing the non-cooperative target, the po-
+sition and velocity measurement error bounds are conservatively set                                          Table 2.3 Projected area comparison and over-approximation ratio in the 𝑋𝑡2 –𝑋𝑡3
+                                                                                                             plane
+to 1 m and 1 × 10−4 m∕s, respectively, so that the initial zonotope
+contains all admissible estimation errors [59]. The discount factor                                          𝑇 𝑖𝑚𝑒 (s)            𝑆𝑚𝑜𝑑𝑒𝑙 (m2 )         𝑆𝑑𝑎𝑡𝑎 (m2 )           𝜂𝑑 (%)
+
+𝜆 = 0.5, 𝜅 = 1 × 10−3 . The initial states and parameters of the                                             0                    4.00                 4.00                  0.00
+                                                                                                             30                   4.01                 4.02                  0.20
+SPA are given in Table 1, and the fixed learning rate in RHDD-
+                                                                                                             60                   4.10                 4.63                  12.92
+FLR is given as 𝛼 = 1 × 10−2 . The initial weight vector 𝑊̂ (0) =                                            90                   4.27                 6.20                  45.11
+[0.22, 0.22, 0.22, 3, 3, 3, 0.2, 0.2, 0.2]T , the NNs input vector at step 𝐾 is                              120                  4.52                 9.11                  101.62
+selected as 𝜻 = [𝑃̃1 𝛥𝑃̃4 , 𝑃̃2 𝛥𝑃̃5 , 𝑃̃3 𝛥𝑃̃6 , 𝛥𝑃̃12 , 𝛥𝑃̃22 , 𝛥𝑃̃32 , 𝑃̃12 , 𝑃̃22 , 𝑃̃32 ]. The          150                  4.85                 14.41                 197.08
+optimize parameter weights are set as 𝑅 = 5𝐼3 and 𝑄 = 𝐼6 .                                                   180                  5.26                 24.38                 366.89
+                                                                                                             210                  5.78                 45.27                 686.01
+    Since the proposed adaptive learning-rate mechanism relies on gra-                                       240                  6.34                 88.78                 1300.92
+dient information embedded in the loss function variation to reflect                                         270                  7.00                 181.08                2487.43
+convergence performance, fixed state normalization parameters may                                            300                  7.74                 375.60                4750.25
+lead to gradient degradation when the relative state is small. Therefore,
+a distance-dependent state normalization strategy is applied to main-
+tain sufficient gradient information and control effect in the small-value
+region, it has                                                                                              6.1. Simulation scenario with model-driven reachable domain
+ {
+   𝑺 𝑥 (𝐾) = 𝑑𝑖𝑎𝑔(1∕10, 1∕10, 1∕10, 1, 1, 1),𝐷𝑡 (𝐾) > 𝐷,
+                                                                      (51)                                     In this simulation scenario, a comparative study is conducted to
+              𝑺 𝑥 (𝐾) = 𝑑𝑖𝑎𝑔(1, 1, 1, 1, 1, 1),𝐷𝑡 (𝐾) ≤ 𝐷                                                   evaluate the performance of the proposed approach in reachable do-
+                  √                                                                                         main construction under two different frameworks. Specifically, the
+where 𝐷𝑡 (𝐾) =      𝑃1 (𝐾)2 + 𝑃2 (𝐾)2 + 𝑃3 (𝐾)2 , 𝐷 = 100 m, and the
+                                                                                                            model-driven RHMD-SPA is compared with the data-driven RHDD-
+normalized relative state is obtained as
+                                                                                                            SPA in terms of reachable domain conservativeness, prediction accu-
+̃ (𝐾) = 𝑺 𝑥 (𝐾)𝑷 (𝐾)
+𝑷                                                                                            (52)           racy, and their impact on feasible control decisions. The corresponding
+                                                                                                            simulation results are illustrated in Figs. 2–10.
+
+                                                                                                      682
+
+===== PDF PAGE 009 =====
+
+S. Song et al.                                                                                                                  Acta Astronautica 251 (2027) 675–689
+
+
+
+
+                 Fig. 11. Time responses of relative position error.                             Fig. 12. Time responses of relative velocity error.
+
+
+
+    Fig. 2 shows that the time response of minimum relative position
+between the pursuer and the target’s data-driven and model-driven
+reachable domains with the two controllers, while Fig. 3 shows the cor-
+responding minimum relative velocity responses. The results show that,
+despite relying on data-driven prediction, the RHDD-SPA approach still
+exhibits the control performance comparable to that of the RHMD-SPA
+method. In particular, the maximum steady-state errors are bounded
+within 5.13 m and 3 × 10−2 m∕s for position and velocity, and similar
+convergence trends can be observed throughout the entire control
+process. Fig. 4 illustrates the control input generated by two controllers.
+Although the system states gradually converge, the control inputs still
+exhibit noticeable fluctuations, due to observation errors and target
+maneuvers. Under a fixed random seed to ensure reproducibility, the
+target trajectory during the entire mission duration is depicted in Fig.
+5. Figs. 6 and 7 show the time-varying adaptive estimates of the optimal
+NNs weights under the two controllers. The evolution of the learning
+rate and its adaptive bounds under the SPA framework is presented in
+Figs. 8 and 9. As the system states converge, the learning rate gradually
+decreases and eventually converges to a small value. In addition, caused
+                                                                                              Fig. 13. Time responses of the pursuer’s control input.
+by the switching of the normalization function, a significant abrupt
+change occurs in the learning rate and NNs weights around 2400𝑠
+with both controllers. Fig. 10 shows the data-driven & model-driven
+reachable domains in the final step of the mission, and the reachable               of control performance. The simulation results are plotted in Figs.
+domain curve is output every 3 steps (𝑖.𝑒. 30𝑠) in the receding-horizon             11–15.
+control at last simulation step, i.e. 3500s. The conservatism introduced                Figs. 11 and 12 depict the time responses of the relative position
+by the data-driven reachable domain is quantified by the relative                   and relative velocity, respectively. It can be observed that the RHDD-
+over-approximation ratio, defined as                                                SPA method achieves significantly higher steady state accuracy than
+                                                                                    the NRDD-SPA method, with position and velocity errors of 5.13 m and
+       𝑆𝑑𝑎𝑡𝑎 − 𝑆𝑚𝑜𝑑𝑒𝑙
+𝜂𝑑 =                                                                   (53)         3 × 10−2 m∕s compared to 100 m and 0.4 m∕s, respectively. In addition
+           𝑆𝑚𝑜𝑑𝑒𝑙                                                                   to the improved steady-state accuracy, the RHDD-SPA method also
+where 𝑆𝑑𝑎𝑡𝑎 and 𝑆𝑚𝑜𝑑𝑒𝑙 denote the projected areas of the data-driven                demonstrates superior dynamic performance, including smaller over-
+and model-driven reachable domains, respectively. The corresponding                 shoot and faster convergence. Fig. 13 shows the control input history
+quantitative results are summarized in Table 2. Although the rela-                  during the mission. Fig. 14 displays the curve of the optimal weight
+tive area enlargement becomes large at long prediction horizons, the                estimation of the pursuer over time, and Fig. 15 provides the curve
+data-driven set is intended to provide a conservative enclosure rather              of the learning rate over time under NRDD-SPA method. These results
+than an exact reconstruction of the model-driven reachable set. More-               demonstrate that applying the receding-horizon strategy significantly
+over, from the perspective of the radius of the reachable domain, the               enhances both the steady-state and transient control performance in
+maximum deviation does not exceed 20 m.                                             neruo-adaptive control.
+
+6.2. Simulation scenario with non-receding horizon control                          6.3. Simulation scenario with fixed learning rate
+
+   In this scenario, the SPA method and data-driven framework are in-                   In this scenario, a comparative simulation is conducted to evaluate
+tegrated with two different control strategies, namely receding-horizon             the effectiveness of the proposed SPA learning-rate strategy by incorpo-
+control (RHDD-SPA) and non-receding-horizon ADP control (NRDD-                      rating the same RHDD framework. Specifically, the SPA-based adaptive
+SPA), to assess the reliability of the receding-horizon strategy in terms           learning rate is compared with a fixed learning rate scheme, denoted
+
+                                                                              683
+
+===== PDF PAGE 010 =====
+
+S. Song et al.                                                                                                      Acta Astronautica 251 (2027) 675–689
+
+
+
+
+Fig. 14. Time responses of the pursuer’s optimal weight estimation under
+NRDD-SPA.                                                                            Fig. 16. Time responses of relative position error.
+
+
+
+
+  Fig. 15. Time responses of the pursuer’s learning rate under NRDD-SPA.
+
+                                                                                     Fig. 17. Time responses of relative velocity error.
+
+as RHDD-SPA and RHDD-FLR, respectively. The simulation results are
+shown in Figs. 16–19.
+   The time responses of position tracking error and velocity tracking
+error are given in Figs. 16 and 17, respectively. It can be observed
+when the SPA method is applied, the RHDD-SPA algorithm exhibits
+superior dynamic and steady-state convergence performance, achieve
+not only smaller overshoot but also higher convergence accuracy com-
+pared with the RHDD-FLR approach. The position and velocity tracking
+errors reduce to approximately 5.13 m and 3 × 10−2 m∕s, respectively,
+compared to 120 m and 0.6 m∕s under the FLR scheme. Fig. 18 shows
+the corresponding control force. Fig. 19 illustrates the time responses of
+the estimated optimal NNs weights under FLR. The results demonstrate
+that the proposed SPA learning-rate strategy significantly enhances
+the convergence speed and tracking accuracy of the RHDD control
+framework.
+
+6.4. Simulation scenario with tube MPC
+
+    A comparison with the Tube MPC approach is conducted to evaluate
+the effectiveness of the RHDD-SPA method in the presence of external
+disturbances, unknown maneuvering of the target, and measurement                   Fig. 18. Time responses of the pursuer’s control input.
+error. Both algorithms employ identical receding-horizon extrapola-
+tion steps and adopt the same cost function. To enable Tube MPC to
+
+                                                                             684
+
+===== PDF PAGE 011 =====
+
+S. Song et al.                                                                                                                             Acta Astronautica 251 (2027) 675–689
+
+
+
+Table 3
+Transient and steady-state performance for different control methods.
+ Method                    Steady-state position      Steady-state velocity           Accumulated performance       Transient maximum              Time to stabilize within
+                           accuracy(m)                accuracy (m∕s)                  index                         overshoot (m)                  2𝐷 (200 m)(s)
+ RHMD-SPA                  4.88                       0.03                            0.38                          –                              1880
+ NRDD-SPA                  101.27                     0.42                            0.41                          922.16                         3050
+ RHDD-FLR                  115.93                     0.70                            0.41                          853.98                         3130
+ RHDD-SPA                  5.13                       0.03                            0.38                          –                              1870
+ Tube MPC                  3.46                       0.02                            5.79                          729.82                         1340
+
+
+
+
+                 Table 4
+                 Performance and computational cost of RHDD-SPA under different sampling intervals and prediction horizons.
+                  𝑇𝑠 (s)              𝑁𝑝           Steady-state position      Transient maximum           Time to stabilize within   Calculation duration (s)
+                                                   accuracy (m)               overshoot (m)               the 2𝐷 (200 m)(s)
+                  6                   20           12.10                      13.42                       1790                       83.24
+                  6                   30           14.51                      14.90                       1780                       157.91
+                  6                   40           7.67                       7.69                        1790                       252.42
+                  8                   20           7.37                       0                           1830                       62.17
+                  8                   30           5.11                       6.11                        1830                       118.35
+                  8                   40           5.65                       0                           1820                       169.52
+                  10                  20           5.71                       5.44                        1870                       48.99
+                  10                  30           5.13                       0                           1870                       94.47
+                  10                  40           3.74                       0                           1860                       152.08
+                  12                  20           30.91                      0                           1960                       41.58
+                  12                  30           12.01                      0                           1960                       83.42
+                  12                  40           13.12                      0                           1970                       132.44
+                  14                  20           102.94                     8.04                        2130                       38.03
+                  14                  30           45.63                      7.64                        2120                       71.15
+                  14                  40           72.09                      0                           2150                       121.14
+
+
+
+
+achieve convergence accuracy and a convergence timescale comparable
+to those of RHDD-SPA within the prescribed simulation duration, its
+admissible control-acceleration bound is set to 8 × 10−3 𝑚∕𝑠2 , whereas
+that of RHDD-SPA is 2 × 10−3 𝑚∕𝑠2 . Thus, the comparison serves as
+a convergence performance benchmark under individually selected
+control boundary.
+    Figs. 20 and 21 illustrate the time evolution of the relative position
+and velocity states under the RHDD-SPA and Tube MPC methods. It
+can be observed that both methods eventually converge to the close
+range of the target, whereas Tube MPC provides a faster convergence
+times but exhibits a significantly larger transient overshoot, reaching
+a magnitude on the order of 700 m. In terms of steady-state perfor-
+mance, both approaches achieve similar levels of convergence in the
+terminal phase of the mission considering measurement uncertainties.
+The steady-state position and velocity errors are approximately 5.13 m
+and 3 × 10−2 m∕s, respectively, for RHDD-SPA, while those of Tube
+MPC are approximately 3.46 m and 2 × 10−2 m∕s, respectively. No-
+tably, for the relative velocity states, Tube MPC continues to exhibit
+persistent small-amplitude oscillations even during 3400-3500s. Fig.
+22 presents the evolution of the control inputs, even after reaching
+                                                                                             Fig. 19. Time responses of the pursuer’s optimal weight estimation under
+the steady-state regime, the Tube MPC controller continues to require                        RHDD-FLR.
+frequent control corrections. To further quantify the control effort,
+Fig. 23 presents the accumulated control performance index 𝐽𝑢 =
+∑𝑁                T
+   𝐾=0 (𝒖𝑝 (𝐾)𝑇𝑠 ) (𝒖𝑝 (𝐾)𝑇𝑠 ), which is used as a fuel-consumption-related
+indicator for comparing the different control strategies. At the end
+of the simulation, the accumulated indices of RHDD-SPA and RHMD-
+SPA are approximately 0.38, while those of Tube MPC reaches 5.79. A                          provides faster convergence and slightly higher steady-state accuracy
+quantitative comparison of the transient and steady-state performance                        at the expense of substantially larger transient overshoot and a higher
+is further summarized in Table 3. Additional simulations with different                      accumulated control-effort index 𝐽𝑢 . As shown in Figs. 26 and 27, with
+𝑇𝑠 and 𝑁𝑝 were conducted to evaluate parameter sensitivity in Figs.                          the increase of 𝑁𝑝 , the computational burden of both methods also
+24 and 25, the quantitative results are presented in Tables 4 and                            increases, but the average computation time per update is still below
+5. The results indicate that RHDD-SPA achieves smooth convergence                            the corresponding sampling interval.
+under a smaller admissible acceleration bound, whereas Tube MPC
+
+                                                                                      685
+
+===== PDF PAGE 012 =====
+
+S. Song et al.                                                                                                                        Acta Astronautica 251 (2027) 675–689
+
+
+                   Table 5
+                   Performance and computational cost of Tube MPC under different sampling intervals and prediction horizons.
+                    𝑇𝑠 (s)          𝑁𝑝              Steady-state position   Transient maximum      Time to stabilize within   Calculation duration (s)
+                                                    accuracy (m)            overshoot (m)          the 2𝐷(200 m) (s)
+                    6               20              2.84                    1768.97                2800                       9.00
+                    6               30              3.51                    1345.48                1990                       11.91
+                    6               40              3.06                    1010.24                1420                       18.11
+                    8               20              3.21                    1501.05                2130                       6.214
+                    8               30              3.04                    1025.25                1420                       9.79
+                    8               40              2.79                    648.95                 1280                       15.67
+                    10              20              2.34                    1224.07                1860                       4.92
+                    10              30              3.46                    729.82                 1340                       6.60
+                    10              40              2.68                    429.57                 1170                       8.68
+                    12              20              2.72                    998.391                1440                       3.42
+                    12              30              2.94                    525.24                 1220                       5.15
+                    12              40              2.83                    275.12                 1070                       6.55
+                    14              20              2.51                    805.43                 1360                       2.83
+                    14              30              2.17                    390.33                 1160                       4.05
+                    14              40              1.74                    195.39                 740                        5.59
+
+
+
+
+                 Fig. 20. Time responses of relative position error.                            Fig. 22. Time responses of the pursuer’s control input.
+
+
+
+
+                 Fig. 21. Time responses of relative velocity error.
+                                                                                       Fig. 23. Time responses of the pursuer’s accumulated performance index.
+
+
+
+
+                                                                                 686
+
+===== PDF PAGE 013 =====
+
+S. Song et al.                                                                                                             Acta Astronautica 251 (2027) 675–689
+
+
+
+
+                 Fig. 24. Relative position error responses of RHDD-SPA under different sampling intervals for fixed prediction horizons.
+
+
+
+
+                 Fig. 25. Relative position error responses of Tube MPC under different sampling intervals for fixed prediction horizons.
+
+
+
+
+                         Fig. 26. Computational time of RHDD-SPA under different sampling intervals and prediction horizons.
+
+
+
+
+                          Fig. 27. Computational time of Tube MPC under different sampling intervals and prediction horizons.
+
+
+                                                                           687
+
+===== PDF PAGE 014 =====
+
+S. Song et al.                                                                                                                                     Acta Astronautica 251 (2027) 675–689
+
+
+7. Conclusion                                                                                    [13] K. Dong, J. Luo, D. Limon, A novel stable and safe model predictive control
+                                                                                                      framework for autonomous rendezvous and docking with a tumbling target, Acta
+    In this paper, the online adaptive control framework for non-                                     Astronaut. 200 (2022) 176–187.
+                                                                                                 [14] X. Wang, Y. Li, X. Zhang, R. Zhang, D. Yang, Model predictive control for close-
+cooperative targets is investigated in the presence of incomplete state
+                                                                                                      proximity maneuvering of spacecraft with adaptive convexification of collision
+information and unknown dynamic model parameters, by integrating                                      avoidance constraints, Adv. Space Res. 71 (1) (2023) 477–491.
+data-driven reachable domain evolution with RHADP. Rather than                                   [15] J.A. Rebollo, R. Vazquez, I. Alvarado, D. Limon, Mpc for tracking applied
+relying on precise dynamics model, a data-driven reachable domain                                     to rendezvous with non-cooperative tumbling targets ensuring stability and
+evolution mechanism is developed to characterize the short-term evo-                                  feasibility, in: 2024 IEEE 63rd Conference on Decision and Control, CDC, 2024,
+lution of the target’s motion capabilities using only measured trajectory                             pp. 8264–8269.
+                                                                                                 [16] Z. Zhao, F. Wu, J. Chen, Chance-constrained visual servoing mpc for
+data. On this basis, the reachable domain information is integrated
+                                                                                                      non-cooperative spacecraft rendezvous, Aerosp. Sci. Technol. 169 (2026)
+into the RHADP framework, providing an effective mechanism to                                         111237.
+proactively enrich future state information, thereby alleviating sam-                            [17] S. Li, K. Liu, M. Liu, Adaptive dynamic programming-based spacecraft attitude
+ple scarcity. Furthermore, a smoothed performance-guided AdaBound                                     control under a tube-based framework, Electronics 13 (22) (2024).
+optimization strategy is introduced to enhance the stability and conver-                         [18] Y. chen Zhang, M. chen Ma, X.-Y. Yang, S. min Song, Disturbance-observer-based
+gence behavior of NNs learning, particularly in the presence of strong                                fixed-time control for 6-dof spacecraft rendezvous and docking operations under
+                                                                                                      full-state constraints, Acta Astronaut. 205 (2023) 225–238.
+nonlinearity and online adaptation requirements. Simulation results
+                                                                                                 [19] M. Liu, Q. Liu, L. Zhang, G. Duan, X. Cao, Adaptive dynamic programming-
+demonstrate that the proposed RHDD-SPA framework achieves per-
+                                                                                                      based fault-tolerant attitude control for flexible spacecraft with limited wireless
+formance comparable to the model-driven RHMD-SPA method, while                                        resources, Sci. China Inf. Sci. 66 (10) (2023) 202201.
+exhibiting clear improvements in learning efficiency and control effec-                          [20] A. Heydari, Optimal impulsive control using adaptive dynamic programming and
+tiveness over the non-receding-horizon, FLR control, and Tube MPC                                     its application in spacecraft rendezvous, IEEE Trans. Neural Networks Learn. Syst.
+method.                                                                                               32 (10) (2021) 4544–4552.
+                                                                                                 [21] J. Ma, B. Wu, Y. Geng, M. Wang, Finite-horizon approximate optimal attitude
+                                                                                                      control based on adaptive dynamic programming for ultra-low-orbit satellite,
+CRediT authorship contribution statement
+                                                                                                      Adv. Space Res. 75 (4) (2025) 3856–3869.
+                                                                                                 [22] Q. Li, Z. Meng, Adaptive dynamic programming-based optimal control for
+   Shuo Song: Writing – original draft, Investigation. Peng Shi: Writ-                                chained tethered satellite formation reconfiguration, Aerosp. Sci. Technol. 167
+ing – review & editing, Investigation. Qi Li: Writing – review & editing.                             (2025) 110712.
+                                                                                                 [23] S. Song, P. Shi, Q. Li, Fixed-time output-feedback control for multi-spacecraft
+                                                                                                      pursuit-evasion game with incomplete information via adaptive dynamic
+Declaration of competing interest
+                                                                                                      programming, IEEE Trans. Aerosp. Electron. Syst. (2025) 1–15.
+                                                                                                 [24] J. Liu, X. Zhang, X. Xu, Q. Xiong, Receding horizon actor–critic learning control
+    The authors declare that they have no known competing finan-                                      for nonlinear time-delay systems with unknown dynamics, IEEE Trans. Syst. Man,
+cial interests or personal relationships that could have appeared to                                  Cybern.: Syst. 53 (8) (2023) 4980–4993.
+influence the work reported in this paper.                                                       [25] C. Li, J. Ding, F.L. Lewis, T. Chai, A novel adaptive dynamic programming based
+                                                                                                      on tracking error for nonlinear discrete-time systems, Automatica 129 (2021)
+                                                                                                      109687.
+References
+                                                                                                 [26] H. Park, S. Di Cairano, I. Kolmanovsky, Model predictive control for spacecraft
+                                                                                                      rendezvous and docking with a rotating/tumbling platform and for debris
+ [1] G. Borelli, G. Gaias, C. Colombo, Rendezvous and proximity operations design                     avoidance, in: Proceedings of the 2011 American Control Conference, 2011, pp.
+     of an active debris removal service to a large constellation fleet, Acta Astronaut.              1922–1927.
+     205 (2023) 33–46.                                                                           [27] R. Li, C. Sun, X. Yu, L. Zhang, J. Wei, Q. Fang, Space noncooperative target
+ [2] A. Nocerino, C. Vela, G. Fasano, M. Grassi, R. Opromolla, Navigation-aware                       trajectory tracking based on maneuvering parameter estimation, Space: Sci.
+     guidance and control for autonomous spacecraft operations near non-cooperative                   Technol. 3 (2023) 0078.
+     targets, Acta Astronaut. 238 (2026) 780–796.                                                [28] C. Wang, D. Chen, W. Liao, Interactive multiple-model learning filter for space-
+ [3] S. Fu, S. Gong, P. Shi, Analytical pursuit-evasion game strategy in arbitrary                    craft pursuit–evasion game strategy switch based on long short-term memory
+     keplerian reference orbits, Aerosp. Sci. Technol. 158 (2025) 109946.                             network, Aerospace 11 (11) (2024).
+ [4] X. Zhu, J. Chen, Z.H. Zhu, Adaptive sliding mode disturbance observer-based                 [29] J. Zhou, L. Zhao, H. Li, J. Cheng, S. Wang, Compensation control strategy for
+     control for rendezvous with non-cooperative spacecraft, Acta Astronaut. 183                      orbital pursuit-evasion problem with imperfect information, Appl. Sci. 11 (4)
+     (2021) 59–74.                                                                                    (2021).
+ [5] Q. Sun, L. Zhao, S. Tang, Z. Dang, Orbital motion intention recognition for                 [30] Z. Wang, B. Gong, Y. Yuan, X. Ding, Incomplete information pursuit-evasion
+     space non-cooperative targets based on incomplete time series data, Aerosp. Sci.                 game control for a space non-cooperative target, Aerospace 8 (8) (2021) 211.
+     Technol. 158 (2025) 109912.                                                                 [31] L. SHAO, H. MIAO, R. HU, H. LIU, Reachable set estimation for spacecraft
+ [6] D. Henry, J. Zenteno-Torres, J. Cieslak, J. Dávila A. Ferreira De Loza, A 6-dof                  relative motion based on bang–bang principle, Chin. J. Aeronaut. 36 (2) (2023)
+     sliding mode fault tolerant control solution for in-orbit autonomous rendezvous,                 229–240.
+     Aerosp. Sci. Technol. 118 (2021) 107050.                                                    [32] D. Xue, J. Li, H. Baoyin, F. Jiang, Reachable domain for spacecraft with a single
+ [7] W. Li, J. Chen, Y. Yu, C. Gao, J. Yuan, Active disturbance rejection control for                 impulse, J. Guid., Control. Dyn. 33 (3) (2010) 934–942.
+     spacecraft relative motion in libration point orbits subject to actuator saturation         [33] S. Bowerfind, E. Taheri, Rapid approximation of low-thrust spacecraft reachable
+     and time-delays, Adv. Space Res. 75 (2) (2025) 2169–2183.                                        sets within complex two-body and cislunar dynamics, Aerospace 11 (5) (2024).
+ [8] Q. Hu, W. Chen, L. Guo, Fixed-time maneuver control of spacecraft autonomous                [34] J. Sun, D. Ye, Y. Xiao, Finite energy reachable set and its optimal ellipsoid
+     rendezvous with a free-tumbling target, IEEE Trans. Aerosp. Electron. Syst. 55                   approximations in relative orbital dynamics, Aerosp. Sci. Technol. 162 (2025)
+     (2) (2019) 562–577.                                                                              110188.
+ [9] L. Sun, W. Huo, Z. Jiao, Adaptive backstepping control of spacecraft rendezvous             [35] A. Devonport, F. Yang, L. El Ghaoui, M. Arcak, Data-driven reachability analysis
+     and proximity operations with input saturation and full-state constraint, IEEE                   with christoffel functions, in: 2021 60th IEEE Conference on Decision and
+     Trans. Ind. Electron. 64 (1) (2017) 480–492.                                                     Control, CDC, 2021, pp. 5067–5072.
+[10] Q. Li, S. Song, C. Sun, Q. Gou, Z. Niu, Robust output-feedback control for space-           [36] A. Alanwar, A. Koch, K.H. Johansson F. Allgöwer, Data-driven reachability
+     craft proximity operations with forbidden zone, IEEE Trans. Aerosp. Electron.                    analysis from noisy data, IEEE Trans. Autom. Control 68 (5) (2023) 3054–3069.
+     Syst. 58 (1) (2022) 96–107.                                                                 [37] J. Ding, S.A. Deka, Data-driven reachability verification with probabilistic
+[11] A. Weiss, M. Baldwin, R.S. Erwin, I. Kolmanovsky, Model predictive control for                   guarantees under koopman spectral uncertainty, 2025, arXiv. 2511.23322.
+     spacecraft rendezvous and docking: Strategies for handling constraints and case             [38] Y. Xu, N. Qi, Z. Li, M. Huo, Z. Fan, Research on proximity strategies for pursuit-
+     studies, IEEE Trans. Control Syst. Technol. 23 (4) (2015) 1638–1647.                             evasion game with non-cooperative targets in space, Aerosp. Sci. Technol. 158
+[12] M. Mammarella, E. Capello, H. Park, G. Guglieri, M. Romano, Tube-based robust                    (2025) 109899.
+     model predictive control for spacecraft proximity operations in the presence of             [39] J. Chen, Y. Yu, Z. Zheng, J. Yuan, Distributed composite state observer-based
+     persistent disturbance, Aerosp. Sci. Technol. 77 (2018) 585–594.                                 cooperative control for spacecraft swarm, Astrodynamics 9 (6) (2025) 821–835.
+
+
+                                                                                           688
+
+===== PDF PAGE 015 =====
+
+S. Song et al.                                                                                                                                 Acta Astronautica 251 (2027) 675–689
+
+
+[40] Y. Wang, J. Zhang, P. Zhang, Z. Zheng, Q. Zhao, Finite-time pursuit-evasion               [49] K.G. Vamvoudakis, F.L. Lewis, Online actor–critic algorithm to solve the
+     spacecraft game control by fast convergent rate neural network learning, Aerosp.               continuous-time infinite horizon optimal control problem, Automatica 46 (5)
+     Sci. Technol. 171 (2026) 111605.                                                               (2010) 878–888.
+[41] K. Wang, R. Armellin, A. Evans, H. Holt, Z. Chen, Learning-based optimal                  [50] F.L. Lewis, D. Vrabie, V.L. Syrmos, Optimal Control, John Wiley & Sons, 2012.
+     guidance for spacecraft close-proximity operations with certified stability, Acta         [51] M.L. Greene, Z.I. Bell, S. Nivison, W.E. Dixon, Deep neural network-based
+     Astronaut. 244 (2026) 1–19.                                                                    approximate optimal tracking for unknown nonlinear systems, IEEE Trans.
+[42] Q. Sun, L. Zhao, Z. Dang, Comprehensive classification of non-periodic rel-                    Autom. Control 68 (5) (2023) 3171–3177.
+     ative motion styles of spacecraft: A geometric approach and applications,                 [52] H.J. Asl, E. Uchibe, Online estimation of objective function for continuous-time
+     Astrodynamics 9 (6) (2025) 969–992.                                                            deterministic systems, Neural Netw. 172 (2024) 106116.
+[43] A. Alanwar, A. Koch, K.H. Johansson F. Allgöwer, Data-driven reachability                 [53] L. Luo, Y. Xiong, Y. Liu, X. Sun, Adaptive gradient methods with dynamic bound
+     analysis using matrix zonotopes, in: Learning for Dynamics and Control, PMLR,                  of learning rate, in: Proceedings of the 7th International Conference on Learning
+     2021, pp. 163–175.                                                                             Representations, New Orleans, Louisiana,, 2019.
+[44] W. Chen, Y. Hu, C. Gao, W. Jing, Luring cooperative capture guidance                      [54] Y.-Z. Luo, Z.-J. Sun, J. Zhang, Proximity scenario design for geostationary
+     strategy for the pursuit—evasion game under incomplete target information,                     rendezvous with collocated satellite avoidance, Acta Astronaut. 154 (2019)
+     Astrodynamics 8 (4) (2024) 675–688.                                                            153–168.
+[45] J. Sun, Y. Meng, J. Huang, F. Liu, S. Li, Distributed cooperative control                 [55] D. Ye, M. Shi, Z. Sun, Satellite proximate pursuit-evasion game with different
+     with collision avoidance for spacecraft swarm reconfiguration via reinforcement                thrust configurations, Aerosp. Sci. Technol. 99 (2020) 105715.
+     learning, Acta Astronaut. 205 (2023) 95–109.                                              [56] L. Breger, J.P. How, Safe trajectories for autonomous rendezvous of spacecraft,
+[46] G. Sun, M. Zhou, X. Jiang, Non-cooperative spacecraft proximity control                        J. Guid. Control. Dyn. 31 (5) (2008) 1478–1489.
+     considering target behavior uncertainty, Astrodynamics 6 (4) (2022) 13.                   [57] P. Lu, X. Liu, Autonomous trajectory planning for rendezvous and proximity
+[47] G. Tang, K. Hauser, A data-driven indirect method for nonlinear optimal control,               operations by conic optimization, J. Guid.,Control. Dyn. 36 (2) (2013) 375–389.
+     Astrodynamics 3 (4) (2019) 345–359.                                                       [58] M. Leomanni, E. Rogers, S.B. Gabriel, Explicit model predictive control approach
+[48] A. Al-Tamimi, F.L. Lewis, M. Abu-Khalaf, Discrete-time nonlinear hjb solution                  for low-thrust spacecraft proximity operations, J. Guid.,Control. Dyn. 37 (6)
+     using approximate dynamic programming: Convergence proof, IEEE Trans. Syst.                    (2014) 1780–1790.
+     Man Cybern. B 38 (4) (2008) 943–949.                                                      [59] G. Zeng, M. Hu, H. Yao, Relative orbit estimation and formation keeping control
+                                                                                                    of satellite formations in low earth orbits, Acta Astronaut. 76 (2012) 164–175.
+
+
+
+
+                                                                                         689
+

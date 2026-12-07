@@ -1,0 +1,817 @@
+===== PDF PAGE 001 =====
+
+                                                             Aerospace Science and Technology 158 (2025) 109939
+
+
+                                                                    Contents lists available at ScienceDirect
+
+
+                                                      Aerospace Science and Technology
+                                                          journal homepage: www.elsevier.com/locate/aescte
+
+
+
+
+Intention recognition for spacecraft formation based on two-layer temporal
+convolutional network-self attention
+Chang He , Jianjun Luo *, Zhenqi Yang , Zhihang Jing
+School of Astronautics, Northwestern Polytechnical University, Xi’an, Shaanxi 710072, China
+
+
+
+
+A R T I C L E I N F O                                      A B S T R A C T
+
+Keywords:                                                  Intention recognition for non-cooperative targets is a vital component of space situational awareness. Aiming to
+Spacecraft formation                                       address the spacecraft formation intention recognition problem with sunlight constraints, we propose a two-layer
+Intention recognition                                      Temporal Convolutional Network-Self Attention-based (TTCN-SA) method. First, based on the orbital relative
+Incomplete information
+                                                           dynamics model, a typical motion intentions set is established. Second, considering the incomplete information
+Temporal convolutional network
+Self-attention mechanism
+                                                           caused by sunlight constraints, we use a prediction network to fit the missing motion states. And then, recog­
+                                                           nition network is employed to recognize the intention with the complete motion information. Finally, we conduct
+                                                           simulation experiments, and the results show the TTCN-SA model has an accuracy of up to 98.37% for formation
+                                                           intention recognition. The recognition accuracy and efficiency are both higher than existing intention recogni­
+                                                           tion methods.
+
+
+
+
+1. Introduction                                                                               by various countries. Because of this, spacecraft formation is more
+                                                                                              threatening and has more possibilities for different mission intentions
+    With the number of spacecraft launches has increased year by year,                        than single spacecraft. Therefore, identifying the intentions of spacecraft
+orbital environment has become increasingly crowded. Failed satellites,                       formation has important value for space security.
+space debris and unidentified spacecraft have seriously threatened                                Currently, intention recognition has been widely studied in the
+normal spacecraft in orbit. At the same time, orbital game theory has                         automatic driving, air target confrontation, intelligent robotics research
+become a research hotspot [1,2], space collisions and unexpected ap­                          fields. Template matching is one of the earliest intention recognition
+proaches occur frequently. Those malicious interference behaviors of                          methods. It builds a recognition model based on accumulated intention
+non-cooperative spacecraft will pose challenges to space security.                            recognition experience, matches it with the tested target model. Floyd
+Therefore, it is important to develop situational awareness techniques                        et al. [7] designed a template for fighter and missile behavior in
+[3].However, the current situational awareness technology is only based                       over-the-horizon scenarios, identifying cluster combat intention through
+on the relative distance as a threat assessment index [4], which makes it                     matching the template. Evidence theory and fuzzy decision-making
+difficult to know the real purpose of the targets. Intention recognition of                   methods are based on the idea of uncertainty, which can further give
+space targets refers to estimate what the purpose of the non-cooperative                      the probabilities for each intention. Fan et al. [8] introduced a dynamic
+targets expects to achieve through their behavior information. It is                          multi-time fusion target threat assessment method. Multi-source un­
+helpful to assess the potential risks, and create defense strategy to pro­                    certain information was combined by fuzzy weighted averaging oper­
+tect our space assets security.                                                               ator to obtain the threat assessment result. However, most of those
+    In recent years, spacecraft on-orbit missions have evolved from                           traditional methods need to build rule-based templates or set up a priori
+single-satellite to multi-satellite synergy, and the formation flying [5] is                  probability nodes, which was highly subjective. It causes them to be
+one of the most typical motion forms for spacecraft clusters. Compared                        applied only in specific scenarios.
+with the traditional single-satellite mode, spacecraft formation is more                          Machine learning-based intention recognition methods realize data-
+flexible, capable of performing more diverse tasks. Formation members                         driven, overcoming the impact of human intervention. For cars’ driver
+can achieve better mission performance through coordination, suitable                         intention recognition, Topal et al. [9] applied fast Regions for Con­
+for more complex application scenarios [6], which has been widely used                        volutional Neural Network to detect the neighboring vehicles
+
+
+
+ * Corresponding author.
+   E-mail address: jjluo@nwpu.edu.cn (J. Luo).
+
+https://doi.org/10.1016/j.ast.2025.109939
+Received 23 April 2024; Received in revised form 14 September 2024; Accepted 6 January 2025
+Available online 7 January 2025
+1270-9638/© 2025 Elsevier Masson SAS. All rights are reserved, including those for text and data mining, AI training, and similar technologies.
+
+===== PDF PAGE 002 =====
+
+C. He et al.                                                                                                     Aerospace Science and Technology 158 (2025) 109939
+
+
+movement. When the characteristic data was incomplete, Liu et al. [10]             the experiment results. Section 6 concludes the methodology and
+used cubic spline interpolation function to fill the missing data, estab­          experimental procedure of this study, while the research limitations and
+lishing intention prediction dataset. In Ding’s study [11], airborne target        improvement directions.
+intentions can be categorized into attack, retreat, jamming, surveillance
+and so on. Similar to reference [12], they modeled the dataset as time             2. Research scenario
+sequence and wrapping into labels. Zhang et al. [13] used line-of-sight
+measurement information as a spacecraft intent feature to infer the                2.1. Scenario description
+motion intention of non-cooperative target. Based on BiGRU-Self
+Attention, they achieved a good intention recognition accuracy for                     A spacecraft formation F containing four satellites, and an observa­
+single space target. Sun et al. [14] classified spacecraft typical relative        tion spacecraft S locate in the circular orbit. At a certain moment, F
+motion that based on the C-W equations. They only inputted a single                applies impulse maneuvers to change its motion intention. When satis­
+moment motion data to a deep neural network, which improved the                    fying the initial dynamics conditions, F can keep a new formation
+efficiency of the network identification, but also increased the sensitivity       configuration with natural orbital motion [18], as illustrated in Fig. 1. S
+to errors and outliers. The above neural network-based learning                    carries detection equipment that can make multiple observations of
+methods can extract internal correlations from characteristic data, and            non-cooperative F. Consequently, it can obtain the motion state infor­
+achieved a decent recognition accuracy.                                            mation, such as relative velocity, relative position and distance. How­
+    Nonetheless, when solving the formation intention recognition                  ever, in the backlight and shadow area, the motion state of F is difficult
+problem, formation members exist synergy relationship and spatial-                 to be observed, missing part of the trajectory. This research focuses on
+temporal coupling. There is an overall correlation among the charac­               how to accurately recognize the motion intention of F in this scenario. In
+teristic data, which results in the information dimension and capacity             order to explain the research scenario and satisfy the constraints of the
+dramatically increasing. Ordinary recurrent neural networks, due to                Clohessy-Wiltshire (CW) equation [19], this paper outlines the following
+structural limitations, can only process information sequentially. Those           assumptions:
+methods can capture single-target sample regular characteristics and
+                                                                                   Assumption 1. During the time F approaches to S and then natural
+relationship well, but they are weakly applicable for multi-spacecraft
+                                                                                   flies around S, spacecraft S only adjusts its observation attitude without
+formation intention recognition.
+                                                                                   orbital maneuvers. And S can observe the motion state of F in the area
+    Temporal convolutional neural (TCN) model is good at processing
+                                                                                   that meets the sunlight conditions.
+time-series data. It completes the convolutional computation in parallel
+with the input sequence as a whole, which occupies less memory
+                                                                                   Assumption 2. Formation F performs impulse maneuvers in the
+compared to networks such as LSTM and GRU, dramatically saving
+                                                                                   approach process, and maintains the formation configuration after
+training time. Because of that, TCN has achieved good results in dealing
+                                                                                   accomplishing the approach. It is no longer subject to internal control
+with multi-objective time-series problems. Yuan et al. [15] constructed a
+                                                                                   and external interference, and keeps natural motion under the orbital
+TCN model based on the attention mechanism to predict the
+                                                                                   mechanics evolution.
+lane-changing intentions of multiple human-driven cars around an
+autonomous vehicle. Zeng et al. [16] introduced a TCN and multi-head
+                                                                                   Assumption 3. During the maneuver transfer and natural operation,
+attention structure to model vehicle–vehicle interactions, as for pre­
+                                                                                   the relative distance between the F and the observation spacecraft S is
+dicting the future trajectory of U-turning vehicles. However, under the
+                                                                                   much smaller than the radius of the operational orbit, which means, they
+sunlight constraints that the motion information of spacecraft is
+                                                                                   can be regarded as operating in the same near-circular orbit.
+incomplete [17], the base TCN and attention structure also cannot
+recognize space targets intention well.
+                                                                                   2.2. Relative motion dynamics model
+    To solve the problem, this paper proposes a two-layer TCN- self
+attention method to realize the formation intention recognition. We
+                                                                                         On the circular orbit, the Local-Vertical Local-Horizontal (LVLH)
+combine the orbital dynamics and artificial intelligence methods. The
+                                                                                   coordinate system is established with the center of S as the origin, which
+orbital motion intention recognition is modeled as a time-series data
+                                                                                   is shown in Fig. 2. The positive direction of the Y-axis is the motion
+learning problem. The main contributions of this paper are as follows:
+                                                                                   direction of S on the orbital plane. The positive direction of the X-axis is
+                                                                                   radially outward along the orbit. The Z-axis is perpendicular to the XOY
+   (1) On the basis of orbital dynamics model, this paper introduces
+                                                                                   plane, and satisfies the right-hand rule.
+       how to form typical natural formations by designing the different
+                                                                                         Following the assumptions, we model the relative motion based on
+       initial conditions. According to the space mission requirements, a
+                                                                                   the C-W equations. The relative motion states of formation member
+       typical spacecraft formation motion intentions set is established.
+                                                                                   Fi (i = 1, 2, 3, 4) and S can be derived as:
+   (2) A two-layer TCN model based on the self-attention mechanism is
+                                                                                   ⎧
+       built. The prediction network fits the missing motion information           ⎪
+       to form complete characteristic data, and the recognition                   ⎨ ẍi = 2nẏi + 3n2 xi
+                                                                                   ⎪
+                                                                                       ÿi = − 2nẋi                                                       (1)
+       network obtains the formation intention by reasoning the com­               ⎪
+                                                                                   ⎩ z̈i = − n2 zi
+                                                                                   ⎪
+       plete characteristic data.
+   (3) The model structure and hyperparameters are optimized by
+                                                                                              √̅̅̅̅̅̅̅̅̅
+       comparing the general evaluation metrics. Compared with the                 where n = μ/rG is the orbital angular velocity of formation member Fi .
+       current LSTM, GRU and other intelligent recognition algorithm,              On the circular orbit,μ represents the gravitational constant. rG is the
+       the proposed method gets higher recognition accuracy with less              distance from the geostationary orbit to the center of the earth. The
+       time consumption.                                                           initial moment t0 is taken as the moment when the new formation
+                                                                                   configuration is formed, after the pulse formation maneuver ΔV2 ends.
+    The rest part of this paper is organized as follows: Section 2 en­             Solving the ordinary differential equations of Eq. (1) leads to an
+compasses the research problem scenario, assumptions and the dynamic               analytical solution
+model. Section 3 elucidates the features of different motion intentions
+and describes the sunlight constraints. Section 4 presents the structures
+of the two-layer TCN and attention mechanism. In Section 5, this paper
+introduces the training dataset and model evaluation metrics and gives
+
+                                                                               2
+
+===== PDF PAGE 003 =====
+
+C. He et al.                                                                                                            Aerospace Science and Technology 158 (2025) 109939
+
+
+
+
+                                              Fig. 1. Intentions illustration for formation F of observation spacecraft S.
+
+
+                                                                                          3. Formation motion intentions
+
+                                                                                          3.1. Motion intention space set
+
+                                                                                              The relative motion mode and geometric configuration are the
+                                                                                          clearest and most obvious intention characteristics of spacecraft for­
+                                                                                          mation. They can directly reflect the behaviors to accomplish the pur­
+                                                                                          pose. The intentions of formation are different from the intentions of
+                                                                                          single target, that there are spatial-temporal correlations between for­
+                                                                                          mation members. The members within the formation can collaborate to
+                                                                                          accomplish the predetermined task. In fact, spacecraft is subject to
+                                                                                          orbital dynamics constraints that make it difficult to maneuver arbi­
+                                                                                          trarily like an aircraft or a car. The forms of formation to accomplish
+                                                                                          these missions are limited. In recent studies, the typical spacecraft for­
+                                                                                          mation missions mainly are surveillance, reconnaissance, tracking,
+                                                                                          collision, and encirclement, etc. [22].
+                                                                                              As shown in the Fig. 3, the ten motion intentions designed for
+                                                                                          different space missions in this paper are {Equiphasic elliptical fly-
+                                                                                          around, Spatial elliptical surround, Equiphasic circular fly-around,
+               Fig. 2. Intention recognition coordinate system.                           Equiphasic water-drip fly-by, Spatial spiral fly-by, Equidistant fixed-
+                                                                                          point follow, Equidistant spatial circular fly-around, Jump fly-by,
+⎧                                                                                         Equidistant fixed-point surround, Spatial linear surround}. Different
+⎪ xi = A⋅sinnt − B⋅cosnt − 2C/(3n)
+⎪
+⎪                                                                                         formation form is applicable to different space missions.
+⎪
+⎪ yi = 2B⋅sinnt + 2A⋅cosnt + C⋅t + D
+⎪
+⎨
+  zi = E⋅sinnt + F⋅cosnt                                                                      For example, the surveillance mission requires the formation to be in
+                                                                               (2)        the area with good sunlight conditions, to form a fly-around posture of
+⎪
+⎪ ẋi = nB⋅sinnt + nA⋅cosnt
+⎪
+⎪
+⎪ ẏi = − 2nA⋅sinnt + 2nB⋅cosnt + C                                                       the target, that can maintain effective observation for a long time.
+⎪
+⎩
+  żi = − nF⋅sinnt + nE⋅cosnt                                                             Reconnaissance mission, on the other hand, requires a quick approach to
+                                                                                          the target. After a short close observation, formation exits quickly to
+where                                                                                     avoid being detected. The tracking mission requires to maintain a close
+⎧          /              /                                                               tailing posture to the target, and to keep the formation configuration
+⎨ A = ẋ0i ( n, B = 2ẏ0i ) n + 3x0i    /                                                 stable for a long period of time. The collision mission requires reach the
+  C = − 3 ẏ0i + 2nx0i , D = y0i − 2ẋ0i n                                     (3)
+⎩                                                                                         target area precisely at the optimal moment. The encirclement mission
+  E = ż0i /n, F = z0i
+                                                                                          requires the formation to block the target in different directions on the
+          (                               )                                               orbital plane or space. In this paper, 10 formation motion intentions are
+where x0i , y0i , z0i , ẋ0i , ẏ0i , ż0i represents the motion state of formation
+member Fi at time t0 . When the initial motion state satisfies certain
+orbital dynamic conditions, Fi can form relative periodic motion without
+control.
+    The configuration is affected by the initial position and velocity [20],
+that can be ellipses, circles, lines and so on. However, for four-spacecraft
+formation F, it is necessary to calculate the spatial and temporal prop­
+erties among the formation members, in order to design the formation
+configuration and avoid collisions between formation members [21].
+For example, it can form elliptic configuration relative to S, when the
+formation member Fi satisfies the initial condition ẏ0 = − 2nx0 ,z0 =
+ kx0 ,ż0 = kẋ0 (k(k ∈ R) is an arbitrary constant). The spatial circle for­
+mation is a special case of the spatial ellipse formation, that the initial
+                  √̅̅̅
+condition k = 3.
+
+
+
+                                                                                                  Fig. 3. The ten motion intentions and corresponding label.
+
+                                                                                      3
+
+===== PDF PAGE 004 =====
+
+C. He et al.                                                                                                                 Aerospace Science and Technology 158 (2025) 109939
+
+                                                                                                 (                          )
+simulated based on mission requirements and relative motion types, as                 residual L y0 , …, yT , f(x0 , …, xT ) . It belongs to causal convolutional
+shown in Fig. 4. The dynamic conditions and relative motion charac­                   networks, which only utilizes information from the previous T + 1 mo­
+teristics of the ten formation intentions is shown in Appendix.                       ments and is not affected by future input data. Moreover, 1D fully-
+                                                                                      convolutional network architecture is employed to make length of the
+3.2. Sunlight constraints model                                                       output sequence f(xT+1 , ..., xT+N )→̂               y T+N be the same as the input
+                                                                                                                              y T+1 , ..., ̂
+                                                                                      sequence.
+    Generally, on-brit measurement sensors include microwave radars,                      It is different from ordinary convolutional neural networks, that can
+thermal cameras and optical cameras. Thermal infrared image and radar                 employ a dilated causal convolutional (DCC) structure when processing
+detection are not affected by the illumination conditions. But they have              the characteristic data. Comparing to single spacecraft intention
+the disadvantages of low imaging precision and high power consump­                    recognition, formation have a larger amount of characteristic data. DCC
+tion respectively [23]. Therefore, for the detection of non-cooperative               structure can skip some unnecessary data, expands the receptive field of
+spacecraft formations, the optical cameras are the most suitable                      the convolutional network to obtain longer historical data. Effectively
+equipment.                                                                            capturing long-term dependencies to improve model learning. And the
+    As the assumptions, the motion status information of F is mainly                  number of hidden layers is reduced, saving computational resources and
+obtained by the optical cameras of S, which need to meet certain sun­                 increasing the speed of computation. For the time-series taskx ∈ Rn , a
+light conditions for good observation [24]. However, as the Earth rotates             filter f : {0, …, k − 1}→R is introduced. The dilated convolution opera­
+and the formation position changes, the light conditions cannot always                tion F on element s of the time-series is as follows:
+meet the observation requirements. The relationship of sunlight to the S                                    k− 1
+                                                                                                            ∑
+and F is shown in Fig. 5.                                                             F(s) = (x∗d f)(s) =          f(i)⋅xs− d⋅i                                            (7)
+    The sunlight can be considered as parallel vector Ssun , and ρ is the                                   i=0
+
+line-of-sight vector of the observation spacecraft S pointing toward the
+                                                                                      where d is the dilation factor. k is the size of the filter, and s − di accounts
+formation members. The solar illumination angle αsun is between Ssun
+                                                                                      for the order of historical information. Choosing the filter sizes k and the
+and ρ, calculated as:
+                                                                                      dilation factor d, we can flexibly adjust the receptive field of the TCN.
+                 Ssun ⋅ρ                                                              The TCN causal convolution structure is shown in Fig. 7.
+αsun = arccos                                                              (4)
+                |Ssun ||ρ|                                                                After dilation convolution, residual block [27] is introduced to solve
+                                                                                      the problem of gradient vanishing in the very deep networks. The input
+    When αsun = 0, it is most favorable for S to observe F; Instead, when
+                                                                                      series x is added to the series of transformations F (x) of the block,
+αsun = π, F is located between S and the sun. The strong background light
+                                                                                      creating output data together
+will interfere with the imaging effect, making it difficult to obtain the
+motion status of F. If F moves to the ground shadow region, it is difficult           oTCN = Activation(x + F (x))                                                         (8)
+for S to observe the formation members, regardless of the value of the
+                                                                                           Residual block enables constant mapping of cross-layer connections.
+solar illumination angle αsun .
+                                                                                      It allows layers to learn the identity mapping rather than the entire
+     The sunlight vector has a tilt angle isun with the orbit plane of S. The
+                                                                                      transformation. To solve the gradient explosion problem, weight regu­
+tilt angle isun changes little during the orbital operation period, so it can
+                                                                                      larization is introduced in each convolutional layer. The ReLU activation
+be regarded as a constant value. The observation spacecraft S orbits in
+                                                                                      function is added after the convolutional layer, so that the TCN can
+the absolute orbit for one cycle, and the light vector forms a cone of
+                                                                                      handle the nonlinear problem better. To prevent the model from over­
+sunlight [25] with respect to S, as shown in Fig. 6.
+                                                                                      fitting, a Dropout layer is added to randomly lose some neurons. The
+     The backlight area is as follows:
+                                                                                      residual block structure is shown in Fig. 8.
+π − βsun ≤ αsun ≤ π + βsun                                                 (5)
+                                                                                      4.2. TCN with attention mechanism model
+where βsun is the maximum angle of backlight area. When αsun is in the
+backlight area, the formation motion state cannot be observed clearly.                    The attention mechanism [28] assigns different weights to the input
+The backlight area changes with the direction of the sunlight vector and              data through matrix computation. This mechanism makes networks
+with the motion of the formation. Part of the motion states and trajec­               focus on a small amount of key information from the large amount of
+tory information are missing, when the formation is in the backlight area             input information, ignore unnecessary details, and efficiently capture
+and shadow region. Incomplete information will cause difficulties for                 patterns and connections among data series. Self-Attention (SA) is an
+the intention recognition model to analyze the data, and then affects the             innovation of the attention mechanism with the structure shown in
+recognition accuracy. It is necessary to fill the missed information.                 Fig. 9. SA weights attention with the relevance of input information it­
+                                                                                      self, which is more conducive to capturing the relevance within the in­
+4. Intention recognition model                                                        formation. In the intention recognition problem, the SA mechanism can
+                                                                                      assign different weight values to the characteristics that are output from
+4.1. Establishment of time convolutional network                                      the TCN network. It emphasizes the most obvious features of the
+                                                                                      intention recognition task, improving the model performance.
+    TCN is an innovation structure of one-dimensional convolutional                       To obtain the data’s own correlations, the output vector oTCN of the
+neural network. It performs better than recurrent neural networks in the              TCN is multiplied with the weight matrix Wq , Wk ,Wv respectively,
+prediction and inference of time-series data [26]. It can realize the                 calculated as:
+convolution operation in parallel to capture the formation motion                     ⎧
+coupling relationship. Because of that, the prediction and recognition                ⎨ Q = Wq ⋅oTCN
+efficiency are greatly improved.                                                         K = Wk ⋅oTCN                                                         (9)
+                                                                                      ⎩
+                                                                                         V = Wv ⋅oTCN
+    For the input time sequence x0 , x1 , ..., xt− 1 , xt data of formation mo­
+tion states, TCN gives the corresponding prediction results. The equation
+                                                                                      where Q,K,V represent the Query, Key, and Value respectively. The
+is described as:
+                                                                                      weight matrixes Wq , Wk , Wv are updated by learning. Finally, the self-
+y 0 , …, ̂
+̂        y T = f(x0 , …, xT )                                              (6)        attention scores are calculated as:
+    TCN iteratively trains the mapping network f to minimize the
+
+                                                                                  4
+
+===== PDF PAGE 005 =====
+
+C. He et al.                                                  Aerospace Science and Technology 158 (2025) 109939
+
+
+
+
+               Fig. 4. The ten formation motion intentions.
+
+
+
+
+                                    5
+
+===== PDF PAGE 006 =====
+
+C. He et al.                                                                                                Aerospace Science and Technology 158 (2025) 109939
+
+
+
+
+                    Fig. 5. Sunlight constraints scenario.
+
+
+
+
+                                                                                              Fig. 9. Self-attention mechanism structure.
+
+                                                                                                                     ( T)
+                                                                                                                      QK
+                                                                              oTCN− SA = Attention(Q, K, V) = softmax √̅̅̅̅ V                           (10)
+                                                                                                                       dk
+
+                                                                              where QKT gets correlation of each Query and Key vector by dot prod­
+                                                                              uct. dk is the dimension of the key vector. Softmax function normalizes
+                                                                              the correlation between Q and K within the range of [0,1]. It assigns
+                                                                              weights to the Value vectors to obtain the attention values oTCN− SA .
+       Fig. 6. The relationship between sunlight and spacecraft motion.
+
+                                                                              4.3. TTCN-SA structure
+
+                                                                                   In this section, a two-layer TCN-SA networks structure is constructed.
+                                                                              The first layer of TCN is the prediction network. Prediction network can
+                                                                              fit the missing trajectory and velocity data to form a complete dataset.
+                                                                              The second layer is the recognition network. Recognition network infers
+                                                                              the features from the complete dataset, and recognizes the formation
+                                                                              motion intention. In the field of deep learning, prediction is essentially a
+                                                                              regression problem, and recognition is essentially a classification prob­
+                                                                              lem. Therefore, there are some differences in the design of the prediction
+                                                                              network and recognition network.
+                                                                                   The first TCN-SA layer structure is that: Firstly, the data is pre­
+                                                                              processed to form the time-series characteristic data set. The charac­
+                                                                              teristics data are normalized to the interval [0, 1] to reduce data
+                  Fig. 7. TCN causal convolution structure.
+                                                                              variance. Then a sliding time window is used to obtain the same length
+                                                                              characteristic samples. The prediction network uses a Mean Square
+                                                                              Error (MSE) loss function to calculate the prediction error. MSE is
+                                                                              suitable for dealing with regression problems and is easy to converge.
+                                                                              The model is trained by Adaptive Moment Estimation (Adam) optimizer.
+                                                                              Adam optimizer can adaptively optimize the network and improve the
+                                                                              training efficiency. The self-attention mechanism selects the important
+                                                                              characteristics in the sequence information, and then the Dense layer
+                                                                              integrates the features. Finally, prediction network outputs the complete
+                                                                              motion state dataset.
+                                                                                   The second TCN-SA layer structure is that: Similarly, the complete
+                                                                              motion state dataset is transformed to characteristic samples. And then
+                                                                              they are input to recognition network. However, the recognition
+                                                                              network uses a Cross Entropy (CE) loss function. It calculates the dif­
+                                                                              ference between the recognized intent label and the true intent label.
+                                                                              Recognition network also uses the Adam optimizer and adds self-
+                    Fig. 8. TCN residual block structure.                     attention mechanism. In addition, the recognition network has an
+                                                                              extra layer of softmax function that computes the probability
+
+                                                                          6
+
+===== PDF PAGE 007 =====
+
+C. He et al.                                                                                                                           Aerospace Science and Technology 158 (2025) 109939
+
+
+corresponding to each intention label. At last, the intention label with                          √̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅̅
+                                                                                                          n
+highest probability is output as the recognition results. The recognition                          1∑
+                                                                                       RMSE =                  (̂y T − yT )2                                                       (11)
+process of TTCN-SA model is shown in Fig. 10.                                                      n T=1
+
+5. Simulation experiments and analyses                                                 where the ̂y T is the fitted or predicted value, and yi is the true value. The
+                                                                                       n represents the data length. The RMSE is smaller, and the prediction
+   The training dataset is obtained from orbital simulations in MAT­                   value is more accurate. The recognition evaluation metrics are Accu­
+LAB2020a, and the TTCN-SA model is programmed in PyCharm Com­                          racy, Precision, Recall, and F1- score, as shown in Eqs. (12)–(15):
+munity 2020, based on Pytorch deep learning framework. And the
+                                                                                                            TP + TN
+network is trained in a computer configuration of Windows 10,                          Accuracy =                                                                                  (12)
+                                                                                                       TP + FP + TN + FN
+RTX2060 GPU, and 8GBRAM.
+                                                                                                         TP
+5.1. Dataset and evaluation metrics                                                    Precision =                                                                                 (13)
+                                                                                                       TP + FP
+
+    As mentioned in Section 3.1, the 10 motion intentions correspond to                             TP
+                                                                                       Recall =                                                                                    (14)
+the labels {0, 1, 2, 3, 4, 5, 6, 7, 8, 9} respectively, which constitute the                      TP + FN
+formation motion intentions set. By simulating the relative orbital dy­
+namics equations, a total of 207,360 samples are constructed. The                                   2Precision⋅Recall
+                                                                                       F1score =                                                                                   (15)
+dataset 4 × [x,y, z, ẋ, ẏ, ż]is sampled in temporal order, that implies time-                    Precision + Recall
+varying relationships. The simulation time is 24 h with a sampling in­
+                                                                                       where TP stands for True Positive, it means the number of positive class
+terval of 10 seconds. In order to simulate the real orbit environment, all
+                                                                                       intentions that the model recognizes correctly. TN denotes True Nega­
+data samples are added with Gaussian white noise. The dataset includes
+                                                                                       tive, and it means the number of negative class intentions that the model
+10 intention types, with each intention data representing 10% of the
+                                                                                       recognizes correctly. FP refers False Positive, which means the recog­
+total dataset. Especially, part of the information is not observable under
+                                                                                       nition result is positive but the true class is negative. FN denotes False
+sunlight constraints, accounting for about 20% of the dataset.
+                                                                                       Negative, which means the recognition result is negative but the true
+    80% of the total dataset is used as the training set and the other 20%
+                                                                                       class is positive. The model performs better, the values of Accuracy,
+as the validation set. The model learns patterns and relationships from
+                                                                                       Precision, Recall, and F1- score metrics are higher.
+training set by adjusting its internal parameters to minimize the loss
+function. It is used to teach the model how to map inputs to outputs,
+enabling the model to recognize and predict future data. The validation                5.2. Network hyperparameters setting
+set is for hyperparameter tuning and to prevent overfitting. The test set
+is completely independent of both the training and validation sets. To                     TCN contains hyperparameters such as the number of neurons in the
+test the robustness of the model, we also added a small amount of                      hidden layers, the number of hidden layers, the size of the convolution
+random interference to the test set.                                                   kernel and the learning rate. The different hyperparameter settings have
+    The prediction network evaluation metric is the Root Mean Square                   an impact on the model performance. In order to study the impact of
+Error (RMSE), which indicates the root-mean-square difference between                  hyperparameters on TTCN model and achieve better recognition per­
+the fitted and true values. RMSE is a common performance metric for                    formance, suitable hyperparameters are selected to compare the evalu­
+regression tasks, that is calculated as follows:                                       ation metrics. RMSE evaluates the performance of the prediction
+                                                                                       network and Accuracy evaluates the performance of the recognition
+                                                                                       network. Only one hyperparameter was varied in all experiments, and
+                                                                                       the rest of the network structure and hyperparameters are the same.
+
+
+
+
+                                                    Fig. 10. TTCN-SA model structure and recognition process.
+
+                                                                                   7
+
+===== PDF PAGE 008 =====
+
+C. He et al.                                                                                                       Aerospace Science and Technology 158 (2025) 109939
+
+
+    After experimental comparison, it shows that the prediction network              convergence accuracy drops to about 96.7%. Considering the recogni­
+is more sensitive to the hyperparameters of learning rate and convolu­               tion accuracy and training time, this research uses a single hidden layer
+tion kernel size. The learning rate of the prediction network is set to five         with 64 neurons. In the simulation experiment, the convolution kernel is
+numbers in the range of [0.00005, 0.01], and the convolutional kernel                4 and the learning rate is 0.01.
+size is set to 2, 4, 6, 8, and 10. The training results of different learning            Based on the network structure and parameters determined in the
+rates and convolution kernel sizes on the verification set are shown in              previous sections, we establish TTCN-SA model to recognize the motion
+the Fig. 11(a) and (b).                                                              intention with incomplete information. The model is trained on the
+    According to Fig. 11(a), it can be seen that when the learning rate is           training set, and test it on the validation set. The hyperparameters of the
+excessive, the prediction accuracy fluctuates greatly, and the number of             prediction network and recognition network are shown in the Table 1.
+training iterations to reach convergence is high. It will be difficult to find           In intention recognition problem, prediction network need capture
+the optimal solution. However, when the learning rate is too small, the              data change patterns accurately and fit data trends. It requires higher
+prediction accuracy fluctuates little. It may fall into a local optimum,             nonlinear learning capabilities. Recognition network, on the other hand,
+and training converges slowly, with a large number of iterations, too.               looks for features within the samples to characterize the data differ­
+This experiment shows that the optimal selection for the learning rate is            ences. It requires higher anti-interference capabilities. It can be
+0.0005. From Fig. 11(b), it can be seen that the training results converge           concluded that, the prediction network is more sensitive to data
+fastest and smoothest when the kernel size is 6. Because a larger con­               changes. Therefore, it requires a smaller learning rate, larger convolu­
+volutional kernel can enhance the network’s receptive field, and capture             tional kernel and neurons to enhance the nonlinearity of the network.
+more characteristic information. But at the same time, it takes longer to            The recognition network, on the contrary, it requires larger learning
+train. A smaller convolutional kernel has better nonlinear learning                  rate, smaller convolutional kernel and neurons. So that, it can improve
+ability and takes less time, but the receptive field is more limited.                the anti-interference ability to avoid overfitting.
+Considering the prediction accuracy and training time, the learning rate                 Taking the “Equidistant spatial circular fly-around” motion intention
+of the prediction network is set to 0.0005. And the convolutional kernel             as an example, the prediction network effect is tested on the test set. The
+size is set to 6. The size of the convolution kernel in Fig. 11(a) is 6, and         predicted trajectories and velocity results after 200 training iterations
+the learning rate in Fig. 11(b) is 0.0005.                                           are shown in Fig. 13(a) and (b).
+    The recognition network is more sensitive to the number of neurons                   The maximum relative trajectory prediction error is 89.3 meters, and
+in the hidden layer and the number of hidden layers. The number of                   the maximum relative speed prediction error is 0.057 m/s, both of which
+neurons in the recognition network is set to be 32, 64, 128, 256, 512,               are less than 1%. The prediction accuracy is high enough, that can fit the
+respectively, to get the trend of the change of the accuracy of intention            missing motion trajectory and velocity information well.
+recognition, as shown in Fig. 12(a). Take the number of neurons with the                 In order to visualize the recognition of the model for each intention,
+shortest training time and excellent effect, 64, as the total number of              an intention confusion matrix is designed, as shown in Fig. 14(a). The
+neurons. And the network is set the number of hidden layers as 1, 2, 3, 4,           vertical axis represents the true intent labels of the dataset, the hori­
+respectively, then the neurons are distributed as [64], [32,32],                     zontal axis represents the recognized labels. The elements on the diag­
+[32,16,16], [16,16,16,16] in each layer, and get the trend of change in              onal of the matrix represent the number of correctly recognized
+the recognition accuracy rate, as shown in Fig. 12(b).                               intentions. And we test the recognition effects of “Equidistant fixed-
+    As can be seen from Fig. 12(a), when the number of neurons is 64 and             point follow” intention and the “Equiphasic elliptical fly-around”
+above, fewer training epochs are required for the accuracy to converge.              intention. The two intentions correspond to label 5 and label 0, as shown
+With the number of neurons increasing, the learning ability of the model             in Fig. 14(b).
+increases, but the training time-consuming increases. When the number                    As can be seen from Fig. 14(a), the model recognizes most of the 10
+of neurons is too large up to 512, it easily occurs overfitting, and creates         intentions correctly. There is a little confusion between the third motion
+an obvious fluctuation in the training process. As seen in Fig. 12(b),               intention, " Equiphasic circular fly-around ", and the tenth motion
+except for the number of hidden layers, which is 3, the accuracy of the              intention, " Spatial linear surround ". Because they both contain some
+other layers converges to about 98.3%. When the number of hidden                     similar motion features. However, the recognition accuracies of them
+layers is set to 3, the recognition accuracy fluctuates greatly and the              reach 86.58% and 88.82%, respectively. They are also effectively
+
+
+
+
+                                             Fig. 11. Different hyperparameters experiments of prediction network.
+
+                                                                                 8
+
+===== PDF PAGE 009 =====
+
+C. He et al.                                                                                                     Aerospace Science and Technology 158 (2025) 109939
+
+
+
+
+                                            Fig. 12. Different hyperparameters experiments of recognition network.
+
+
+                                                                                   better performance than other methods. Compared to the TCN-SA
+Table 1
+                                                                                   model, the TTCN model has a higher recognition accuracy. The
+The optimal hyperparameters of the prediction network and recognition
+                                                                                   convergence curve also changes more smoothly. The accuracy of the
+network.
+                                                                                   BiGRU-SA model is higher than that of the LSTM model, but it fluctuates
+  Parameters               Prediction network           Recognition network
+                                                                                   more. The accuracy of the BP model is the least, that does not recognize
+  Learning rate            0.0005                       0.01                       formation motion intentions well. A comparison of the recognition re­
+  kernel size              6                            4                          sults is shown in the Table 2.
+  Neuron number            256                          64
+                                                                                       It can be concluded that all the metrics of TTCN-SA model are
+  Hidden layer             1                            1
+  Epoch                    200                          200                        stronger than the intention recognition models in the recent literature.
+                                                                                   Compared to the TCN-SA model, the recognition evaluation metrics of
+                                                                                   the TTCN-SA model were all improved. The most important accuracy
+recognized. From Fig. 14(b), we can find the model recognize correctly             metric is improved by 0.56%. This suggests that the characteristics of
+at most of the time with a little confusion in the intention shifting part.        full dataset are more clearly, and can get higher intention recognition
+The test set contains random disturbances, but only a few fluctuations             accuracy. Meanwhile, it also takes more time to fit the missing data.
+occur during model recognition process, showing great robustness.                  Comparing to BiGRU-SA and other model, TTCN-SA model proposed in
+    To further highlight the advantages of TTCN-SA intention recogni­              this paper improves the recognition accuracy at least 3.53% with less
+tion model proposed in this paper, it is compared with BP model,                   time-consuming. Compared with those recurrent neural network
+BiLSTM-Att model [29], BiGRU-SA model [13], and TCN-SA model. All                  methods, it has obvious advantages in intention recognition for space­
+of them are fed the same incomplete dataset, to compare the accuracy of            craft formation. Due to dilated causal convolutional structure and par­
+the intention recognition. The structural parameters of all models are             allel processing data characteristics of TCN, it is suitable for solving the
+optimized in the same way. The result is shown in shown in Fig. 15.                spacecraft formation intention problem, which contains a large amount
+    According to the comparison of results, the TCN based method has               of time series data. Traditional BP neural network models only use
+
+
+
+
+                                                            Fig. 13. Results of prediction network.
+
+                                                                               9
+
+===== PDF PAGE 010 =====
+
+C. He et al.                                                                                                        Aerospace Science and Technology 158 (2025) 109939
+
+
+
+
+                                                               Fig. 14. Result of recognition network.
+
+
+
+
+                                                Fig. 15. Performance in accuracy of different recognition models.
+
+
+                                                                                      6. Conclusion
+Table 2
+Evaluation metrics of different models for intention recognition.
+                                                                                          In this paper, a two-layer Temporal Convolutional Network -Self
+  Recognition     Accuracy     Precision    Recall     F1-          Time-             Attention-based method is proposed, that effectively solves the intention
+  model           (%)          (%)          (%)        score        consuming
+                                                                                      recognition problem for spacecraft formation motion with incomplete
+                                                       (%)          (s)
+                                                                                      information. 10 motion intentions of spacecraft formation are estab­
+  TTCN-SA         98.37        98.43        98.39      98.39        2287              lished, which can provide a design reference for typical missions in
+  TCN-SA          97.81        97.84        97.75      97.78        1829
+  BiGRU-SA        94.84        95.03        94.85      94.85        2672
+                                                                                      space. Further, we model the intention recognition problem as a time
+  BiLSTM-Att      92.46        93.45        92.49      92.41        2733              series learning problem. Through analyzing the metrics, we optimize the
+  BP              86.74        88.14        86.68      86.82        2761              network structure hyperparameters to find optimal network parameters.
+                                                                                      Finally, the recognition accuracy of TTCN-SA model reaches 98.37%,
+                                                                                      indicating that the completeness of the information will affect the
+feature information from a single moment, so it affects the intention
+                                                                                      intention recognition effect. Compared with recurrent neural networks
+recognition effect.
+                                                                                      such as BiGRU-SA and BiLSTM-Att, the TCN-based model has an obvious
+    Finally, the network structure and hyperparameters of the model can
+                                                                                      advantage in computational efficiency. It means that TTCN-SA has a
+be saved in separate files. When testing the network model there is no
+                                                                                      greater possibility of practical application.
+need to re-train, it only takes about 1 epoch time to get the recognition
+                                                                                          However, there still remain some limitations in this paper. The 10
+results.
+                                                                                      motion intentions are only the typical motion types, that there may be
+                                                                                      other motion intentions to be added. For the space missions of spacecraft
+
+
+                                                                                 10
+
+===== PDF PAGE 011 =====
+
+C. He et al.                                                                                                                                                           Aerospace Science and Technology 158 (2025) 109939
+
+
+formation, besides the motion intention researched in this paper, it can                                                         Declaration of competing interest
+be further combined with the orbital environment and payloads to give a
+comprehensive judgment. In future research, we will consider the situ­                                                               The authors declare that they have no known competing financial
+ations where the targets impose maneuvers, rather than being limited to                                                          interests or personal relationships that could have appeared to influence
+natural fly-around scenarios.                                                                                                    the work reported in this paper.
+
+CRediT authorship contribution statement                                                                                         Acknowledgment
+
+   Chang He: Writing – original draft. Jianjun Luo: Writing – review &                                                               This research was supported by National Natural Science Foundation
+editing. Zhenqi Yang: Writing – review & editing. Zhihang Jing:                                                                  of China (Grand No. 12072269).
+Writing – review & editing.
+
+
+
+Appendix A
+
+                                  Table 3.
+
+Table 3
+The dynamic conditions and relative motion characteristics of the ten formation intentions.
+
+  Label                                Intention description and initial condition of dynamic equations
+
+  0                                    Equiphasic elliptical fly-around: The four formation members fly around the target S in the same relative elliptical orbit, with a difference of 1/4 cycle in equiphasic
+                                       distribution. The ratio of the long and short axes of the ellipse is 2:1, and the relative orbital inclination θ is 0. The long semi-axes of the ellipse l is 10 kilometers. This
+                                       formation is suitable for surveillance and encirclement missions.
+                                       (                                             )
+  ​                                             1                     ẋ0i                                                                   π
+                                                                                                                          αi = {1, 2, 3, 4}⋅ ,li = 10(km),
+                                          x0i = li cos(αi ), y0i = 2 , z0i = 0                                                               2
+                                                2                      n
+                                       (                                             )                                    i = 1, 2, 3, 4
+                                                1                     ẋ0i
+                                          x0i = li cos(αi ), y0i = 2 , z0i = 0
+                                                2                      n
+                              1        Spatial elliptical surround: The four members are equally distributed 1/4 period apart, in different relative elliptical orbit, with different orbital inclinations θ and elliptical
+                                       long semi-axes li . It is suitable for surveillance and encirclement missions.
+                                       (                                                                                )                          [ π)
+      ​                                         1                               ẋ0i                                                         π
+                                                                                                                          αi = {1, 2, 3, 4}⋅ ,θi = 0,
+                                          x0i = li ⋅cos(αi )cos(θi ), y0i = 2        + li ⋅cos(αi )sin(θi ), z0i = kx0i                      2        2
+                                                2                                n
+                                       (                                                                )                 li = {1, 1.5, 2, 2.5}⋅10(km)
+                                                1
+                                          ẋ0i = nli ⋅cos(αi )sin(θi ), ẏ0i = − 2nx0i , ż0i = kẋ0i
+                                                2
+                  2                    Equiphasic circular fly-around: The orbit of the formation is a spatial circle relative to the S, with a difference of 1/4 period isochronous distribution and a relative orbital
+                                       inclination π/3. The radius r of the circular orbit is 10 kilometers. The members form a stable square, that is suitable for surveillance and encirclement missions.
+                                       (                                                √̅̅̅            )                       {          }
+          ​                                     1                                          3                                      1 3
+                                          x0i = ri cos(αi ), y0i = ri sin(αi ), z0i =       ri cos(αi )                   αi =     , 1, , 2 ⋅π,
+                                                2                                        2                                        2 2
+                                       (                                                   )
+                                                1                                  √̅̅̅                                   ri = 10(km)
+                                          ẋ0i = ny0i , ẏ0i = − 2nx0i , ż0i = 3 ẋ0i
+                                                2
+                                                                                                                                                                  (          )
+                  3                    Equiphasic water-drip fly-by: The formation flies by the S in the form of a water droplet. The initial relative position is dx ,dy ,dz , that determines the size of the configuration.
+                                       This formation can be used for reconnaissance and collision missions.
+                                       (                                 )
+                          ​              x0i = dx , y0i = dy , z0i = dz                                                   dx = 3.6(km),dy = 20.1(km),
+                                       (                                        )
+                                         ẋ0i = 0, ẏ0i = − 2.3nx0i , ż0i = 0                                            dz = 0(km)
+                  4                    Spatial spiral fly-by: Four members approach the target S in a spiral form, with an equiphasic distribution 1/4 cycle apart. This configuration allows formation F to fly around
+                                       S in three dimensions and then move away. This formation is suitable for reconnaissance and encirclement missions.
+                                       (                                 )
+                  ​                      x0i = dx , y0i = dy , z0i = dz                                         dx = 0(km), dy = − 30(km),
+                                       (                                              )
+                                         ẋ0i = 2.5dy n, ẏ0i = 0.1ẋ0i , ż0i = ẋ0i                           dz = − 30(km)
+                  5                    Equidistant fixed-point follow: Formation members are located at a certain distance from the S, with equal and constant spacing between others. This formation remains
+                                       straight-line configuration that allows for long tailing and tracking of S. It is suitable for tracking and surveillance missions.
+                                       (                                 )
+                  ​                      x0i = 0, y0i = dy , z0i = 0                                            dy = { − 1, − 1.5, − 2, − 2.5}⋅10(km)
+                                       (                               )
+                                         ẋ0i = 0, ẏ0i = 0, ż0i = 0
+                      6                Equidistant spatial circular fly-around: The four members form a nested spatial circle to the S, with equal and constant distances between others in the same rotating straight
+                                       line. The relative orbital inclination is π/3. And this formation is suitable for tracking and surveillance missions.
+                                       (                                                √̅̅̅            )
+              ​                                  1                                        3                     αi = 0,
+                                          x0i = ri cos(αi ), y0i = ri sin(αi ), z0i =       ri cos(αi )         ri = { − 1, 1.5, 2, 2.5}⋅10(km)
+                                                 2                                       2
+                                       (                                                  )
+                                                 1                                 √̅̅̅
+                                          ẋ0i = ny0i , ẏ0i = − 2nx0i , ż0 = 3 ẋ0i
+                                                 2
+                                                                                                                                                                                                         (        )
+                  7                    Jump fly-by: The four members fly by S in a similar "jumping" manner, and can arrive the target area at the same time by designing the initial relative position dx ,dy ,dz . It can
+                                       be used for reconnaissance and collision missions.
+                                       (                                 )
+                              ​          x0i = 0, y0i = dy , z0i = 0                                            dy = { − 1, − 1.5, − 2, − 2.5}⋅10(km)
+                                       (                                       )
+                                         ẋ0i = 0, ẏ0i = 0.1dy n, ż0i = 0
+                      8                Equidistant fixed-point surround: This formation is similar to the “equidistant fixed-point follow” formation, that the F presents a stable straight line in the orbital plane. But
+                                       the difference is that the members are symmetrically distributed in front of and behind S. It is suitable for encirclement and surveillance missions.
+                                       (                                 )
+                      ​                  x0i = 0, y0i = dy , z0i = 0                                            dy = { − 1.5, − 1, 1, 1.5}⋅10(km)
+                                       (                               )
+                                         ẋ0i = 0, ẏ0i = 0, ż0i = 0
+                      9                Spatial linear surround: Members 1 and 2 fly by the left and right of S, while members 3 and 4 oscillate periodically in front of and behind S. It can be used for reconnaissance
+                                       and encirclement missions.
+                                       (                                   )                                    (                               )
+                      ​                  x0i = dx , y0i = dy , z0i = 0                                            x0i = 0, y0i = dy , z0i = 0
+                                       (                                         )                              (                               )
+                                                               3                                                  ẋ0i = 0, ẏ0i = 0, ż0i = vz
+                                          ẋ0i = 0, ẏ0i = −      nx0i , ż0i = 0
+                                                               2                                                dy = { − 1, 1}⋅10(km), i = 3, 4
+                                       dx = { − 0.5, 0.5}⋅10(km), i = 1, 2
+
+
+
+
+                                                                                                                            11
+
+===== PDF PAGE 012 =====
+
+C. He et al.                                                                                                                          Aerospace Science and Technology 158 (2025) 109939
+
+
+Data availability                                                                                 [15] R. Yuan, M. Abdel-Aty, X. Gu, O. Zheng, Q. Xiang, A unified modeling framework
+                                                                                                       for lane change intention recognition and vehicle status prediction, Phys. A Stat.
+                                                                                                       Mech. Appl. 632 (2023) 129332.
+    Data will be made available on request.                                                       [16] W. Zeng, Q. Lin, B. Zhu, C. Peng, R. Yu, Modeling vehicle U-turning behavior near
+                                                                                                       intersections: A deep learning approach based on TCN and multi-head attention,
+References                                                                                             Expert. Syst. Appl. 249 (2024) 123674.
+                                                                                                  [17] G. Zhao, Y. Guo, W. Deng, W. Zhong, Z. Gao, P. Han, Natural fly-around orbital
+                                                                                                       maneuvers strategy for GEO spacecraft considering illumination constraints, in:
+ [1] D. Ye, M. Shi, Z. Sun, Satellite proximate pursuit-evasion game with different thrust             Proceedings of the 2019 Chinese Control Conference (CCC), IEEE, 2019,
+     configurations, Aerosp. Sci. Technol. 99 (2020) 105715.                                           pp. 8182–8187.
+ [2] J. Li, C. Li, Y. Zhang, Guidance strategy of motion camouflage for spacecraft                [18] J. Li, X. Meng, Y. Gao, X. Li, Study on relative orbital configuration in satellite
+     pursuit-evasion game, Chin. J. Aeronaut. 37 (3) (2024) 312–319.                                   formation flying, Acta Mech. Sin. 21 (2005) 87–94.
+ [3] S. Yang, X. Jin, B. Gong, F. Han, Space-based passive orbital maneuver detection             [19] W.H. Clohessy, R.S. Wiltshire, Terminal guidance system for satellite rendezvous,
+     algorithm for high-altitude situational awareness, Aerospace 11 (7) (2024) 563.                   J. Aerosp. Sci. 27 (1960) 653–658.
+ [4] C. Han, Y. Gu, X. Sun, S. Liu, Rapid algorithm for covariance ellipsoid model based          [20] E.I. Abouelmagd, M.J. Doshi, N.M. Pathak, Evolution of periodic orbits within the
+     collision warning of space objects, Aerosp. Sci. Technol. 117 (2021) 106960.                      frame of formation satellites, Adv. Astron. 2020 (2020) 1–17.
+ [5] S. Bai, C. Han, Y. Rao, X. Sun, Y. Sun, New fly-around formations for an elliptical          [21] M.L. Mote, C.W. Hays, A. Collins, E. Feron, K.L. Hobbs, Natural motion-based
+     reference orbit, Acta Astronaut. 171 (2020) 335–351.                                              trajectories for automatic spacecraft collision avoidance during proximity
+ [6] S. Vaddi, K.T. Alfriend, S. Vadali, P. Sengupta, Formation establishment and                      operations, in: Proceedings of the 2021 IEEE Aerospace Conference, 2021,
+     reconfiguration using impulsive control, J. Guid. Control Dyn. 28 (2005) 262–268.                 pp. 1–12.
+ [7] M.W. Floyd, J. Karneeb, D.W. Aha, Case-based team recognition using learned                  [22] L. Zhao, Z. Dang, Y. Zhang, Orbital game: concepts, principles and methods,
+     opponent models, in: Proceedings of the Case-Based Reasoning Research and                         J. Command Control 7 (2021) 215–224.
+     Development: 25th International Conference, ICCBR 2017, Trondheim, Norway,                   [23] B. Gong, Y. Ma, W. Zhang, S. Li, X. Li, Deep-neural-network-based angles-only
+     June 26-28, 2017, 25, Springer, 2017, pp. 123–138.                                                relative orbit determination for space non-cooperative target, Acta Astronaut. 204
+ [8] C. Fan, Q. Fu, Y. Song, Y. Lu, W. Li, X. Zhu, A new model of interval-valued                      (2023) 552–567.
+     intuitionistic fuzzy weighted operators and their application in dynamic fusion              [24] Z. Zhang, G. Zhang, J. Cao, C. Li, W. Chen, X. Ning, Z. Wang, Overview on space-
+     target threat assessment, Entropy 24 (12) (2022) 1825.                                            based optical orbit determination method employed for space situational
+ [9] M.E. Topal, O. Tutsoy, Vision-based vehicle detection and driver intention                        awareness: from theory to application, Photonics 11 (2024) 610.
+     recognition, in: Proceedings of the 4th International Congress on Engineering                [25] P. Lu, Y. Wang, H. Shi, L. Tang, Approach and maintenance along the sunlight for
+     Sciences and Multidisciplinary Approaches, 2022.                                                  spacecraft based on the impulsive control, Aerosp. Control Appl. 49 (2023) 74–84.
+[10] Z. Liu, M. Chen, Q. Wu, S. Chen, Prediction of unmanned aerial vehicle target                [26] S. Bai, J.Z. Kolter, V. Koltun, An empirical evaluation of generic convolutional and
+     intention under incomplete information, Sci. Sin. Inf. 50 (2020) 704–717.                         recurrent networks for sequence modeling, arXiv preprint arXiv:.01271, (2018).
+[11] P. Ding, Y. Song, A cost-sensitive method for aerial target intention recognition,           [27] K. He, X. Zhang, S. Ren, J. Sun, Deep residual learning for image recognition, in:
+     Acta Aeronaut. Astronaut. Sin. 44 (2023) 328551.                                                  Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition,
+[12] Y. Li, J. Chang, Research on time sequence prediction of supersonic cascade flow                  2016, pp. 770–778.
+     field based on compressed sensing artificial neural network, Aerosp. Sci. Technol.           [28] A. Vaswani, N. Shazeer, N. Parmar, J. Uszkoreit, L. Jones, A.N. Gomez, Ł. Kaiser,
+     142 (2023) 108684.                                                                                I. Polosukhin, Attention is all you need, Adv. Neural Inf. Process. Syst. 30 (2017).
+[13] H. Zhang, J. Luo, Y. Gao, W. Ma, An intention inference method for the space non-            [29] F. Teng, S. Liu, Y. Song, BiLSTM-Attention: An air target tactical intention
+     cooperative target based on BiGRU-Self Attention, Advances in Space Research 72                   recognition model, Aero Weapon. 28 (2021) 24–32.
+     (2023) 1815–1828.
+[14] Q. Sun, Z. Dang, Deep neural network for non-cooperative space target intention
+     recognition, Aerosp. Sci. Technol. 142 (2023).
+
+
+
+
+                                                                                             12
+

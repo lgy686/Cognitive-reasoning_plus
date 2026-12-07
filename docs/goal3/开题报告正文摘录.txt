@@ -1,0 +1,183 @@
+青岛理工大学
+硕士研究生学位论文
+开题报告
+论文题目：空间动态目标连续行为建模与认知推演方法研究     
+学    院  机械与汽车工程学院
+学科（专业学位类别）仪器科学与技术
+学    号      202522020324
+姓    名         李光毅
+指导教师          郭阳
+研究方向 空间目标感知
+开题时间  2026.10.10
+课题的来源、研究的目的意义和国内外研究现状
+1.课题来源
+根据美国国家航空航天局轨道碎片项目办公室（NASA ODPO）2026年发布的统计，截至2026年5月4日，美国空间监视网正式编目的地球轨道物体总数已达到33098个，其中航天器为18189个，废弃火箭体及其他编目碎片为14909个（图1）。NASA发布的历年在轨物体数量统计曲线进一步表明，2020年以来地球轨道航天器及在轨物体总量仍保持明显增长趋势[1]。
+图1已编目的地球轨道物体数量增长趋势[1]
+印度空间研究组织发布的2025年度空间态势感知报告显示，其低轨航天器全年实施563次轨道机动，其中包含14次碰撞规避机动；此外，还有82个低轨航天器机动方案因可能在机动后产生新的近距离交会而进行了调整[2]。
+空间目标的观测时间间隔通常不均匀，且可能存在数据缺失和测量噪声[15,24]，这些因素会影响轨迹序列的连续性，增加行为特征提取的难度。除相对运动状态外，观测结果与标称模型预报之间的差异也可用于分析轨道机动及运动模式变化[5]。因此，本研究同时使用相对状态和预报残差构造行为特征。
+部分现有研究侧重对完整轨迹或预先划分的轨迹片段进行行为分类[8,17,19]。本研究将轨道机动时刻与行为转换时刻加以区分。发生轨道机动后，目标对的行为类别可能保持不变；即使行为类别发生变化，也未必伴随明显的脉冲机动。因此，需要直接识别行为状态转换并重建连续事件，而非仅按机动点切分轨迹。
+在预测下一阶段行为时，不仅需要估计各行为类别出现的可能性，还需要判断候选行为在给定控制能力下是否可实现，并评价预测集合的覆盖情况。分类概率不能直接作为可靠性保证[33]，固定Top-k也没有预设覆盖约束[34]；高概率行为是否可实现则受初始状态、推演时长与控制能力影响[11,32]。本研究拟结合可达性评分与保形预测，构造短时未来行为候选集合。
+本研究面向低轨多目标场景，以具有近距离交互关系的候选目标对为分析单元，研究正常运行、接近、伴飞、绕飞和脱离等可观测行为的表征、事件识别与短时推演。
+2.研究目的
+本研究以候选目标对为分析对象，利用相对运动状态、标称预报残差和真实时间信息提取行为特征，在此基础上识别连续行为及其转换时刻，并结合控制能力约束预测下一阶段可能出现的行为。
+本研究拟识别目标对的当前行为类别及其概率，确定连续行为事件的起止时间、类别和相应概率，并构造短时未来候选行为集合。在此基础上，选取典型场景开展候选轨迹传播与风险指标分析。
+3.研究意义
+（1）理论意义
+本研究将相对运动状态与标称预报残差结合起来进行时序建模，并以可观测行为转换时刻作为边界识别对象。通过联合分析轨道运动变化与行为类别变化，研究如何在识别行为类别的同时确定事件边界，从而更完整地描述目标对的连续行为过程。
+在未来行为预测中引入给定控制能力下的可达性评分，并采用保形预测构造候选行为集合[32,34]，研究物理可行性信息对候选集合覆盖率和规模的影响。
+（2）应用意义
+通过识别目标对的连续行为事件及可能出现的后续行为，可以辅助筛查存在近距离交互的空间目标，为轨道运动分析、人工研判及后续风险评估提供参考。
+已有研究对空间目标监测系统的效能评估进行了探索[3]，本课题在相关研究基础上，进一步分析如何从目标对轨迹中识别连续行为事件，并推演其可能出现的后续行为。
+4.国内外研究现状
+（1）空间目标轨道机动与行为识别研究
+空间目标机动检测已从轨道要素变化与统计判别发展到不确定性传播和机器学习方法。Yang等研究了非线性不确定性传播在机动检测中的应用[12]；Cipollone等分别开展了LSTM机动检测和基于无监督学习的轨道活动模式识别研究[9,13]。
+目标检测、跟踪与定轨为行为分析提供状态序列，例如STar-DETR光学目标检测（图2）[14]、UKF跟踪[16]和贝叶斯自适应定轨[18]。在时序识别方面，Sun等针对不完整轨迹比较了循环网络与自注意力模型[15]，Yuan等通过机动点分段进行长期机动意图识别[17]。上述研究主要涉及目标状态获取、轨迹分类或机动意图识别，而本课题还需要判断行为类别发生转换的时间位置。
+行为与意图识别研究采用随机森林[8]、HMM[19]、TCN与自注意力[20]、GMM-HMM[21]及多约束深度模型[22]等方法。上述方法主要判断轨迹片段或某一阶段对应的行为类别。本课题在行为分类的基础上，还需识别行为转换时刻，并根据转换结果确定事件的起止时间。
+图2空间目标实时检测模型STar-DETR结构[14]
+（2）不规则时间序列与连续时间行为表示研究
+当观测时间间隔不一致或存在缺测时，仅按照固定时间步长处理轨迹序列可能无法充分反映实际运动变化，因此需要在模型中保留真实观测时间间隔。Neural CDE通过连续路径与受控微分方程处理不规则时序[23]，时间增强编码也已用于航天器非规则遥测异常检测[24]。本研究拟比较显式时间间隔输入与连续时间编码方法在非均匀观测条件下的表现。
+在轨迹外推方面，CEEMDAN-STimesNet联合模态分解与深度时序建模预测低轨卫星轨道高度[25]。其任务主要是连续数值预测，与行为状态及转换边界识别存在差异。
+图3低轨卫星轨迹预测模型CEEMDAN-STimesNet总体框架
+通用时序预测方法包括分解线性模型DLinear[26]和多尺度交互网络SCINet[28]；航天应用进一步采用EMD-ICA-DLinear[27]、BiLSTM-TS[29]等结构进行轨道预测。上述方法主要用于连续轨道状态的数值预测，无法直接确定行为事件的类别及其转换时刻。
+RFormer以路径签名与多视图注意力表示连续时间路径，研究了序列长度和采样频率变化下的时序建模[30]。本研究拟将路径签名特征作为辅助输入，通过对比与消融实验分析其对行为识别结果的影响，并比较显式时间输入、时序卷积等方法在不规则采样条件下的表现。
+（3）连续行为边界检测与事件分割研究
+时序动作分割研究表明，显式边界建模有助于形成完整事件。BaFormer采用边界预测与段级分类[31]，MS-TCN与ASFormer分别提供多阶段卷积和Transformer分割结构[36,37]，可作为方法设计与比较的参考。
+与视频动作分割不同，空间目标的行为转换需要根据相对距离、相对速度、运动方向及预报残差等轨道运动特征进行判断。本课题拟在共享行为特征上引入动力学变化先验，联合预测行为类别与转换边界。
+针对稀疏观测下转换时刻落在相邻观测之间的问题，采用软边界监督与容差评价，并结合事件重建约束减少碎片化。
+（4）短时未来行为可达性与不确定性推演研究
+可达性分析可判断目标在给定状态、时长与机动能力下能否实现某类运动。已有工作包括非线性系统可达性分析[11]、联合后验可达区域预测[10]及基于最优脉冲的抵近行为可达性研究[32]。本课题拟将行为级近似可达性评分用于未来候选集合构造。
+神经网络概率需要与可靠性区分[33]。保形预测可在适用统计条件下利用独立校准样本构造具有边际覆盖约束的预测集合[34]，相关方法也已用于航天器碰撞风险序列预测[35]。本研究拟将物理可行性评分引入保形预测的非一致性评分，并检验样本依赖和数据分布变化对候选集合经验覆盖率的影响。
+基于上述研究，本课题以候选目标对为分析对象，研究相对运动行为的时序表征、连续事件识别和短时未来行为预测。实验以可控仿真数据为主，公开轨道资料主要用于典型案例分析。
+研究的主要内容、方案和准备采取的措施
+1. 研究内容
+目标1：目标对连续行为特征表示
+研究如何利用相对状态、标称预报残差和真实时间信息构造行为特征，使其能够适应稀疏采样、非均匀采样及缺测等观测条件，并用于后续行为分类和边界识别。
+目标2：目标对连续行为识别
+利用目标1得到的行为特征，同时预测目标对的行为类别和行为转换位置，并根据转换结果重建连续行为事件，确定各事件对应的目标对、起止时间、行为类别及类别概率。
+目标3：目标对行为认知推演
+根据目标对当前行为、历史事件及相对状态，预测下一阶段可能出现的行为，并在给定控制能力条件下构造候选行为集合。在此基础上，选取典型案例开展候选轨迹传播及风险指标分析。
+2. 研究方案及准备采取的措施
+（1）总体技术路线
+总体技术路线如图4所示。
+图4 总体技术路线
+（2）动力学增强表征方法
+本方案对应目标1，拟将目标对的相对运动状态与标称模型预报残差共同用于行为特征提取，具体方法如图5所示。
+图5 动力学增强行为表征流程
+①相对状态与观测窗口。对每个候选有序目标对确定参考关系，在统一坐标系下计算相对位置和相对速度，并构造历史观测窗口。窗口中保留真实观测时间间隔和有效性掩码，以区分有效观测和缺失数据。现阶段使用预先组织的目标对数据，在线候选目标对筛选拟在后续研究中完善。
+②预报残差。由上一观测状态向当前时刻进行一步标称传播，以观测状态与预报状态之差及其时间变化率刻画动力学偏离。已有实验采用CW并完成二体、二体加J2对照；后续结合观测间隔与误差分析确定适用范围，不预设唯一标称模型。
+③时序融合。分别对相对状态、预报残差及动力学变化先验进行时序编码，并结合真实观测时间间隔和有效性掩码融合各类特征。现阶段采用轻量级时序卷积网络进行特征提取，后续通过模型对比实验评价不同编码器的识别效果。
+④补充编码路线。除现有时序卷积网络外，拟尝试将多尺度路径签名特征[30]作为辅助输入，并通过消融实验评价其作用。根据实验需要，进一步比较Neural CDE[23]等连续时间编码方法。
+⑤验证。在相同的数据划分和评价条件下，对比仅使用原始相对状态与加入物理特征后的识别效果，并比较GRU、TCN、Transformer和多阶段时序卷积网络等不同编码结构。通过消融实验分析预报残差、动力学先验、真实时间间隔和路径签名特征的作用，同时评价模型在观测质量下降时的识别性能及计算开销。
+（3）边界感知行为识别方法
+方案2利用方案1提取的行为特征，同时预测目标对的行为类别和转换边界，再根据边界预测结果重建连续行为事件。具体方法如图6所示。
+图6 边界感知目标对连续行为识别流程
+①联合预测。行为分类分支使用历史观测窗口的锚点特征，预测目标时刻对应的五类行为概率。边界预测分支将行为特征与动力学变化先验相结合，预测窗口内各位置的行为转换概率。训练阶段对窗口内各位置的边界预测进行监督，推理阶段则按照时间顺序汇集各窗口的锚点预测结果，组成连续的预测序列。不同目标对使用同一组模型参数，并分别评估当前行为识别与提前预测的效果。
+②动力学变化先验。由相对状态及残差构造残差位置／速度变化率、相对距离变化率、相对速度变化及方向变化率，并按实际观测时间间隔处理，作为边界分支的补充输入。
+五类行为的观测判据如表1所示。
+表1 各行为类别的观测判据
+行为类别
+观测判据
+接近
+相对距离总体下降，径向变化满足接近趋势判据
+伴飞
+相对距离变化较小，相对速度及方向变化满足伴飞判据，并保持一定时长
+绕飞
+相对距离有界，方向呈持续一致转动，且具有足够观测支持
+脱离
+相对距离总体增大，径向变化满足脱离趋势判据
+正常运行
+无明显近距离交互并满足稳定运动条件；过渡和歧义状态另行标注
+③边界监督。参考现有边界建模方法[31]，在真实行为转换时刻附近构造高斯型软标签，并联合优化行为分类和边界预测任务。这里的软标签用于表示行为转换时刻允许的标注偏差，不应将其解释为模型预测的不确定性。
+④事件重建。根据实际观测时间间隔对锚点边界概率序列进行平滑，随后检测边界概率峰值，并按照时间间隔进行非极大值抑制，确定事件的分段位置。在此基础上，汇总各事件段内的类别概率，并合并持续时间过短的事件。目前，事件重建在完整观测序列上离线完成。
+⑤评价。与窗口分类、机动点分段、距离极值分段及不同边界模型比较，并设置真值边界上限。分别计算时刻级Macro-F1、不同时间容差下的边界F1，以及按照两种预设评价规则得到的事件级指标，并分析事件过度分割、边界附近误判和模型推理时间。
+方案2得到各目标对的连续行为事件及锚点边界概率，并将当前行为类别、类别概率和历史事件信息提供给方案3，用于下一阶段的行为预测。
+（4）多假设行为推演方法
+方案3首先预测下一阶段各行为类别的概率，再评价候选行为在给定控制能力下的可实现程度，并通过保形校准构造未来候选行为集合。具体方法如图7所示。
+图7 控制能力受限条件下的多假设行为推演流程
+①下一行为预测。利用当前行为及类别概率、近期事件历史、持续时间和相对状态，建立轻量预测模型，估计下一阶段行为概率。
+②条件可达性。参考已有空间抵近行为可达性研究[32]，在给定推演时长和控制能力条件下，利用现有控制器及离线仿真，近似评价各候选行为的可实现程度，并分析不同控制预算对评分结果的影响。
+③候选集合校准。将行为概率与可达性评分纳入非一致性评分，采用分裂保形预测[34]构造自适应候选集合。在开发数据上完成模型选择和参数调整，并单独划出不参与上述过程的数据用于保形校准。校准数据按照场景或去重后的事件组织，同时分析样本间的依赖关系，检查是否满足保形预测所需的可交换性条件。最终报告总体及分组经验覆盖率、平均候选集合规模和物理可行性指标。
+④延伸验证。完成候选行为集合的主要实验后，选取少量典型案例开展短时轨迹传播，并计算最近接近距离等风险相关指标。
+⑤评价。比较Top-1、固定Top-k、单独保形预测和物理先验融合方法，考察识别误差传递、覆盖率与集合规模的权衡。
+已进行的科研工作基础和已具备的科学研究条件（包括实验室名称和主要的仪器设备等），对其他单位的协作要求。
+1. 科研工作基础
+已完成相关文献调研，建成低轨多目标仿真、目标对数据组织及方案1／2的联合建模与评价链路，为后续研究提供了基础。
+2. 科学研究条件
+实验主要采用Python、PyTorch与轨道数值计算工具，复用现有传播、控制和数据处理模块。
+依托山东省空间碎片监测与低轨卫星组网重点实验室的GPU计算和存储条件，能够开展仿真、模型训练及统计评估。
+研究阶段的进度（起迄日期）和要求，以及预期结果。
+2026年9月—10月：完成仿真数据整理及方案1、方案2的首轮实验，复核已有实验结果，统一模型训练与评价设置。
+2026年11月—2027年1月：补充主要特征消融实验、困难场景测试和边界误差分析，完成第一项研究工作的论文撰写与投稿。
+2027年2月—4月：开展下一行为预测、条件可达性评分及独立保形校准，完成中期考核材料。
+2027年5月—9月：完善未来候选行为集合的构造与校准方法，选取典型案例开展短时轨迹传播及风险指标分析，完成第二项研究工作。
+2027年10月—12月：根据论文审阅情况及研究进展补充必要实验，整理两部分研究结果并开始撰写学位论文。
+2028年1月—3月：完成学位论文主体和初稿修改。
+2028年4月—6月：按学校要求完成送审、定稿和答辩。
+2. 预期结果
+（1）建立可控多目标轨道行为仿真数据集，设计候选目标对组织方法和统一的行为标注规则。
+（2）发表两篇核心及以上的期刊论文
+（3）围绕连续行为事件识别和未来候选行为推演两项研究工作撰写学术论文，并整理形成硕士学位论文。
+参考文献及资料清单
+National Aeronautics and Space Administration. Orbital Debris Quarterly News: Volume 30, Issue 1 & 2[R]. 2026-07.
+Indian Space Research Organisation. Indian Space Situational Awareness Report (ISSAR) for 2025[R]. 2026.
+郭阳,程哲,张庆海,等.应用模糊理论的空间物体协同监测系统效能评估方法[J].现代雷达,2024,46(12):127-135.
+ZHENG X, PENG X D, ZHAO J B, et al. Trajectory prediction of marine moving target using deep neural networks with trajectory data[J]. Applied Sciences, 2022, 12(23): 11905.
+李泽越, 杨震, 李海阳, 等. 航天器轨道机动自适应逆向移动滑窗检测方法[J]. 国防科技大学学报, 2024, 46(4): 45-53.
+GAO S T, MA W H, LUO J J, et al. Maneuvering detection of space non-cooperative targets based on time sequence information[C]. 74th International Astronautical Congress (IAC-2023), Paper ID 78715.
+赵力冉, 党朝辉, 张育林. 空间轨道博弈: 概念、原理与方法[J]. 指挥与控制学报, 2021, 7(3): 215-224.
+汪一凡, 白雪, 徐明, 等. 基于随机森林的空间目标行为意图识别方法[J]. 指挥与控制学报, 2025, 11(3): 339-350.
+CIPOLLONE R, RAVIOLA E, DI LIZIA P. An unsupervised learning-based manoeuvre detection method for resident space object pattern of life characteristics[C]. 9th Space Debris Conference, ESA, 2025.
+MA T J, NAN B, SUN M Y, et al. Joint posterior reachable-region prediction via local Markov factor graphs[J]. Mathematics, 2026, 14(18): 3383.
+HOLZINGER M J, SCHEERES D J. Reachability results for nonlinear systems with ellipsoidal initial sets[J]. IEEE Transactions on Aerospace and Electronic Systems, 2012, 48(2).
+Yang Z, Huang H, Li J, et al. Spacecraft maneuver detection based on nonlinear uncertainty propagation along decussated orbital arc[J]. Advances in Space Research, 2025, 76(4): 2472-2487.
+Cipollone R, Frueh C, Di Lizia P. LSTM-based maneuver detection for resident space object catalog maintenance[J]. Neural Computing and Applications, 2025, 37(22): 17341-17362.
+Xiao Y, Guo Y, Pang Q, et al. STar-DETR: A Lightweight Real-Time Detection Transformer for Space Targets in Optical Sensor Systems[J]. Sensors, 2025, 25(4): 1146.
+Sun Q, Zhao L, Tang S, et al. Orbital motion intention recognition for space non-cooperative targets based on incomplete time series data[J]. Aerospace Science and Technology, 2025, 158: 109912.
+Guo Y, Yin X, Zhao Z, et al. Near-Earth Space Target Tracking Based on Unscented Kalman Filter[C]//2024 4th International Conference on Electronic Information Engineering and Computer Technology (EIECT), 2024: 750-754.
+Yuan W, Xia Q, Qian H, et al. An intelligent hierarchical recognition method for long-term orbital maneuvering intention of non-cooperative satellites[J]. Advances in Space Research, 2025, 75(6): 5037-5050.
+Guo Y, Pang Q, Yin X, et al. Bayesian Adaptive Extended Kalman-Based Orbit Determination for Optical Observation Satellites[J]. Sensors, 2025, 25(8): 2527.
+王维冬, 丁一波, 岳晓奎. 基于HMM的空间非合作目标意图识别方法[J]. 空间控制技术与应用, 2025, 51(4): 29-41. 
+He C, Luo J, Yang Z, et al. Intention recognition for spacecraft formation based on two-layer temporal convolutional network-self attention[J]. Aerospace Science and Technology, 2025, 158: 109939.
+Zhang Y, Lu P, Wang Y. Intention Recognition of Non-Cooperative Space Targets Based on GMM-HMM[J]. IFAC-PapersOnLine, 2025, 59(20): 1279-1284.
+Chen Y, Zhang X, Liao W, et al. Orbital Behavior Intention Recognition for Space Non-Cooperative Targets Under Multiple Constraints[J]. Aerospace, 2025, 12(6): 520.
+Kidger P, Morrill J, Foster J, et al. Neural controlled differential equations for irregular time series[C]//Advances in Neural Information Processing Systems, 2020, 33: 6696-6707.
+Dai A, Xiao Y, Ren F, et al. Temporal-enhanced transformer for anomaly detection in spacecraft irregular-interval telemetry[J]. Advances in Space Research, 2026, 77(2): 2356-2371. 
+Guo Y, Wang B, Yang X, et al. CEEMDAN-STimesnet: A Deep Learning Model for Low Earth Orbit Satellite Trajectory Prediction[C]//2024 3rd International Symposium on Sensor Technology and Control (ISSTC), 2024: 382-385.
+Zeng A, Chen M, Zhang L, Xu Q. Are Transformers Effective for Time Series Forecasting?[C]//Proceedings of the AAAI Conference on Artificial Intelligence, 2023, 37(9): 11121-11128.
+Guo Y, Wang B, Zhao Z. A Hybrid EMD-ICA-DLinear Multi-View Representation Model for Accurate Satellite Orbit Prediction in Space[J]. Aerospace, 2025, 12(3): 204.
+Liu M, Zeng A, Chen M, et al. SCINet: Time Series Modeling and Forecasting with Sample Convolution and Interaction[C]//Advances in Neural Information Processing Systems, 2022, 35: 5816-5828.
+Guo Y, Li B, Shi X, et al. Enhancing Medium-Orbit Satellite Orbit Prediction: Application and Experimental Validation of the BiLSTM-TS Model[J]. Electronics, 2025, 14(9): 1734.
+Moreno-Pino F, Arroyo Á, Waldon H, et al. Rough Transformers: Lightweight and Continuous Time Series Modelling through Signature Patching[C]//Advances in Neural Information Processing Systems, 2024, 37: 106264-106294.
+Wang P, Lin Y, Blasch E, et al. Efficient Temporal Action Segmentation via Boundary-aware Query Voting[C]//Advances in Neural Information Processing Systems, 2024, 37: 37765-37790.
+方嘉卉,黎克波,梁彦刚.基于最优脉冲的空间抵近行为模式可达性分析[J].系统工程与电子技术,2026,48(2):652-659.
+Guo C, Pleiss G, Sun Y, et al. On Calibration of Modern Neural Networks[C]//Proceedings of the 34th International Conference on Machine Learning, 2017, 70: 1321-1330.
+Angelopoulos A N, Bates S. Conformal prediction: A gentle introduction[J]. Foundations and Trends in Machine Learning, 2023, 16(4): 494-591.
+Zerrouki F M, Ouari M, Bouziane S E, et al. Deep learning for full-horizon uncertainty-aware prediction of CDM sequences in spacecraft collision avoidance[J]. Acta Astronautica, 2026, 249: 1175-1186.
+Abu Farha Y, Gall J. MS-TCN: Multi-stage temporal convolutional network for action segmentation[C]//Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), 2019: 3575-3584.
+Yi F, Wen H, Jiang T. ASFormer: Transformer for action segmentation[C]//Proceedings of the British Machine Vision Conference (BMVC), 2021.
+所需经费预算（按研究阶段分别列出材料费、化验检测费、加工费、差旅费及其他费用）
+1.材料费：10000元
+2.差旅费：3000元
+3.其他费用：2000元
+总计：15000元
+指导及辅导试验人员名单
+指导老师：郭阳
+辅助实验人员：赵正旭，张庆海
+学分完成情况
+个人培养计划未完成的课程和学分如下（不包括必修环节）：【包括无成绩和不及格的，写明课程名称和学分】
+无未完成的课程与学分
+思想政治表现评价
+该同学在校期间思想政治表现良好，坚决拥护党的领导，自觉践行社会主义核心价值观，日常言行规范，遵纪守法，无违规违纪情况；学习态度端正，科研作风严谨，积极参与集体活动；尊敬师长，团结同学，具有良好的道德修养和团队协作精神，综合表现良好，符合研究生培养的思想政治要求。
+学院党委（党总支）负责人签字：                   盖章
+                                                                                                             年   月   日
+导师综合评价:
+校内导师签字：                       校外导师签字：                                    
+                                                                                                             年   月   日
+考核小组意见：
+考核结果：□合格  □不合格  （打√）                     
+考核小组全体成员签字：              
+                                                                                                             年   月   日
+学位评定分委员会意见:
+学位评定分委员会主席签字: 
+盖章
+                                                                                                             年   月   日

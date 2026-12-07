@@ -1,0 +1,859 @@
+===== PDF PAGE 001 =====
+
+3806                                                                                IEEE TRANSACTIONS ON CYBERNETICS, VOL. 49, NO. 10, OCTOBER 2019
+
+
+
+
+             A Kinematic Model for Swarm Finite-Time
+                       Trajectory Tracking
+                                      Giuseppe Fedele , Member, IEEE, and Luigi D’Alfonso
+
+
+
+   Abstract—This paper focuses on the trajectory tracking                        particularizations have been performed by [4]–[7] where a
+problem for a swarm of mobile agents. A kinematic model                          deep analysis on swarm formation properties under inter-
+describing the interactions and evolutions of the swarm members                  actions model assumptions is proposed. In particular, the
+is proposed and its main properties are analyzed emphasizing
+that the agents centroid is ensured to track in finite-time a given              authors assume a swarm model where each agent has com-
+reference trajectory and that the agents reach an aggregation                    plete knowledge about all other agents locations, and steady
+in finite-time in a hyper-ball moving around the centroid path.                  state properties and aggregations capabilities of the swarm are
+One of the main characteristics of the model is the presence of                  proved. Further behavioral analysis can be found in [8]–[10]
+an interaction matrix, between agents coordinates, which allows                  where agents agreement in presence of antagonistic interac-
+to define some properties of the swarm allowing the creation of
+different forms of agents aggregations, i.e., spheres, ellipsoids,               tions, modeled as negative weights on the communication
+straight lines, etc. Indeed swarm properties related to the agents               graph, is studied showing that also under this communication
+configuration around the performed path along with agents inter-                 topology, all agents can converge to a consensus value which
+actions and absence of collisions are analyzed depending on the                  is the same for all agents except for the sign.
+chosen interaction matrix.                                                          A recent survey on distributed cooperative control problems
+  Index Terms—Finite-time control, multiagent system, swarm                      of multiagent systems on the basis of a variety of sampling
+evolution, trajectory tracking.                                                  mechanisms can be found in [11]. Other recent results about
+                                                                                 multiagent system with time delay, uncertainties, and linear
+                                                                                 feedback are provided in [12].
+                          I. I NTRODUCTION                                          Starting from this abstract point of view, swarm evolu-
+                                                                                 tion inspires significant interests in various specific research
+      HE MULTIAGENT systems, like swarms and swarm
+T     robotics, are attracting the research attention especially in
+the last years. When entities, like animals or, in a general point
+                                                                                 fields, showing its adaptability in clustering [13], vehicles
+                                                                                 or robots moving on the ground [14]–[20], and underwater
+                                                                                 or flying in the sky [21], [22]. In a swarm of agents, all
+of view, agents, are said to be a swarm then they exhibit a col-
+                                                                                 the entities are able, in an unconscious way, to aggregate
+lective behavior consisting in aggregating together, for instance
+                                                                                 while an emergent global behavior arises [23]. Examples of
+milling about the same spot or moving and migrating in some
+                                                                                 collective behaviors are formation shape control or agents tra-
+direction. Swarming is a very interdisciplinary topic [1], and
+                                                                                 jectory tracking and also consensus reaching over network of
+swarming strategies apply to insects, birds, bacteria, and all
+                                                                                 interconnected agents. In [24], a novel concept of formation
+the animals that exhibit collective behaviors. In particular, the
+                                                                                 learning control is introduced for the formation control of a
+term flocking is usually used to refer specifically to swarm
+                                                                                 group of underwater vehicles. A distributed formation learning
+behavior in birds [2], herding to refer to swarm behavior in
+                                                                                 control scheme formed by an adaptive observer and a decen-
+tetrapods, and shoaling or schooling to refer to swarm behav-
+                                                                                 tralized deterministic learning controller is described. Using
+ior in fish [3]. Nowadays the term swarm is applied also to
+                                                                                 the proposed control scheme the formation learning control
+inanimate entities which exhibit parallel behaviors, like in a
+                                                                                 protocol interests each local agent in a distributed way where
+set of robots, an earthquake swarm, or a swarm of stars.
+                                                                                 no global information is required.
+   Swarm behavioral analysis is usually performed from an
+                                                                                    In particular, in [25] and [26] the consensus leader–follower
+abstract point of view or focusing on specific applicative con-
+                                                                                 problem for a multiagents system is studied. The first work
+texts. Studies on swarm agents interactions with no context
+                                                                                 analyzes a cooperative consensus tracking in the presence of
+   Manuscript received January 15, 2018; revised March 21, 2018,                 a single high-dimensional leader the dynamics of which are
+May 24, 2018, and July 6, 2018; accepted July 10, 2018. Date of publi-           allowed to be different with respect to the ones of the follow-
+cation August 7, 2018; date of current version June 27, 2019. This paper
+was recommended by Associate Editor Y. Tan. (Corresponding author:               ers. In the second work, the authors face the leader-following
+Giuseppe Fedele.)                                                                consensus for a class of second-order multiagent systems with
+   G. Fedele is with the Department of Informatics, Modeling, Electronics        nonlinear dynamics. In the consensus context, the collective
+and Systems Engineering, University of Calabria, 87036 Rende, Italy (e-mail:
+giuseppe.fedele@unical.it).                                                      behavior has been studied also in [27] where a two-stage
+   L. D’Alfonso is with GiPStech s.r.l., 87036 Rende, Italy (e-mail:             optimization method including primal decomposition and dis-
+l.dalfonso@gipstech.com).                                                        tributed consensus is proposed for a class of distributed convex
+   Color versions of one or more of the figures in this paper are available
+online at http://ieeexplore.ieee.org.                                            optimization problems providing a stability analysis for the
+   Digital Object Identifier 10.1109/TCYB.2018.2856269                           proposed algorithm.
+                       2168-2267 c 2018 IEEE. Personal use is permitted, but republication/redistribution requires IEEE permission.
+                            See http://www.ieee.org/publications_standards/publications/rights/index.html for more information.
+       Authorized licensed use limited to: Northeastern University. Downloaded on December 07,2026 at 03:14:40 UTC from IEEE Xplore. Restrictions apply.
+
+===== PDF PAGE 002 =====
+
+FEDELE AND D’ALFONSO: KINEMATIC MODEL FOR SWARM FINITE-TIME TRAJECTORY TRACKING                                                                          3807
+
+
+
+   Among the many other works that study the collective                        systems with a leader–follower architecture has been
+behavior in a leader–follower scheme, in [28] the tracking                     proposed.
+control problem for a group of multiple mobile robots moving                      Preliminary results about this line of research have been
+along straight-line paths is studied. The authors assume that                  presented in [33] where a less general swarm model has been
+the information about the reference trajectory is available only               analyzed showing its main properties.
+to one swarm leader robot which sends it to other intermedi-                      The remainder of this paper is organized as follows.
+ary leaders, forming a hierarchical communication scheme like                  Section II describes the proposed kinematic model for the
+a simple spanning directed tree, that is, the minimal config-                  swarm evolution; in Sections III and IV, the swarm finite-time
+uration possible to achieve the formation-tracking objective.                  trajectory tracking properties and the agents collision avoid-
+Partially linear time-varying controllers with an added nonlin-                ance are analyzed, respectively; in Section V, the cases of
+earity are designed separating the tasks of position-tracking                  finite-size agents and limited connectivity among agents are
+and orientation, resulting in uniform global asymptotic sta-                   discussed; and in Section VI, numerical results are proposed
+bilization of the closed-loop robotic system. In [29], swarm                   and Section VII is devoted to the conclusions.
+tracking problems with group dispersion and cohesion behav-                       Notations: The following conventions and notations are used
+iors are discussed; the swarm is divided into a leader group,                  throughout this paper.
+the members of which have knowledge about the desired gen-                        1) R is the set of real numbers.
+eralized coordinates, and a follower group guided by the leader                   2) Rk denotes the set of k-dimensional vectors of real
+group. Distributed tracking of generalized coordinate deriva-                         numbers.
+tives is ensured in both cases of constant and time-varying                       3) Rk×k denotes the set of k × k-dimensional matrices of
+generalized coordinate derivatives.                                                   real numbers.
+   In this paper, a kinematic model for a swarm evolution is                      4) N+ is the set of integer numbers greater than 0.
+proposed. The swarm members are all driven by a common                            5) C 1 is the class of all differentiable functions whose first
+signal ruling the swarm centroid reference path. The inter-                           derivative is continuous.
+actions among agents follow a simple model and they can be
+mainly tuned by a time invariant interaction matrix. Depending
+on this matrix, the model can balance attraction and repulsion                                  II. S WARM I NTERACTION M ODEL
+among agents so that to ensure swarm aggregation and col-                         In this section, the proposed swarm interaction model is
+lision avoidance among swarm members, respectively. It will                    described. It represents an extension to the model proposed
+be shown that the swarm centroid will reach the imposed ref-                   in [33] with a modified attraction/repulsion term introducing
+erence trajectory in finite-time and the swarm will converge                   new degrees of freedom in the swarm formation.
+into a bounded region around the swarm centroid in finite-                        Let us consider a swarm composed by n agents in a
+time too. Therefore, finite-time concepts address the lack of                  k-dimensional Euclidean space with a fixed network topology
+velocity of the swarm cohesion and the centroid reference                      described by an undirected fully connected graph. This means
+tracking.                                                                      that all agents know the exact position of all other members.
+   It will be also shown that the amplitude of this region                     Moreover, they are considered as ideal points moving simul-
+can be chosen a-priori by acting on the interaction matrix                     taneously without delay [4]–[6]. Some considerations on how
+and these dependencies will be studied highlighting the sim-                   to relax these assumptions will be provided later.
+plicity in designing the interaction matrix and the swarm                         The motion dynamics evolve in continuous time. The posi-
+evolution to accomplish a given task. Moreover, the steady                     tion of the ith agent, at time t, is denoted by zi (t) ∈ Rk . The
+state swarm configuration will be analyzed and a set of use-                   interaction dynamic for agent i is given by
+ful properties will be given. Agents collisions study will
+                                                                                                                1
+                                                                                                                   n
+be performed too relating the clashes avoidance with the                                                                 zi (t) − zj (t)
+                                                                                          żi (t) = −zi (t) −      M               
+interaction matrix properties. Finally, considerations about                                                    n   zi (t) − zj (t)ν + ε
+                                                                                                                  j=1
+the proposed kinematic model in the cases of finite-size                                           + r(t) + ṙ(t) − ζ (t)                                (1)
+agents or limited connectivity among swarm elements will be
+provided.                                                                      where ν ∈ N+ , ε > 0, and:
+   The proposed agents evolution has to be intended as a                         1) M ∈ Rk×k is a full-rank constant matrix which rules the
+higher-level model ignoring lower-level dynamics and it is rel-                     interactions between  agents coordinates;
+                                                                                                  
+evant because it allows for studying swarms behavior in an                       2) c(t) = (1/n) nj=1 zj (t) is the swarm centroid;
+independent way from detailed agents. Moreover the result-                       3) r(t) ∈ Rk , assumed to be r(t) ∈ C 1 , is the reference
+ing path, for each modeled agent, can be used as a reference                        trajectory for the swarm centroid c(t) and it is the same
+trajectory for the actual agents tracking control law [30].                         for all the agents;
+Other results on finite-time control but related to more specific                4) ζ (t) ∈ Rk and its sth component is computed from the
+dynamic agents models have been presented in [31] and [32]                          sth components of c(t) and r(t) as
+where a finite-time cooperative controller for the consen-
+sus problem in a team of multiple nonholonomic mobile                                  ζs (t) = sign(cs (t) − rs (t))|cs (t) − rs (t)|β , ∀s = 1, . . . , k
+robots has been designed and a finite-time synchronization
+strategy for a class of second-order nonlinear multiagent                              with β ∈ (0, 1).
+
+     Authorized licensed use limited to: Northeastern University. Downloaded on December 07,2026 at 03:14:40 UTC from IEEE Xplore. Restrictions apply.
+
+===== PDF PAGE 003 =====
+
+3808                                                                                IEEE TRANSACTIONS ON CYBERNETICS, VOL. 49, NO. 10, OCTOBER 2019
+
+
+
+   The interaction among agents in the kinematic model (1),
+i.e., the nonlinear term [x/(xν + )] (with ν = 1) is used
+in other applicative contexts too (see [34], [35] where the
+problem of designing a distributed algorithm for multiagent
+systems to track the average of multiple reference signals, is
+addressed).
+
+A. Model Decentralization
+                                                                                 Fig. 1.   Displacement control scheme for the ith real agent.
+   Model (1) is formulated considering that each agent knows
+its own position with respect to the same reference frame of
+r(t). This hypothesis is acceptable, for example, in a simple                       To clarify the behavior of this term, consider a swarm
+swarming model for real multirobot system in an environment                      formed by a couple of agents i and j moving along one
+where the GPS is a reliable positioning system [36], [37]. This                  direction (i.e., x) evolving as
+means a scenario where a swarm of robots is moving within                                                    m      xi (t) − xj (t)
+                                                                                                  ẋi (t) = −                 
+an outdoor environment according to the commands provided                                                    2 xi (t) − xj (t)ν + ε
+by a centralized station. In all cases where it is necessary
+                                                                                                                   m     xj (t) − xi (t)
+to decentralize the information and then to run the swarming                                         ẋj (t) = −                   
+algorithm on the process unit of each agent, a decentralized                                                       2 xj (t) − xi (t)ν + ε
+                                                                                                                     
+model is mandatory.                                                              where m ∈ R. The difference ξ(t) = xi (t) − xj (t) between
+   The proposed model can be decentralized considering a real                    agents locations is then expressed as
+external agent evolving as imposed by r(t). This agent does                                                         ξ(t)
+not affect the dynamics of the swarm. For this reason this new                                      ξ̇ (t) = −m             .
+                                                                                                                |ξ(t)|ν + ε
+agent has to be maneuvered in order to evade capture or being
+enclosed by the swarm of agents so that the overall swarm                          This term can be attractive or repulsive depending on the
+evolution results as in model (1) [30]. In this context, each                    parameter m. In order to justify this fact, let us consider the
+agent evolves according to the described dynamics computing                      Lyapunov function Vi,j (t) = (1/2)ξ 2 (t). Its time derivative is
+all the information in its local reference frame.                                                                                 ξ 2 (t)
+   Let us define for each agent i a variable i (t)  zi (t) −                                   V̇i,j (t) = ξ(t)ξ̇ (t) = −m
+                                                                                                                               |ξ(t)|ν + ε
+r(t) representing the distance of the agent from the reference
+trajectory at time t, the model (1) becomes                                      from which it follows that the sign of V̇i,j (t) is −sign(m);
+                                                                                 therefore, depending on m, the term ξ(t) decreases to zero
+                         M
+                               n
+                                i (t) − j (t)
+ ˙ i (t) = −i (t) −
+                                                − ζ (t)                (2)    or it diverges, i.e., the interaction behavior is attractive or
+                         n  i (t) − j (t)ν + ε                               repulsive, respectively. Moreover, the parameters ν and ε mod-
+                              j=1
+                                                                                 ulate the interaction factor. Fig. 2 shows four cases of the
+where the sth component of ζ (t) is                                              interaction function by choosing m = −1, ν = 1, 2, and
+            ζs (t) = sign(σs (t))|σs (t)|β , ∀s = 1, . . . , k                   ε = 0.01, 0.0001. If ν = 1 then the interaction effect tends to
+                                                                                 the sign(·) function as ε → 0+ . On the contrary, if ν > 1, as ν
+and σs (t) is the sth component of the signal
+                                                                                 grows the interaction tends to zero for |ξ(t)| → ∞ and when
+                                            1
+                                                n
+                                                                                 ε → 0+ , the interaction term for |ξ(t)| → 0+ is increased,
+                 σ (t) = c(t) − r(t) =         i (t).                    (3)    approximating an unbounded-like behavior.
+                                            n
+                                              i=1
+                                                                                    The interaction imposed by the matrix M can be easily tuned
+   The resulting overall formulation (2) uses only local and                     to modulate the attraction/repulsion among agents on the k
+decentralized information related to the displacement between                    axes. In particular if M = μIk , μ ∈ R, where Ik is the identity
+each agent and the agent evolving as imposed by the reference                    matrix of order k, the interaction is uniformly distributed on
+trajectory r(t). In a real scenario, each swarm element can use                  the k dimensions. Otherwise, if M is chosen to represent a
+the signal i (t) as a reference trajectory for its displacement                 repulsive effect, it is straightforward to show that the greater
+from r(t). In other words, as shown in Fig. 1, a control scheme                  is the module of one of its eigenvalues the higher will be the
+can be designed for each agent where its measured displace-                      repulsion on the related eigenspace.
+ment from r(t), available by standard local sensors placed on                       To the best of authors’ knowledge, the most similar model
+the agent, is fed back to a properly chosen control law and                      to the proposed one has been presented in [4]. Model (1)
+forced to follow i (t).                                                         mainly differentiates in the agents interaction term which can
+                                                                                 be attractive or repulsive and it is not formulated as the sum
+B. Agents Interactions                                                           of the two separate effects. The interactions effects can be
+   The interaction function representing the function of attrac-                 also tuned by properly choosing the matrix M which gives
+tion/repulsion between agents is modeled by the term                             some degrees of freedom on the final agents configuration.
+                                                                                 Moreover, the presented kinematic evolution ensures finite-
+                      1
+                         n
+                               zi (t) − zj (t)
+                  −      M                     .                               time swarm centroid reference tracking as explained in the
+                      n   zi (t) − zj (t)ν + ε
+                        j=1                                                      next section.
+
+       Authorized licensed use limited to: Northeastern University. Downloaded on December 07,2026 at 03:14:40 UTC from IEEE Xplore. Restrictions apply.
+
+===== PDF PAGE 004 =====
+
+FEDELE AND D’ALFONSO: KINEMATIC MODEL FOR SWARM FINITE-TIME TRAJECTORY TRACKING                                                                                              3809
+
+
+
+                                                                                    derivative of which can be expressed as
+                                                                                                                                                     
+                                                                                         ˙ j (t) = σj (t)σ̇j (t) = σj (t) −σj (t) − sign σj (t) σj (t)β
+                                                                                                                      β+1           β+1
+                                                                                                 = −σ 2 (t) − σj (t)
+                                                                                                       j                    ≤ −σj (t)
+                                                                                                                                                           β+1
+                                                                                                       β+1   σj (t)β+1                 β+1       σj2 (t)        2
+                                                                                                = −2    2
+                                                                                                                   β+1
+                                                                                                                           = −2           2                           .
+                                                                                                               2    2                                2
+                       (a)                                  (b)
+                                                                                       By expliciting the dependence of ˙ j (t) from                             j (t), it follows
+                                                                                    that:
+                                                                                                                    β+1            β+1                   η
+                                                                                                    ˙ j (t) ≤ −2 2         j (t)          = −α           j (t)
+                                                                                                                                    2
+
+
+                                                                                    where η = [(β + 1)/2] and α = 2η . Finally,
+                                                                                                                                                                
+                                                                                         1−η        1−η
+                                                                                         j    (t) ≤ j (t0 ) − α(1 − η)(t − t0 ),                              t ∈ t0 , τj
+                       (c)                                  (d)
+                                                                                         j (t) = 0,                                                           ∀t ≥ τj
+Fig. 2.     Interaction effect with ν = 1, 2 and ε = 0.01, 0.0001.                                                                                     1−η
+                                                                                                                                                       j   (t0 )
+                                                                                    where t0 is the initial time and τj = t0 +          .
+                                                                                                                               α(1 − η)
+                       III. T RAJECTORY T RACKING                                      Therefore, each component σj (t) goes to zero in finite-
+                                                                                    time stating that each component of the swarm centroid goes
+   In this section, the swarm behavior is analyzed looking at                       to the related component of r(t) in finite-time too after at
+the swarm centroid evolution (swarm macroscopic level) and                          most τj .
+studying the agents aggregation properties (swarm microscopic                          Remark 1: Note that the solution to finite-time tracking
+level).                                                                             problem for multiagent systems addressed in this paper does
+   Theorem 1: The swarm centroid c(t) converges to the tra-                         not guarantee that the settling time is independent on the ini-
+jectory r(t) in finite-time.                                                        tial states of the agents. This aspect should be considered
+   Proof: Let u(t)  r(t) + ṙ(t) − ζ (t), then                                     in the practical applications where the appointed finite-time
+             1
+                  n                                                                 has to be offline preassigned according to task requirements
+ σ̇ (t) =          żi (t) − ṙ(t)                                                  (see [38] where the problem of appointed-time for consensus
+             n
+               i=1
+                   ⎛                                                ⎞               is discussed).
+                                            
+             1 ⎝                  1  M zi (t) − zj (t)
+                n                    n
+           =           −zi (t) −                            + u(t)⎠
+             n                     n   zi (t) − zj (t)ν + ε                       A. Analysis of Swarm Cohesion
+                 i=1                  j=1
+                                                                                       In the next theorem, it will be proved that the swarm con-
+                          1
+                                  n
+              − ṙ(t) = −        zi (t)                                             verges toward a bounded region around the centroid trajectory
+                          n                                                         whose size is a function of the matrix M and of the parameters
+                            i=1
+                                                                                   ν and . Moreover the convergence takes place in finite-time.
+                  1   M zi (t) − zj (t)
+                      n  n
+              − 2                                + u(t) − ṙ(t)                   This means that the agents aggregate in finite-time in a hyper-
+                 n          zi (t) − zj (t)ν + ε                                  ball whose center, i.e., the swarm centroid, tracks the reference
+                       i=1 j=1
+                                                                                    trajectory in finite-time too. Note that the proof follows the
+where σ (t) is defined in (3).                                                      same argument as in [33] (Theorem 2), where the Lyapunov
+  Considering that the attraction/repulsion force between any                       candidate function now takes into account the presence of the
+pair of agents i and j is anti-symmetric in i and j                                 interaction matrix M and of the parameter ν. The new region
+                  
+                  n 
+                    n
+                                   zi (t) − zj (t)                                  toward which the swarm is converging depends on the matrix
+                             M                     = 0k                           M, thus providing some degrees of freedom in terms of the
+                              zi (t) − zj (t)ν + ε
+                   i=1 j=1                                                          shape of the aggregation region.
+                                                                                       Lemma 1: Let f be a function such that f : R → R≥0 , then
+where 0k is the origin of Rk , and then
+                                                                                                              ν−1
+                                                                                                    f   1 ν−1 ν
+                             σ̇ (t) = −σ (t) − ζ (t).                        (4)          h(f ) = ν   ≤             , ε > 0, ν ∈ N+ .                                         (5)
+                                                                                                 f +ε   ν   ε
+  Equation (4) represents a set of k independent equations,
+                                                                                      Proof: Note that for ν = 1, one has [f /(f + ε)] < 1. For
+one for each component of σ (t)
+                                                                                    ν > 1, h(f ) has the stationary point in f̄ = ([ν − 1]/ε)−(1/ν) .
+                                          β
+     σ̇j (t) = −σj (t) − sign σj (t) σj (t) , j = 1, . . . , k.                   Moreover limf →f̄ (d2 h/df 2 ) = −(ε/ν)(ε/[ν − 1])−2−(1/ν) .
+                                                                                    Therefore, (5) follows.
+   To proof the convergence to zero of each component σj (t),                         Theorem 2: Consider the swarm model (1) with a generic
+let us consider the Lyapunov function j (t) = (1/2)σj2 (t), the                     matrix M ∈ Rk×k , then all the agents of the swarm move
+
+          Authorized licensed use limited to: Northeastern University. Downloaded on December 07,2026 at 03:14:40 UTC from IEEE Xplore. Restrictions apply.
+
+===== PDF PAGE 005 =====
+
+3810                                                                                IEEE TRANSACTIONS ON CYBERNETICS, VOL. 49, NO. 10, OCTOBER 2019
+
+
+
+toward and remain within a hyper-ball centered on the refer-                        it follows that:
+                                                                                                                         1ν − 1 ν
+ence trajectory                                                                                                                    ν−1
+
+                                                                                                         1
+                                                                                     Ġi (t) ≤ −gi (t)2 + gi (t)M
+               B = z ∈ Rk : z − r(t) ≤ ρ                                                                 n              ν   ε
+                                                                                                                                  j=i
+                                                                                                                              ν−1
+where ρ = (M/ν)([ν − 1]/ε)([ν−1]/ν) .                                                                               n−1 ν−1    ν
+                                                                                            = −gi (t) + gi (t)M
+                                                                                                           2
+   Furthermore, all agents will move into the hyper-ball B in                                                          nν   ε
+finite-time specified by                                                         and then
+                                                                                                                                     ν−1
+                                  t = max t̄i                                                                                n−1 ν−1    ν
+                                     i=1,...,n                                            Ġi (t) < 0 if gi (t) > M
+                                                                                                                              nν   ε
+where
+                                                                                 which states that each agent gi enters into the hyper-ball B̃.
+                                                    
+                          n               ρ2                                       Clearly, the swarm will also enter into a generic hyper-ball
+                t̄i = t0 − log                                                   with radius greater than γ and, in particular, in that of radius ρ
+                          2     zi (t0 ) − r(t0 )2
+                                                                                                                           
+and t0 is the initial evolution time.                                                              B̂ = z ∈ Rk : z ≤ ρ .
+   Proof: The centroid swarm c(t) reaches in finite-time,
+                                                                                    The rest of the proof is devoted to find the time needed
+namely τc = maxj=1,...,n τj , the reference trajectory r(t) (as
+                                                                                 for the agent to enter into the hyper-ball with radius ρ. To
+stated in the previous theorem). This means that for t ≥ τc the
+                                                                                 this aim, consider the previous defined Lyapunov function, its
+agents evolution is
+                                                                                 derivative can be also bounded as
+                       1
+                             n
+                                zi (t) − zj (t)                                                                                     ν−1
+ żi (t) = −zi (t) −      M                     + r(t) + ṙ(t)                                                       n−1 ν−1         ν
+
+                       n   zi (t) − zj (t)ν + ε                                   Ġi (t) ≤ −gi (t) + gi (t)M
+                                                                                                       2
+                            j=1                                                                                          nν     ε
+                                                                          (6)                                                        ν−1
+                                                                                                           gi (t)2     n−1 ν−1         ν
+                                                                                            = −gi (t)2 +           M                   .
+since ζ (t) = 0 for t ≥ τc .                                                                               gi (t)       nν      ε
+   Define the distance between each agent i and the tra-                            If gi (t) is out of B̂ then
+jectory r(t) as gi (t), i.e., gi (t)  zi (t) − r(t), then (6)
+                                                                                                                          ν−1
+becomes                                                                                                         M ν − 1    ν
+                                                                                                     gi (t) ≥
+                                                                                                                 ν    ε
+                                  1
+                                     n
+                                            gi (t) − gj (t)
+         ġi (t) = −gi (t) −         M                ν    .            (7)    which states that
+                                  n    gi (t) − gj (t) + ε
+                                    j=1                                                                                 ν−1
+                                                                                                       1        ν    ν−1 − ν
+   Using (7), it can be shown that agents asymptotically enter                                               ≤
+                                                                                                    gi (t)   M    ε
+into the hyper-ball
+                                                                               and yields to
+                   B̃ = z ∈ Rk : |z ≤ γ                                         Ġi (t) ≤ −gi (t)2
+                                                                                                              ν−1                      ν−1
+where γ = M[(n − 1)/nν]([ν − 1]/ε)([ν−1]/ν) , by simply                                   νgi (t)2 ν − 1 − ν            n−1 ν−1         ν
+                                                                                          +                            M
+considering the Lyapunov function Gi (t) = (1/2)gi (t)T gi (t).                                M         ε                 nν        ε
+The derivative of Gi (t) is                                                                            n−1                 gi  2
+                                                                                        = −gi (t)2 +       gi (t)2 = −         .
+                                                                                                         n                   n
+ Ġi (t) = gTi (t)ġi (t)
+                  ⎛                                          ⎞                     This permits to bound Ġ(t) in terms of G(t), as
+                            1   n
+                                     M    g   (t) −  g  (t)
+        = gTi (t)⎝−gi (t) −                                   ⎠
+                                            i         j                                                                   2
+                                                                                                             Ġi (t) ≤ − Gi (t)
+                            n      gi (t) − gj (t)ν + ε                                                                 n
+                               j=1
+                                            
+                           1  gTi (t)M gj (t) − gi (t)                          which yields to
+                               n
+          = −gi (t) +2                            
+                           n       gi (t) − gj (t)ν + ε                                                                     2
+                                                                                                        Gi (t) ≤ Gi (t0 )e− n (t−t0 ) .
+                              j=1
+                                                                 
+                         1               n       gj (t) − gi (t)                 Therefore, the agent gi enters into B̂ when
+        ≤ −gi (t) + gi (t)M
+                   2                                                .                                                                   
+                         n                     gi (t) − gj (t)ν + ε                                                      n       ρ2
+                                                                                                    − 2n (t−t0 )
+                                                 j=1                                  ρ ≥ 2Gi (t0 )e
+                                                                                       2
+                                                                                                                 → t ≥ t0 − log
+                                                                                                                           2     2Gi (t0 )
+  Since (see Lemma 1)
+                                                                                 and, consequently, zi (t) enters into the hyper-ball B in finite-
+                                         ν−1                                 time.
+               gj (t) − gi (t)     1 ν−1    ν
+                            ν    ≤                                                Remark 2: Note that the bound ρ does not depend on the
+             gi (t) − gj (t) + ε   ν   ε                                       swarm size n. This means that if n increases the density of the
+
+       Authorized licensed use limited to: Northeastern University. Downloaded on December 07,2026 at 03:14:40 UTC from IEEE Xplore. Restrictions apply.
+
+===== PDF PAGE 006 =====
+
+FEDELE AND D’ALFONSO: KINEMATIC MODEL FOR SWARM FINITE-TIME TRAJECTORY TRACKING                                                                             3811
+
+
+
+swarm increases too. Moreover, if ν = 2 then the density is                    which can be rewritten as follows:
+uniformly in the hyper-ball and although the distribution inside
+                                                                                                  
+                                                                                                  n
+the swarm can vary and have fluctuations, uniform density of                               U̇ =         ġTi (t)M −1 ġi (t)
+a swarm is often a good first-order approximation for many                                        i=1
+swarms [39].                                                                                                
+                                                                                                    1 
+                                                                                                      n n                     T
+                                                                                                              gj (t) − gi (t)
+                                                                                                  −                       ν   ġ (t)
+                                                                                                    n     gi (t) − gj (t) + ε j
+B. Steady State Analysis                                                                               i=1 j=1
+
+   When agents enter in the hyper-ball B, as discussed above,                                       n
+                                                                                                  −     gTi (t)M −1 ġi (t).
+they may reach constant positions or exhibit continuous
+                                                                                                    i=1
+movement with respect to the centroid path. The latter is typ-
+ical of some engineering applications such as uninhabited air                     Noting now that
+                                                                                                 n 
+vehicles where it may happen that agents never stop. It is also
+                                                                                          1   gj (t) − gi (t) ġj (t)
+                                                                                             n                        T
+the case of vortexlike swarming behavior observed, for exam-
+                                                                                        −                           ν
+ple, in a wide range of biological systems from bacteria to                               n         gi (t) − gj (t) + ε
+                                                                                            i=1 j=1
+higher vertebrates [40]. In other contexts, however, it is neces-                                                                    T
+sary to guarantee fixed steady state configuration and/or global                              n
+                                                                                                      1
+                                                                                                          n
+                                                                                                                   gj (t) − gi (t)
+                                                                                            =       −                                    ġj (t)
+shape formation from geometric primitives based on the attrac-                                        n      ||gi (t) − gj (t)||ν + ε
+                                                                                                 j=1          i=1
+tive and repulsive forces between the agents. Next theorem
+presents sufficient conditions for agents steady configuration                                   n
+                                                                                                                                      T
+                                                                                             =          M −1 (ġj (t) + gj (t))           ġj (t)
+as time goes to infinity.
+                                                                                                 j=1
+   Lemma 2 (LaSalle’s Invariance Principle [41]): Consider
+the system ż = φ(z), where φ : D → Rl is a locally Lipschitz                                    n                             
+                                                                                                                                n
+                                                                                             =         ġTj (t)M −1 ġj (t) +         gTj (t)M −1 ġj (t)
+map from a domain D ⊂ Rl into Rl . Let  ⊂ D be a com-
+                                                                                                 j=1                            j=1
+pact set that is positively invariant with respect to the system
+dynamic. Let V : D → R be a continuously differentiable                        the function U̇ assumes the expression
+function such that V̇(z) ≤ 0 in . Let E be the set of all
+points in , where V̇(z) = 0. Let H be the largest invari-                                                  
+                                                                                                            n
+
+ant set in E. Then every solution starting in  approaches H                                      U̇ = 2           ġTi (t)M −1 ġi (t) ≤ 0.
+as t → ∞.                                                                                                    i=1
+   Theorem 3: If M = M T < 0 and there exists a function Ui                       According to Theorem 2, the agents are in the compact
+such that                                                                      set B which is positively invariant with respect to the swarm
+    ∂Ui                    ∂Ui   1      gj (t) − gi (t)                        dynamic. Then we can apply LaSalle’s invariance principle
+        = M −1 ġi (t) and     =−                 
+    ∂gi                    ∂gj   n gi (t) − gj (t)ν + ε                      (Lemma 2) to conclude that the swarm reaches a fixed steady
+                                                                               state configuration according to the invariant set defined as
+where gi (t)  zi (t) − r(t), then the agents will reach a fixed               {gi (t) | U̇ = 0} = {gi (t) | ġi (t) = 0}.
+steady state position with respect to the reference trajectory                    Note that, unlike the case described in [42], where a team
+r(t), i.e., limt→∞ ġi (t) = 0k , ∀i = 1, . . . , n.                           performance function formed by a sum of convex local objec-
+   Proof: Let us consider (7) which models the agents when                     tive functions is optimized and each agent utilizes only local
+the swarm centroid is on the reference trajectory r(t) (note                   interaction and the gradient of its own local objective function,
+that this condition occurs in finite-time).                                    the previous theorem states that, using the proposed kinematic
+   If M is not singular each agent evolution can be written as                 model, the overall swarm behavior tends to minimize the func-
+                                                                               tion U, but the ith component Ui not only affects the evolution
+                                     1
+                                           n
+                                              gi (t) − gj (t)                  of the ith agent but also of the entire swarm.
+   M −1 ġi (t) = −M −1 gi (t) −                                 .
+                                     n  ||gi (t) − gj (t)||ν + ε                  Results stated in the previous theorem can be particularized
+                                       j=1                                     for the cases ν = 1, 2 by using
+  Consider the following scalar function:                                               1
+                                                                                 Ui = − gTi (t)M −1 gi (t)
+                    
+                    n
+                                 1   
+                                     n                                                  2
+             U=           Ui −             gi (t)T M −1 gi (t)                           1 
+                                                                                            n
+                                                                                                                                          
+                                 2                                                    −        gi (t) − gj (t) − ε log ε + gi (t) − gj (t)
+                    i=1              i=1
+                                                                                         n
+                                                                                               j=1
+then its derivative is
+                                                                               for ν = 1, and
+                
+                n          
+                           n
+                                               −1
+         U̇ =     U̇i −     gi (t) M ġi (t)
+                                       T
+                                                                                                              1                         2
+                                                                                                                n
+                                                                                       1
+              i=1       i=1                                                      Ui = − gTi (t)M −1 gi (t) −      log ε + gi (t) − gj (t)
+              n  n                    n                                           2                     2n
+                        ∂Ui T                                                                                             j=1
+            =                   ġj (t) −     gTi M −1 ġi (t)
+                        ∂gj                                                    for ν = 2.
+              i=1 j=1                     i=1
+
+     Authorized licensed use limited to: Northeastern University. Downloaded on December 07,2026 at 03:14:40 UTC from IEEE Xplore. Restrictions apply.
+
+===== PDF PAGE 007 =====
+
+3812                                                                                 IEEE TRANSACTIONS ON CYBERNETICS, VOL. 49, NO. 10, OCTOBER 2019
+
+
+
+               IV. AGENTS C OLLISION AVOIDANCE                                    A. Limited Connectivity Among Agents
+   In an agents formation control strategy, the collision avoid-                     Assume that each agent is able to communicate only with
+ance is one of the desirable features. From a theoretical point                   agents in a neighborhood of radius δ from it and assume that
+of view the collision is avoided only if the interaction effect                   once two agents meet, they exchange information about all
+among agents is unbounded for infinitesimally small distances.                    their neighbors; in other words, modeling the agents as the
+This is not the case, unless  → 0 and ν > 1. We address                          nodes of an undirected graph, each agent is assumed to be
+the problem of collision avoidance by making some assump-                         able to interact with the agents in its same graph connected
+tions on the interactions among agents. The result is a simple                    component. Let Gs (t), s = 1, . . . , nG , be the connected com-
+condition on the parameters M, ν, and  of the model (1).                         ponents of the undirected graph formed by the swarm agents
+   Let Iw , w = 1, . . . , Nc , be disjoined sets of indexes, at a                at time t. Focusing on the component Gr (t), each agent in this
+given time t0 , each one related to agents at collision risk, that is,            component is ruled by
+               
+       zi − zj  → 0      ε, ∀i, j ∈ Iw , ∀w = 1, . . . , Nc .                                                                              
+                                                                                                              1                          M zi (t) − zj (t)
+                                                                                       żi (t) = −zi (t) −                                             
+  The dynamics of two agents i, j ∈ Iw are then                                                            |Gr (t)|                     zi (t) − zj (t)ν + ε
+                                                                                                                      j:zj (t)∈Gr (t)
+                           1
+                                n
+                                     zi (t) − zr (t)                                             + r(t) + ṙ(t) − ζr (t)                                         (8)
+       żi (t) = −zi (t) −    M                        + u(t)
+                           n    zi (t) − zr (t)ν + ε
+                               r=1
+                                                                                  where cr (t) is the centroid of the agents which are in the
+                           1
+                                n
+                                     zj (t) − zs (t)
+       żj (t) = −zj (t) −    M                ν    + u(t)                      connected component Gr (t), |Gr (t)| is the number of agents
+                           n    zj (t) − zs (t) + ε
+                               s=1                                                in this component, and ζr (t) is computed as ζ (t) but using
+                                                                                  cr (t) instead of c(t). Each graph connected component is then
+where u(t)  r(t) + ṙ(t) − ζ (t).
+                                                                                  seen as a stand-alone swarm of agents and once at least
+  Denote with ξi,j (t)  zi (t) − zj (t) the distance between the
+                                                                                  two agents of two different components meet, the two con-
+two agents, then
+                                                                                  nected components become a single new one. Let τ be the
+  ξ̇i,j (t) = −ξi,j (t)                                                           time instant when two agents, one from Gr (τ − ) and the other
+                      n                                     
+                M            ξi,r (t)     
+                                           n
+                                                  ξj,s (t)                        from Gs (τ − ) meet, then Gr (τ − ) and Gs (τ − ) are connected
+              −                        −                  .                   creating the new component Gw (τ ). If t < τ the agents in
+                 n       ξi,r (t)ν + ε     ξj,s (t)ν + ε
+                        r=1                       s=1                             the two components will be driven separately to r(t) and
+   In first approximation, it is possible to consider the dynam-                  to the hyper-ball of radius ρ around the reference trajec-
+ics of ξi,j depending only on the agents in Iw since the terms                    tory. When t ≥ τ , the agents start to be driven by a new
+                 / Iw . Moreover, the term ξi,j ν ≈ 0, ∀i, j ∈ Iw
+ξi,q ≈ ξj,q , ∀q ∈                                                                kinematic model, ruled by (8) related to the new connected
+which means that                                                                  component Gw (τ ), and the agents again will be driven to the
+                                          
+                                    |Iw |                                         same reference and to the same hyper-ball of the previous
+                 ξ̇i,j (t) ≈ − Ik +       M ξi,j (t)                              case, since r(t) is independent from the connected compo-
+                                     nε
+                                                                                  nent and ρ is independent from the number of agents into
+where |Iw | is the cardinality of the set Iw .                                    the swarm. It follows that once Gw (τ ) is formed, a new
+   According to above equation, the term ξi,j (t) is divergent if                 swarm of agents starts to evolve from the initial condition
+the matrix (Ik + [|Iw |/nε]M) is Hurwitz.                                         zi (τ − ), ∀zi ∈ Gw (τ ), and then all the results described in the
+   The analysis can be repeated for all sets of agents at                         previous sections are still valid if a limited connectivity among
+collision risk.                                                                   agents is assumed.
+   Remark 3: Note that the above analysis is only an approx-                          In a decentralized formulation the only assumption to be
+imative study to provide some ideas on the clashes avoid-                         added is that in each connected component there is at least an
+ance. Without fairly assumptions on collision avoidance, the                      agent able to detect the real external agent, evolving like r(t).
+proposed strategy can be intended only as a trajectory planner                    This agent will send this information to the remaining ones
+for the dynamic of each agent and the local agent control has                     in the same connected component and they will then be able
+to be designed to track the reference trajectory while avoiding                   to obtain the required displacement information with respect
+collisions.                                                                       to r(t).
+
+       V. S OME E XTENSIONS TO THE K INEMATIC M ODEL
+   In model (1), the interactions among agents are encoded by                     B. Finite-Size Agents
+a time constant fully connected undirected graph ensuring that                       Assuming that the ith agent is centered in zi (t) its size is
+each member knows the exact position of all the others.                           bounded by a hyper-ball of radius l, collisions among swarm
+   The previously described results have been obtained under                      members is avoided only if the distance among each couple of
+the assumptions of agents with no size and able to interact                       agents is always ensured to be greater than d = 2l + , where
+with all other swarm members. In this section, the proposed                        is a safety parameter. The kinematic model is modified to
+swarm kinematic model will be analyzed in the cases of agents                     accomplish with this new constraint by adapting the interaction
+with a finite-size and assuming interactions only among near                      among agents so that to have high repulsion among them as
+agents.                                                                           their distance tends to d. To this end, the kinematic model
+
+        Authorized licensed use limited to: Northeastern University. Downloaded on December 07,2026 at 03:14:40 UTC from IEEE Xplore. Restrictions apply.
+
+===== PDF PAGE 008 =====
+
+FEDELE AND D’ALFONSO: KINEMATIC MODEL FOR SWARM FINITE-TIME TRAJECTORY TRACKING                                                                               3813
+
+
+
+
+                     (a)                                    (b)
+
+
+
+
+                                                                                    Fig. 5.   Example 1: error between r(t) and c(t).
+                     (c)                                    (d)
+
+Fig. 3.     Interaction effect with ν = 1, 2, d = 1, 2, ε = 0.01.
+
+
+
+
+                                                                                    Fig. 6. Example 2: red line represents r(t); crosses points are agents ini-
+                                                                                    tial conditions; circles points are snapshots of agents positions at given time
+                                                                                    instants; and magenta circles represent instances of the hyper-ball where the
+                                                                                    agents converge in finite-time.
+
+
+Fig. 4. Example 1: red line represents r(t); crosses points are agents ini-
+tial conditions; circles points are snapshots of agents positions at given time
+                                                                                    and it is shown in Fig. 3 for the cases ν = 1, 2, d = 1, 2,
+instants; and magenta spheres/circles represent instances of the hyper-ball         and ε = 0.2. The interaction behavior in this latter case results
+where the agents converge in finite-time.                                           in a shifted version of the standard interaction term described
+                                                                                    in Section II-B; when |ξ(t)| → d the interaction is O(1/ε).
+                                                                                    Obviously, in the case of limited connectivity, to ensure col-
+becomes
+                                                                                   lision avoidance the detection field of each agent has to be
+                       1
+                          n
+                                      M zi (t) − zj (t)                             greater than agents minimum allowed distance, i.e., δ ≥ d.
+   żi (t) = −zi (t) −                                 ν
+                       n                        
+                         j=1 d    zi (t) − zj (t) − d 2 + ε
+                                                                                                          VI. N UMERICAL R ESULTS
+               + r(t) + ṙ(t) − ζ (t).                                                 To test the proposed swarm kinematic model behavior
+   To highlight the interaction term properties, following the                      three examples have been performed using the parameters
+same lines described in Section II-B, consider a swarm formed                       ν = 1, ε = 10−6 , and β = 0.5. In the presented simula-
+by mono-dimensional agents, moving along the x-axis. The                            tion examples, a fully connected undirected graph has been
+interaction term between two agents i and j, depending on                           used to define the swarm communication topology.
+ξ(t) = xi (t) − xj (t), is                                                             Example 1: A swarm formed by n = 10 agents in a 3-D
+                                                                                    space has been considered; r(t) has been chosen as the spiral-
+                                     ξ(t)                                           like trajectory r(t) = [5 cos(t), 5 sin(t), t]T and M = −2I3 .
+                                           ν
+                                                                                    The initial conditions have been randomly chosen in a sphere
+                           d   (|ξ(t)| − d)2
+                                                +ε
+                                                                                    of radius 10 centered in the origin of R3 . Figs. 4 and 5 show
+
+          Authorized licensed use limited to: Northeastern University. Downloaded on December 07,2026 at 03:14:40 UTC from IEEE Xplore. Restrictions apply.
+
+===== PDF PAGE 009 =====
+
+3814                                                                                IEEE TRANSACTIONS ON CYBERNETICS, VOL. 49, NO. 10, OCTOBER 2019
+
+
+
+
+Fig. 7. Example 3: red line represents r(t); crosses points are agents initial conditions; and circles points are snapshots of agents positions at given time
+instants.
+
+
+
+the swarm evolution in terms of performed trajectory and                         agents may also converge to a static configuration with respect
+the error r(t) − c(t) between the desired trajectory and the                     to the swarm centroid and that they are ensured to avoid
+swarm centroid. Note that the agents enter, and remain, into                     collisions with other swarm members.
+the defined hyper-ball (magenta ellipsoids and circles in Fig. 4
+show some instances of this hyper-ball) around the centroid                                                     R EFERENCES
+path and the centroid converges in finite-time to the reference
+                                                                                  [1] R. Bouffanais, Design and Control of Swarm Dynamics. Singapore:
+trajectory.                                                                           Springer, 2016.
+   Example 2: A swarm formed by four agents moving in a                           [2] C. W. Reynolds, “Flocks, herds and schools: A distributed behav-
+2-D space has been used with M = −4I2 ; r(t) has been chosen                          ioral model,” SIGGRAPH Comput. Graph., vol. 21, no. 4, pp. 25–34,
+                                                                                      Aug. 1987.
+as the sinusoidal-like signal r(t) = [t, 3 sin(t/4)]T . Fig. 6                    [3] K. Warburton and J. Lazarus, “Tendency-distance models of social cohe-
+shows the swarm performed trajectory highlighting that, as                            sion in animal groups,” J. Theor. Biol., vol. 150, no. 4, pp. 473–488,
+stated by Theorem 3, the agents reach a constant configuration                        Jun. 1991.
+                                                                                  [4] V. Gazi and K. M. Passino, “Stability analysis of swarms,” IEEE Trans.
+with respect to the trajectory r(t).                                                  Autom. Control, vol. 48, no. 4, pp. 692–697, Apr. 2003.
+   Example 3: This example aims at emphasizing the effects                        [5] V. Gazi, “Swarm aggregations using artificial potentials and sliding-
+of the interaction matrix M on the swarm configuration. M has                         mode control,” IEEE Trans. Robot., vol. 21, no. 6, pp. 1208–1214,
+                                                                                      Dec. 2005.
+been chosen to modify the swarm shape during its evolution                        [6] V. Gazi and K. M. Passino, “A class of attractions/repulsion func-
+at every 25 s. A swarm of ten agents evolving in a 2-D space                          tions for stable swarm aggregations,” Int. J. Control, vol. 77, no. 18,
+has been simulated. The agents start with a uniform repulsion                         pp. 1567–1579, 2004.
+                                                                                  [7] A. Yıldız and A. B. Özgüler, “Foraging motion of swarms with leaders
+effects by considering M = −5I2 ; then the shape changes                              as Nash equilibria,” Automatica, vol. 73, pp. 163–168, Nov. 2016.
+according to:                                                                   [8] C. Altafini, “Consensus problems on networks with antagonistic inter-
+                    1    0                                                            actions,” IEEE Trans. Autom. Control, vol. 58, no. 4, pp. 935–946,
+   1) M = −5                  representing a higher repulsion                         Apr. 2013.
+                    0 0.5                                                         [9] D. Meng, “Bipartite containment tracking of signed networks,”
+       on the first axis and resulting in an ellipsoid-like                           Automatica, vol. 79, pp. 282–289, May 2017.
+       swarm shape having the greatest semiaxis along the first                  [10] W.-L. Zou and G. Li, “Formation behaviors of networks with antagonis-
+       dimension;                                                                    tic interactions of agents,” Int. J. Distrib. Sensor Netw., vol. 13, no. 8,
+                                                                                     pp. 1–8, Aug. 2017.
+                   1    0
+   2) M = −5R                RT with R representing the rotation                 [11] X. Ge, Q.-L. Han, D. Ding, X.-M. Zhang, and B. Ning, “A survey on
+                   0 0.5                                                              recent advances in distributed sampled-data cooperative control of multi-
+       matrix of π/4 radians. This implies a related rotation of                      agent systems,” Neurocomputing, vol. 275, pp. 1684–1701, Jan. 2018.
+       the previous                                                              [12] J. Zhang, M. Lyu, T. Shen, L. Liu, and Y. Bo, “Sliding mode control for a
+                  ellipsoidshape;                                                   class of nonlinear multi-agent system with time delay and uncertainties,”
+                  0.001 0
+   3) M = −5                   which results in a straight line-                      IEEE Trans. Ind. Electron., vol. 65, no. 1, pp. 865–875, Jan. 2018.
+                     0     1                                                     [13] P. Ghamisi, A.-R. Ali, M. S. Couceiro, and J. A. Benediktsson, “A
+       like formation along the second axis.                                          novel evolutionary swarm fuzzy clustering approach for hyperspectral
+The imposed reference trajectory is r(t) = [t, 0]T and the                            imagery,” IEEE J. Sel. Topics Appl. Earth Observ. Remote Sens., vol. 8,
+                                                                                      no. 6, pp. 2447–2456, Jun. 2015.
+results are depicted in Fig. 7.                                                  [14] V. Trianni and S. Nolfi, “Self-organizing sync in a robotic swarm: A
+                                                                                      dynamical system view,” IEEE Trans. Evol. Comput., vol. 13, no. 4,
+                                                                                      pp. 722–741, Aug. 2009.
+                          VII. C ONCLUSION                                       [15] X. Yan, J. Chen, and D. Sun, “Multilevel-based topology design
+   This paper has presented a kinematic model for swarm                               and shape control of robot swarms,” Automatica, vol. 48, no. 12,
+                                                                                      pp. 3122–3127, Dec. 2012.
+formation with desired reference tracking capabilities. The                      [16] V. Trianni and S. Nolfi, “Engineering the evolution of self-organizing
+dynamic of each agents is designed to guarantee that the agents                       behaviors in swarm robotics: A case study,” Artif. Life, vol. 17, no. 3,
+aggregate in finite-time in a hyper-ball, the center of which                         pp. 183–202, Jul. 2011.
+                                                                                 [17] R. Haghighi and C. C. Cheah, “Multi-group coordination control for
+tracks in finite-time a user-defined trajectory. The presence                         robot swarms,” Automatica, vol. 48, no. 10, pp. 2526–2534, Oct. 2012.
+of an interaction matrix which mixes the agents coordinates                      [18] H. Yamaguchi, “A cooperative hunting behavior by mobile robot troops,”
+allows to modify the form and the dimension of the aggrega-                           Int. J. Robot. Res., vol. 18, no. 9, pp. 931–940, Sep. 1999.
+                                                                                 [19] J. P. Desai, J. P. Ostrowski, and V. Kumar, “Modeling and control of
+tion region as highlighted in the numerical simulations. Under                        formations of nonholonomic mobile robots,” IEEE Trans. Robot. Autom.,
+some hypotheses on this matrix, it has been proved that the                           vol. 17, no. 6, pp. 905–908, Dec. 2001.
+
+       Authorized licensed use limited to: Northeastern University. Downloaded on December 07,2026 at 03:14:40 UTC from IEEE Xplore. Restrictions apply.
+
+===== PDF PAGE 010 =====
+
+FEDELE AND D’ALFONSO: KINEMATIC MODEL FOR SWARM FINITE-TIME TRAJECTORY TRACKING                                                                               3815
+
+
+
+[20] D. J. Stilwell, B. E. Bishop, and C. A. Sylvester, “Redundant manipu-         [37] C. S. Karagöz, H. I. Bozma, and D. E. Koditschek, “Coordinated navi-
+     lator techniques for partially decentralized path planning and control of          gation of multiple independent disk-shaped robots,” IEEE Trans. Robot.,
+     a platoon of autonomous vehicles,” IEEE Trans. Syst., Man, Cybern. B,              vol. 30, no. 6, pp. 1289–1304, Dec. 2014.
+     Cybern., vol. 35, no. 4, pp. 842–848, Aug. 2005.                              [38] Y. Liu, Y. Zhao, W. Ren, and G. Chen, “Appointed-time consensus:
+[21] J. M. Fowler and R. D’Andrea, “A formation flight experiment,” IEEE                Accurate and practical designs,” Automatica, vol. 89, pp. 425–429,
+     Control Syst., vol. 23, no. 5, pp. 35–43, Oct. 2003.                               Mar. 2018.
+[22] W. Ren and R. Beard, “Decentralized scheme for spacecraft formation           [39] Y. Chen and T. Kolokolnikov, “A minimal model of predator–
+     flying via the virtual structure approach,” J. Guid. Control Dyn., vol. 27,        swarm interactions,” J. Roy. Soc. Interface, vol. 11, no. 94, 2014,
+     no. 1, pp. 73–82, Jan./Feb. 2004.                                                  Art. no. 20131208.
+[23] O. J. O’Loan and M. R. Evans, “Alternating steady state in one-               [40] C. R. McInnes, “Vortex formation in swarms of interacting particles,”
+     dimensional flocking,” J. Phys. A Math. Gen., vol. 32, no. 8,                      Phys. Rev. E, Stat. Phys. Plasmas Fluids Relat. Interdiscip. Top., vol. 75,
+     pp. L99–L105, Feb. 1999.                                                           no. 3, 2007, Art. no. 032904.
+[24] C. Yuan, S. Licht, and H. He, “Formation learning control of                  [41] H. K. Khalil, Nonlinear Systems, vol. 9, 3rd ed. Upper Saddle River,
+     multiple autonomous underwater vehicles with heterogeneous non-                    NJ, USA: Prentice-Hall, 2002.
+     linear uncertain dynamics,” IEEE Trans. Cybern., to be published,             [42] Y. Zhao, Y. Liu, G. Wen, and G. Chen, “Distributed optimization for
+     doi: 10.1109/TCYB.2017.2752458.                                                    linear multiagent systems: Edge-and node-based adaptive designs,” IEEE
+[25] G. Wen, T. Huang, W. Yu, Y. Xia, and Z. W. Liu, “Cooperative tracking              Trans. Autom. Control, vol. 62, no. 7, pp. 3602–3609, Jul. 2017.
+     of networked agents with a high-dimensional leader: Qualitative analy-
+     sis and performance evaluation,” IEEE Trans. Cybern., vol. 48, no. 7,
+     pp. 2060–2073, Jul. 2018.
+[26] M. Zhao, C. Peng, W. He, and Y. Song, “Event-triggered communica-
+     tion for leader-following consensus of second-order multiagent systems,”
+     IEEE Trans. Cybern., vol. 48, no. 6, pp. 1888–1897, Jun. 2018.                                           Giuseppe Fedele (M’09) was born in Cosenza, Italy,
+[27] X. Shi, J. Cao, and W. Huang, “Distributed parametric consen-                                            in 1974. He received the Laurea (M.Sc.) degree
+     sus optimization with an application to model predictive consen-                                         (cum laude) in computer science engineering and
+     sus problem,” IEEE Trans. Cybern., vol. 48, no. 7, pp. 2024–2035,                                        the Ph.D. degree in computer science and system
+     Jul. 2018.                                                                                               engineering from the University of Calabria, Rende,
+[28] A. Loria, J. Dasdemir, and N. A. Jarquin, “Leader–follower formation                                     Italy, in 1999 and 2005, respectively.
+     and tracking control of mobile robots along straight paths,” IEEE Trans.                                    Since 2006, he has been an Assistant Professor
+     Control Syst. Technol., vol. 24, no. 2, pp. 727–732, Mar. 2016.                                          of Control Engineering with the Department of
+[29] Z. Meng, Z. Lin, and W. Ren, “Leader–follower swarm tracking for                                         Informatics, Modeling, Electronics and Systems
+     networked Lagrange systems,” Syst. Control Lett., vol. 61, no. 1,                                        Engineering, University of Calabria. He is a
+     pp. 117–126, Jan. 2012.                                                                                  Founding Member of GiPStech s.r.l., Rende, a
+[30] V. Gazi and K. M. Passino, Swarm Stability and Optimization.                  startup and spin-off of the University of Calabria which develops novel solu-
+     Heidelberg, Germany: Springer, 2011.                                          tions for the indoor localization and navigation problems. His current research
+[31] H. Du, G. Wen, Y. Cheng, Y. He, and R. Jia, “Distributed finite-time          interests include power systems, identification and filtering methods, adap-
+     cooperative control of multiple high-order nonholonomic mobile robots,”       tive control, adaptive algorithms for active noise and vibration control, signal
+     IEEE Trans. Neural Netw. Learn. Syst., vol. 28, no. 12, pp. 2998–3006,        processing for localization, navigation and tracking, and multiagent systems.
+     Dec. 2017.
+[32] H. Du, Y. He, and Y. Cheng, “Finite-time synchronization of a class
+     of second-order nonlinear multi-agent systems using output feedback
+     control,” IEEE Trans. Circuits Syst. I, Reg. Papers, vol. 61, no. 6,
+     pp. 1778–1788, Jun. 2014.                                                                                Luigi D’Alfonso was born in Cariati (CS), Italy,
+[33] G. Fedele and L. D’Alfonso, “A model for swarm formation with refer-                                     in 1985. He received the Ph.D. degree in systems
+     ence tracking,” in Proc. IEEE 56th Annu. Conf. Decis. Control (CDC),                                     and computer engineering from the University of
+     Melbourne, VIC, Australia, 2017, pp. 381–386.                                                            Calabria, Rende, Italy, in 2014.
+[34] Y. Zhao, Y. Liu, Z. Duan, and G. Wen, “Distributed average computa-                                         From 2011 to 2014, he was a post-doctoral stu-
+     tion for multiple time-varying signals with output measurements,” Int.                                   dent with the DIMES Department, University of
+     J. Robust Nonlin. Control, vol. 26, no. 13, pp. 2899–2915, 2016.                                         Calabria. In 2012, he was a Visiting Scholar with the
+[35] Y. Zhao, Y. Liu, Z. Li, and Z. Duan, “Distributed average track-                                         Service dAutomatique et dAnalyse des Systems at
+     ing for multiple signals generated by linear dynamical systems:                                          the Universit Libre de Bruxelles, Brussels, Belgium.
+     An edge-based framework,” Automatica, vol. 75, pp. 158–166,                                              Since 2015, he has been a Researcher with GiPStech
+     Jan. 2017.                                                                                               s.r.l. His current research interests include mobile
+[36] M. Aranda, G. López-Nicolás, C. Sagüés, and Y. Mezouar, “Formation            robots control, localization/mapping/SLAM for single-agent and multiagents
+     control of mobile robots using multiple aerial cameras,” IEEE Trans.          systems, perspective-n-point problem using cameras, and inertial measure-
+     Robot., vol. 31, no. 4, pp. 1064–1071, Aug. 2015.                             ments units.
+
+
+
+
+       Authorized licensed use limited to: Northeastern University. Downloaded on December 07,2026 at 03:14:40 UTC from IEEE Xplore. Restrictions apply.
+

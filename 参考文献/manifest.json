@@ -1,0 +1,83 @@
+[
+  {
+    "slug": "01_RA-STGCN_2026",
+    "title": "Relation-Aware Spatial Temporal Graph Convolutional Network for Spacecraft Formation Intention Recognition",
+    "doi": "10.1088/1742-6596/3350/1/012050",
+    "pages": 15,
+    "chars": 39653,
+    "source": "Relation-Aware Spatial Temporal Graph Convolutional Network for Spacecraft Formation Intention Recog-2026.pdf",
+    "sha256": "895c2ea5d155e1e6383846a259cf5cf72953afcf1d00fd8975bbd9aaf8c5a81a"
+  },
+  {
+    "slug": "02_Fedele_2019",
+    "title": "A Kinematic Model for Swarm Finite-Time Trajectory Tracking",
+    "doi": "10.1109/TCYB.2018.2856269",
+    "pages": 10,
+    "chars": 48705,
+    "source": "A Kinematic Model for Swarm Finite-Time Trajectory Tracking-Fedele和D’Alfonso -2019.pdf",
+    "sha256": "399f1afa96f463213d3178e4f0170241f58b5850cf38ad6900c5cc81e2d73adf"
+  },
+  {
+    "slug": "03_Fedele_2022",
+    "title": "A Generalized Gazi–Passino Model With Coordinate-Coupling Matrices for Swarm Formation With Rotation Behavior",
+    "doi": "10.1109/TCNS.2022.3141012",
+    "pages": 11,
+    "chars": 56946,
+    "source": "A Generalized Gazi–Passino Model With Coordinate-Coupling Matrices for Swarm Formation With Rotation-Fedele 等 -2022.pdf",
+    "sha256": "7bc63b3ac796e6b1439bf5aa3df4f3c13f6b0343a499e71e28fd746efb816b1d"
+  },
+  {
+    "slug": "04_HiGM-mixs_2027",
+    "title": "HiGM-mixs: A lightweight and efficient method for orbital motion intention recognition of non-cooperative space targets",
+    "doi": "10.1016/j.ast.2026.113765",
+    "pages": 18,
+    "chars": 87187,
+    "source": "HiGM-mixs A lightweight and efficient method for orbital motion intention recognition of non-cooper-Wang 等 -2027.pdf",
+    "sha256": "b6f161d1b9c6e1e5eb7a45d2f23ffba2b346192be320c0d8c08afc42749987ef"
+  },
+  {
+    "slug": "05_Yang_2026",
+    "title": "Spacecraft Reachable Domain and Its Applications in Orbital Games: A Review and Future Perspectives",
+    "doi": "10.3390/astronautics1030012",
+    "pages": 30,
+    "chars": 114917,
+    "source": "Spacecraft Reachable Domain and Its Applications in Orbital Games A Review and Future Perspectives-Yang 等 -2026.pdf",
+    "sha256": "890aed1d9ec193d93568916aeb6e7351d727c1b04f6b1c8c5b887210c360713e"
+  },
+  {
+    "slug": "06_Song_2027",
+    "title": "Data-driven reachable-set-based receding-horizon adaptive dynamic programming for proximity operations of non-cooperative targets",
+    "doi": "10.1016/j.actaastro.2026.10.013",
+    "pages": 15,
+    "chars": 59739,
+    "source": "Data-driven reachable-set-based receding-horizon adaptive dynamic programming for proximity operatio-Song 等 -2027.pdf",
+    "sha256": "63e5a7d7a89cf16547b812e92965882792cf66a87e3dafaddcf71c71f070e478"
+  },
+  {
+    "slug": "07_TTCN-SA_2025",
+    "title": "Intention recognition for spacecraft formation based on two-layer temporal convolutional network-self attention",
+    "doi": "10.1016/j.ast.2025.109939",
+    "pages": 12,
+    "chars": 51396,
+    "source": "1-Intention recognition for spacecraft formation based on two-layer temporal convolutional network-s-He 等 -2025.pdf",
+    "sha256": "dbcf096adc801a14e4ab8bc8e68775b2a58ee8dd495056ab1621818e254aeff6"
+  },
+  {
+    "slug": "08_Liang_2026",
+    "title": "Cooperative encirclement hunting for space non-cooperative targets based on real-time reachable area prediction",
+    "doi": "10.1016/j.ast.2026.111672",
+    "pages": 12,
+    "chars": 61367,
+    "source": "Cooperative encirclement hunting for space non-cooperative targets based on real-time reachable area-Liang 等 -2026.pdf",
+    "sha256": "3f7effee2c36944506d84e8c07ced512c9d4e6b0c2fd71c7e8b2335ffe53de47"
+  },
+  {
+    "slug": "09_Karanam_2026",
+    "title": "Conformal prediction for byte-level CPS traffic classification under adversarial attacks",
+    "doi": "10.1016/j.comnet.2026.112840",
+    "pages": 11,
+    "chars": 58393,
+    "source": "Conformal prediction for byte-level CPS traffic classification under adversarial attacks-Karanam和Ramamurthy -2026.pdf",
+    "sha256": "faadea5142d4b3450d150b26f9ecc002df15aafe3c3b01f3066156c7912bbeca"
+  }
+]

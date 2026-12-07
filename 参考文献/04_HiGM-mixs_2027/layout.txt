@@ -1,0 +1,1217 @@
+===== PDF PAGE 001 =====
+
+                                                                Aerospace Science and Technology 180 (2027) 113765
+
+
+                                                                        Contents lists available at ScienceDirect
+
+
+                                                          Aerospace Science and Technology
+                                                              journal homepage: www.elsevier.com/locate/aescte
+
+
+
+
+HiGM-mixs: A lightweight and eﬃcient method for orbital motion
+intention recognition of non-cooperative space targets
+Yuhang Wang                    a,b , Yuhan Liu             a , Pengyu Wang                a,b,∗, Yanning Guo                 a,b , Robert Fonod c
+
+a
+    Department of Control Science and Engineering, Harbin Institute of Technology, Harbin, 150001, China
+b Zhengzhou Advanced Research Institute, Harbin Institute of Technology, Zhengzhou, 450000, China
+c
+    School of Architecture, Civil and Environmental Engineering, École Polytechnique Fédérale de Lausanne, Lausanne, CH-1015, Switzerland
+
+
+
+
+a r t i c l e              i n f o                            a b s t r a c t
+
+Communicated by Dr Chen Anthony Siming                        Accurate intention recognition of non-cooperative space targets is critical for spacecraft on-orbit safety, yet ex-
+                                                              isting methods struggle to balance accuracy and model eﬃciency under onboard computational constraints. This
+Keywords:
+                                                              paper proposes a lightweight method for orbital motion intention recognition based on short-window relative-
+Non-cooperative space targets
+                                                              motion observations. First, a physics-guided grouped feature encoder organizes relative-motion variables ac-
+Intention recognition
+Deep learning                                                 cording to their roles in conﬁguration evolution. Based on this encoder, a lightweight grouped mixer model,
+Hierarchical time-series architecture                         termed GM-mixs, is developed to capture temporal dependencies and feature interactions with low computa-
+                                                              tional complexity. Furthermore, a hierarchical extension, termed HiGM-mixs, employs a dual-branch design
+                                                              to jointly exploit raw local motion details and physics-trend information, thereby enhancing local feature ex-
+                                                              traction and robustness. In addition, a phase-consistent sampling strategy is proposed to improve cross-orbit
+                                                              generalization, while TH relative-motion dynamics are used to evaluate the applicability of HiGM-mixs under
+                                                              eccentric reference-orbit conditions. Finally, extensive experiments demonstrate that HiGM-mixs achieves the
+                                                              highest recognition accuracy of 99.49% among all compared models while using only 25.19% of the parameters
+                                                              of the smallest recurrent or attention-based baseline model.
+
+
+
+1. Introduction                                                                                         Intention recognition has attracted considerable research attention
+                                                                                                    in the ﬁeld of artiﬁcial intelligence. Conventional intention recognition
+    The rapid advancement of aerospace technology in recent years has                               methods include evidence theory [7,8], expert systems [9], Bayesian
+accelerated the exploitation of space resources, while also increasing the                          networks [10,11], and template matching [12]. These methods require
+complexity of the near-Earth orbital environment [1–3]. Consequently,                               substantial prior knowledge and are highly dependent on manually de-
+Space Situational Awareness (SSA) has evolved from basic orbit deter-                               signed features, thereby limiting their generalization capability. With
+mination to a comprehensive intelligence framework required to ensure                               the rise of deep learning technology [13], intention recognition re-
+space ﬂight safety [4]. Modern SSA encompasses not only the track-                                  search has increasingly shifted toward neural network-based methods
+ing of space debris and active payloads but also the autonomous per-                                that learn representations directly from data. Recent studies have ex-
+ception of target behaviors during complex rendezvous and proxim-                                   plored sequence-oriented architectures (e.g., recurrent networks and
+ity operations [5]. The evolution rate of the space security environ-                               Transformers) and data augmentation strategies to capture temporal dy-
+ment has surpassed the defense thresholds of traditional orbital early                              namics in intention-related behaviors [14,15].
+warning systems. Existing early warning mechanisms based primarily                                      Intention recognition of non-cooperative space targets can be nat-
+on collision probability assessment provide limited information about                               urally treated as a time series classiﬁcation task, in which intentions
+the orbital motion intentions of unknown targets [6], motivating the                                are inferred from sequential observations of the target states. Accord-
+development of enhanced behavior-awareness capabilities. Therefore,                                 ingly, recent studies on space non-cooperative target intention recogni-
+accurate orbital motion intention recognition of non-cooperative space                              tion have increasingly explored data-driven sequence modeling methods
+targets is crucial for ensuring the safe on-orbit operation of spacecraft                           [16,17].
+and can provide essential motion evidence for subsequent task intention                                 Recent studies have investigated intention recognition for non-
+inference.                                                                                          cooperative space targets, covering both traditional machine learning
+
+
+    ∗ Corresponding author.
+
+   E-mail addresses: 26b304031@stu.hit.edu.cn (Y. Wang), yhliu@hit.edu.cn (Y. Liu), wangpy@hit.edu.cn (P. Wang), guoyn@hit.edu.cn (Y. Guo),
+robert.fonod@ieee.org (R. Fonod).
+
+https://doi.org/10.1016/j.ast.2026.113765
+Received 3 March 2026; Received in revised form 9 August 2026; Accepted 8 September 2026
+Available online 10 September 2026
+1270-9638/© 2026 Elsevier Masson SAS. All rights are reserved, including those for text and data mining, AI training, and similar technologies.
+
+===== PDF PAGE 002 =====
+
+Y. Wang, Y. Liu, P. Wang et al.                                                                                Aerospace Science and Technology 180 (2027) 113765
+
+
+approaches and deep neural network methods. In [18], an HMM-variant
+probabilistic sequence model (GMM–HMM) is employed for intention
+recognition. In [19], a random-forest ensemble method is applied us-
+ing motion features. More recently, deep learning has been increasingly
+adopted for intention recognition [13]. In [20], a geometry-based repre-
+sentation of relative motion is obtained based on the Clohessy–Wiltshire
+(CW) equations and fed into a deep neural network (DNN) classiﬁer for
+intention recognition. In [21], motion data are converted into image-
+based representations and recognized using a convolutional neural net-
+work (CNN). Motivated by the success of attention-based Transformers
+in time-series modeling [22,23], subsequent studies have incorporated
+self-attention mechanisms and Transformer components into models
+for intention recognition of non-cooperative space targets. Speciﬁcally,
+some works treat the task as sequence modeling and combine tempo-
+                                                                                Fig. 1. Observation scenario for short-window orbital motion intention recog-
+ral modules such as gated recurrent units (GRUs) and long short-term
+                                                                                nition of a non-cooperative space target.
+memory (LSTM) networks with attention mechanisms, including a bidi-
+rectional GRU (BiGRU) with self-attention [24–26], a CNN–LSTM with
+self-attention under multi-constraint settings [27], and hybrid architec-
+tures integrated with the Transformer [28,29]. In addition, large lan-             physically related groups according to their roles in conﬁguration
+guage model (LLM)-based frameworks have been proposed to support                   evolution and performs temporal and cross-group interaction model-
+intention recognition using multi-source information and prompt-driven             ing with simple MLP-based modules, thereby maintaining a compact
+inference [30]. Related recent studies have further investigated long-             architecture with low computational cost.
+term orbital maneuver intention recognition for non-cooperative satel-          2. By incorporating a hierarchical dual-branch chunk modeling archi-
+lites [31] and intention recognition for maneuvering spacecraft clusters           tecture, HiGM-mixs is further developed. It jointly models raw lo-
+[24].                                                                              cal motion information and physics-trend information to strengthen
+    It can be observed that many recent models for intention recogni-              local representation and robustness under short-window conditions
+tion of non-cooperative space targets seek to improve accuracy by stack-           while preserving a lightweight architecture.
+ing multiple components (e.g., convolutional/recurrent blocks with self-        3. A phase-consistent sampling strategy is proposed to improve cross-
+attention or Transformer modules), which often increases architectural             orbit generalization without additional training. Furthermore, the
+complexity and computational cost. Particularly, some models employ-               TH relative-motion dynamics for eccentric reference orbits are used
+ing attention mechanisms and Transformer may introduce more prior                  to analyze the eccentricity-induced conﬁguration evolution and
+constraints due to the design of positional encoding or attention heads,           recognition results, thereby evaluating the applicability and limita-
+thereby potentially introducing redundant components that limit the                tions of HiGM-mixs under eccentric reference-orbit conditions.
+model’s generalization ability in complex scenarios. Studies [32,33]
+have shown that Transformer-based models do not consistently outper-                The rest of this paper is organized as follows. Section 2 formulates
+form simpler models on widely used time-series forecasting benchmarks.          the orbital motion intention recognition problem and deﬁnes the asso-
+    To reduce the architectural complexity and computational cost of            ciated conﬁguration label space. Section 3 presents the proposed HiGM-
+existing methods while improving recognition performance and gener-             mixs model for orbital motion intention recognition. Section 4 presents
+alization, this paper proposes a lightweight method for orbital motion          the experimental setup and evaluates the proposed models through
+intention recognition of non-cooperative space targets from short ob-           comparative experiments. Section 5 summarizes the methodology and
+servation windows. First, a physics-guided grouped feature encoder is           results.
+designed to organize diﬀerent orbital variables according to their physi-
+cal relationships during orbital conﬁguration evolution. Multilayer per-        2. Problem statement
+ceptron (MLP)-based mixing has shown promising performance in time
+series modeling [34,35]. Building on this encoding mechanism and MLP-              In this section, we formulate the orbital motion intention recognition
+based mixing, a lightweight grouped mixer model, termed GM-mixs, is             problem and deﬁne the intention space adopted in this work, follow-
+developed for orbital motion intention recognition from short observa-          ing existing studies on space target intention recognition [26,28,30].
+tion windows.                                                                   Speciﬁcally, ﬁfteen in-plane relative-motion geometric conﬁgurations
+    Inspired by the eﬀectiveness of hierarchical modeling in sequen-            are adopted to deﬁne the conﬁguration label space for this task. These
+tial learning [36,37], we introduce a dual-branch design into the low-          labels represent the target’s orbital motion intention considered in this
+level module and incorporate hierarchical modeling into the proposed            study.
+architecture. Based on this design, a hierarchical extension of GM-
+mixs, termed HiGM-mixs, is developed. It enhances local feature extrac-         2.1. Problem formulation
+tion and robustness under short-window setting. Speciﬁcally, each local
+chunk consists of a raw motion sequence branch and a physics-trend                  This study addresses orbital motion intention recognition of a sin-
+sequence branch, so that raw local motion details and stable physics-           gle non-cooperative space target from short observation windows in an
+trend information can be jointly exploited. The resulting chunk-level           orbital rendezvous scenario. The rendezvous described here refers to
+features are then aggregated at a higher level for orbital motion inten-        scenarios where non-cooperative targets exhibiting anomalous orbital
+tion recognition. Furthermore, the generalization capability of HiGM-           behavior approach the observer spacecraft. This scenario setting follows
+mixs is investigated across diﬀerent orbital regimes and under eccentric        the rendezvous scenario considered in [26].
+reference-orbit conditions. The main contributions of this work are as              The scenario considered in this study is shown in Fig. 1. In this sce-
+follows:                                                                        nario, the observing spacecraft 𝑆 follows its nominal orbit and does
+                                                                                not maneuver under normal conditions. The spacecraft 𝑆 is assumed
+1. A physics-guided lightweight grouped mixer model, termed GM-                 to carry onboard sensors (e.g., optical or radar tracking) that provide
+   mixs, is proposed for orbital motion intention recognition from short        target relative measurements within a ﬁnite detection range. The re-
+   observation windows. It organizes the relative-position variables into       quired relative information is obtained from these measurements and
+
+                                                                            2
+
+===== PDF PAGE 003 =====
+
+Y. Wang, Y. Liu, P. Wang et al.                                                                                   Aerospace Science and Technology 180 (2027) 113765
+
+
+
+
+                                                                                       Fig. 3. Schematic diagram of the ECI and LVLH coordinate systems.
+
+
+
+
+                                                                                  deﬁnitions have been reported in [38]. In the present work, the adopted
+                                                                                  in-plane label space with 15 types is built on the existing 19 in-plane
+                                                                                  types reported in the literature. The 15-type label space is obtained by
+                                                                                  merging several geometrically similar types.
+                                                                                      The recognition task considered here focuses on the relative mo-
+Fig. 2. Workﬂow of the proposed short-window orbital conﬁguration recogni-        tion of the target within a short observation window. Within this win-
+tion method.                                                                      dow, the target relative trajectory is governed by natural orbital dynam-
+                                                                                  ics and does not include controlled maneuvers. Under this setting, the
+standard state estimation. As the non-cooperative target 𝑇 approaches             short-window observation time series corresponds to a relatively stable
+𝑆, a sequence of observations is collected over time for subsequent in-           relative-motion geometric conﬁguration. If a maneuver occurs within
+tention recognition. In practical scenarios, the target 𝑇 may approach            the window, the current observation sequence will no longer satisfy the
+the observer spacecraft 𝑆 through natural drift or maneuvers. In this pa-         non-maneuvering assumption. Therefore, the recognition result needs
+per, the term non-cooperative means that the target does not share its            to be updated using subsequent observation windows.
+state, objective, or control information with the observer spacecraft. The            To facilitate the description of the relative motion between space-
+recognition task considered in this work focuses on non-maneuvering               craft 𝑆 and target 𝑇 , two coordinate systems are introduced here, as
+short observation windows, where the relative trajectory is mainly gov-           shown in Fig. 3. To describe the inertial position of a spacecraft, the
+erned by orbital dynamics. If a maneuver occurs within an observa-                Earth-Centered Inertial (ECI) coordinate system is introduced. To de-
+tion window, the recognition result can be updated using a new rolling            scribe the relative motion between the target and the spacecraft, the
+observation window after the maneuver-induced trajectory change is                Local-Vertical Local-Horizontal (LVLH) coordinate system is introduced.
+observed.                                                                         These two coordinate systems jointly establish the description frame-
+    The recognition problem can be formulated as a mapping from short-            work for spacecraft motion in space. The Earth and both spacecraft are
+window observation time series to predeﬁned relative-motion geomet-               treated as point masses, and the separation between 𝑆 and 𝑇 is assumed
+ric conﬁguration labels. Let the relative-motion geometric conﬁguration           to be much smaller than the distance from 𝑆 to the center of the Earth.
+label space be 𝐺𝑅 = {𝑝𝑖 ∣ 𝑖 ∈ 𝕀15  }. Given the observation time series  ,       The ECI coordinate system is used as an inertial reference for dynam-
+                                 1
+the recognition model outputs the predicted relative-motion geometric             ics analysis. The LVLH coordinate system establishes a local reference
+conﬁguration label:                                                               system for speciﬁc satellite orbits.                               √
+                                                                                      The mean motion of spacecraft 𝑆 in this scenario is 𝑛 = 𝜇∕𝑎3 ,
+𝑝̃ = 𝑓 ( ), 𝑝̃ ∈ 𝐺𝑅                                                   (1)        where 𝜇 is Earth’s standard gravitational parameter and 𝑎 is the space-
+    In a broader intention-analysis framework, the predicted conﬁgura-            craft orbital radius. The relative position of 𝑇 is deﬁned as (𝑥, 𝑦, 𝑧) in
+tion label may be combined with complementary multi-source informa-               the LVLH coordinate system centered at spacecraft 𝑆. The governing
+tion through an interpretation mapping or inference model Γ(⋅) to infer           equations of relative motion are given by [39]:
+a higher-level task-intention hypothesis:
+      (     )
+𝐼̂ = Γ 𝑝,
+        ̃ 𝐜𝑚 , 𝐼̂ ∈ 𝑆𝐼𝐺                                             (2)           ⎧𝑥̈ − 2𝑛𝑦̇ − 3𝑛2 𝑥 = 0
+                                                                                  ⎪
+where 𝑝̃ denotes the predicted relative-motion geometric conﬁguration             ⎨𝑦̈ + 2𝑛𝑥̇ = 0                                                                (3)
+                                                                                  ⎪      2
+label, 𝐜𝑚 denotes complementary multi-source information, and 𝐼̂ de-              ⎩𝑧̈ + 𝑛 𝑧 = 0
+notes the higher-level intention obtained from this conﬁguration label.
+The development and validation of Γ(⋅) are beyond the scope of this
+                                                                                  The analytical solution of the CW equations is as follows:
+study; the present work focuses on learning 𝑓 (⋅) for orbital motion in-
+tention recognition from short observation windows. The overall recog-
+nition workﬂow is shown in Fig. 2.                                                ⎧
+                                                                                  ⎪𝑥(𝑡) = 𝐴 ⋅ sin 𝑛𝑡 − 𝐵 ⋅ cos 𝑛𝑡 + 𝐶
+                                                                                  ⎪𝑦(𝑡) = 2𝐵 ⋅ sin 𝑛𝑡 + 2𝐴 ⋅ cos 𝑛𝑡 + 𝐷 ⋅ 𝑡 + 𝐸
+2.2. Intention space                                                              ⎪
+                                                                                  ⎪𝑧(𝑡) = 𝐹 ⋅ sin 𝑛𝑡 + 𝐺 ⋅ cos 𝑛𝑡
+                                                                                  ⎨                                                                             (4)
+   Before constructing the recognition model, the conﬁguration label                ̇ = 𝑛𝐵 ⋅ sin 𝑛𝑡 + 𝑛𝐴 ⋅ cos 𝑛𝑡
+                                                                                  ⎪𝑥(𝑡)
+space used in this task should be speciﬁed. In the present work, this             ⎪𝑦(𝑡)
+                                                                                    ̇ = −2𝑛𝐴 ⋅ sin 𝑛𝑡 + 2𝑛𝐵 ⋅ cos 𝑛𝑡 + 𝐷
+                                                                                  ⎪
+deﬁnition follows prior studies on space target intention modeling [26,           ⎪𝑧(𝑡)
+                                                                                    ̇ = −𝑛𝐺 ⋅ sin 𝑛𝑡 + 𝑛𝐹 ⋅ cos 𝑛𝑡
+28,30]. For non-cooperative space targets, related-motion conﬁguration            ⎩
+
+                                                                              3
+
+===== PDF PAGE 004 =====
+
+Y. Wang, Y. Liu, P. Wang et al.                                                                                                Aerospace Science and Technology 180 (2027) 113765
+
+
+
+
+                                  Fig. 4. Geometric conﬁgurations of relative motion for non-cooperative space targets, summarized from [26].
+
+
+where                                                                                           decoupled from the motion in the 𝑥 − 𝑦 plane in the relative motion
+                                                                                                model. Accordingly, the orbital motion intention recognition task con-
+⎧𝐴 = 𝑥̇ 0
+⎪     𝑛                                                                                         sidered in this work is formulated primarily in terms of the geometric
+⎪𝐵 = 2 𝑦̇ 0 + 3𝑥0                                                                               patterns in the 𝑥 − 𝑦 plane.
+⎪       (𝑛         )
+⎪𝐶 = 2 2𝑥0 + 𝑦̇ 0                                                                                   Following the feature-point-based conﬁguration characterization in
+⎪          (     𝑛
+                     )                                                                          [26], we adopt the same approach to distinguish diﬀerent in-plane rel-
+⎨𝐷 = −3 𝑦̇ 0 + 2𝑛𝑥0                                                                  (5)
+                                                                                                ative motion conﬁgurations. See [26] for details. The resulting relative
+⎪            2
+⎪𝐸 = 𝑦0 − 𝑛 𝑥̇ 0                                                                                motion conﬁgurations used in this work are shown in Fig. 4.
+⎪    𝑧̇ 0                                                                                           To illustrate the potential role of the recognized conﬁgurations in
+⎪𝐹 = 𝑛
+⎪𝐺 = 𝑧                                                                                          subsequent task-intention inference, a conceptual interpretation of the
+⎩       0
+                                                                                                geometric conﬁguration labels is provided below. This mapping sum-
+and [𝑥0 , 𝑦0 , 𝑧0 , 𝑥̇ 0 , 𝑦̇ 0 , 𝑧̇ 0 ]⊤ denotes the state of the non-cooperative target       marizes the task intention into three categories: ﬂy-by observation, ﬂy-
+𝑇 in the LVLH coordinate system at time 𝑡0 .                                                    around observation, and station-keeping. Each task-intention category
+    It should be noted that the CW equations are derived under the as-                          may be associated with several relative-motion geometric conﬁgura-
+sumption of a circular reference orbit. Therefore, the CW-based relative-                       tions. The mapping is as follows:
+motion representation used in this work is primarily formulated for                             1. Fly-by observation: Encompasses two intention types: forward ap-
+short-window relative motion around near-circular reference orbits. As                             proach observation (𝑝1 , 𝑝3 , 𝑝6 ) and backward approach observation
+the eccentricity of the reference orbit increases, variations in the or-                           (𝑝2 , 𝑝4 , 𝑝8 ), which may be associated with tasks such as orbit analysis.
+bital angular rate become more pronounced. In this case, model mis-                             2. Fly-around observation: Includes three intention types: long-term
+match between the CW-based representation and the actual eccentric-                                ﬂy-around observation (𝑝9 ), drip-shaped ﬂy-around observation
+orbit dynamics may cause the observed relative-motion geometry to                                  (𝑝5 , 𝑝7 ), and spiral-shaped ﬂy-around observation (𝑝14 , 𝑝15 ), primar-
+deviate from the nominal conﬁguration associated with the same ini-                                ily serving tasks such as persistent monitoring.
+tial condition. For high-eccentricity scenarios, model predictions should                       3. Station-keeping: Covers two intention types: ﬁxed-point tracking
+therefore be evaluated against the actual relative-motion geometry                                 (𝑝12 , 𝑝13 ) and hovering following (𝑝10 , 𝑝11 ), which may be associated
+rather than solely against the nominal CW-based labels. Further analysis                           with tasks such as stationary assessment and ﬁxed-point observation.
+of eccentricity-induced conﬁguration evolution and the corresponding
+recognition results is provided in Appendix A.                                                      The above relative motion trajectory shapes are only considered in
+    According to the spacecraft relative motion equations, the relative                         the orbital plane, without accounting for motion in the 𝑧-axis direction.
+motion of a space target is a three-dimensional motion with multiple                            Therefore, when motion in the z-axis direction is considered, a complete
+coupled variables. In this work, we focus on the in-plane relative mo-                          ﬂy-around motion may not be achievable. However, given the complex-
+tion. This is because in the CW model, the motion along the 𝑧 axis is                           ity of three-dimensional motion and the conservatism in defensive strat-
+
+                                                                                            4
+
+===== PDF PAGE 005 =====
+
+Y. Wang, Y. Liu, P. Wang et al.                                                                                Aerospace Science and Technology 180 (2027) 113765
+
+
+
+
+                                       Fig. 5. Mapping from geometric conﬁguration labels to higher-level intention.
+
+
+
+
+                                                  Fig. 6. Schematic diagram of GM-mixs and HiGM-mixs.
+
+
+
+
+egy decision-making, we do not delve into this scenario in detail. The           guided grouped mixer architecture, as shown in Fig. 6. The proposed
+conceptual task-intention space for target 𝑇 is shown in Fig. 5 and is           method consists of three components: a physics-guided grouped feature
+deﬁned as follows:                                                               encoder, a stack of global mixer layers, and a classiﬁcation head. The
+                                                                                 resulting ﬂat model is referred to as GM-mixs. Let the input sequence be
+𝑆𝐼𝐺 = {𝐼𝑖 ∣ 𝑖 ∈ 𝕀71 }                                                  (6)
+                                                                                 denoted by:
+where 𝐼𝑖 denotes the 𝑖th task-intention category in 𝑆𝐼𝐺 .                             [                 ]T
+                                                                                  = 𝑿 1 , 𝑿 2 , … , 𝑿 𝑙 ∈ ℝ𝑙×𝑜                                       (7)
+Remark 1. The seven major categories and their associated intention
+descriptions are introduced as a higher-level taxonomy to facilitate in-         where 𝑙 is the sequence length and 𝑜 is the feature dimension at each
+terpretation in the non-cooperative context. In our implementation and           time step. In batched form, the input is denoted by  ∈ ℝ𝑏×𝑙×𝑜 , where 𝑏
+experiments, the recognition task is performed at the geometric conﬁgu-          denotes the batch size. In GM-mixs, the input at each time step consists
+ration level: the model predicts one of the predeﬁned 15 relative-motion         only of the relative position variables in the LVLH frame:
+geometric conﬁguration labels {𝑝𝑖 }. The taxonomy is only used to map                 [               ]T
+                                                                                 𝑿 𝑡 = 𝑥 𝑡 , 𝑦 𝑡 , 𝑧 𝑡 ∈ ℝ3                                           (8)
+these conﬁguration-level outputs to higher-level intention hypotheses
+when needed.                                                                     thus 𝑜 = 3. In particular, the in-plane motion components (𝑥𝑡 , 𝑦𝑡 ) mainly
+                                                                                 characterize the planar geometric evolution of the relative trajectory,
+3. Orbital motion intention recognition model                                    whereas the out-of-plane component 𝑧𝑡 reﬂects the cross-track deviation.
+                                                                                 The motion conﬁgurations to be recognized in this work are primarily
+3.1. Overall architecture                                                        determined by the relative motion pattern in the 𝑥 − 𝑦 plane and are
+                                                                                 only weakly related to the variation along the 𝑧-direction. Therefore,
+    To achieve lightweight and eﬃcient orbital motion intention recog-           treating these variables in a fully uniform manner at the input stage
+nition from orbital time series data, this section presents a physics-           may weaken the representation of physically meaningful correlations.
+
+                                                                             5
+
+===== PDF PAGE 006 =====
+
+Y. Wang, Y. Liu, P. Wang et al.                                                                                    Aerospace Science and Technology 180 (2027) 113765
+
+
+
+
+Fig. 7. Schematic diagram of the physics-guided grouped feature encoder, where the input feature dimension and hidden feature dimension satisfy 𝑜 = 𝑜1 + 𝑜2 and
+𝑐 = 𝑐1 + 𝑐2 , respectively.
+
+
+We ﬁrst propose a physics-guided grouped feature encoder to transform                       (𝑗)
+                                                                                   where 𝑓IG    (⋅) denotes the MLP transformation of the in-group mixer for
+the raw input sequence into a structured latent sequence. The resulting            the 𝑗-th group, and 𝒈′𝑡,𝑗 denotes the projected representation of 𝒈𝑡,𝑗 . The
+latent sequence is then processed by a stack of global mixer layers to             in-group mixer is used to capture the correlations within each group.
+model temporal dependencies within the short observation window in                 Speciﬁcally, for 𝒈𝑡,1 , it captures the coupled geometric relationship be-
+a shared hidden space. Finally, a classiﬁcation head maps the learned              tween 𝑥𝑡 and 𝑦𝑡 ; for 𝒈𝑡,2 , it extracts a latent representation of the 𝑧𝑡 com-
+representation to the geometric conﬁguration label space.                          ponent.
+    To improve model robustness and recognition performance, we con-                   The outputs of all groups are then concatenated as:
+struct a hierarchical model, termed HiGM-mixs, as shown in Fig. 6.                      [          ]
+Unlike GM-mixs, HiGM-mixs employs a dual-branch low-level module.                  𝒖𝑡 = 𝒖𝑡,1 , 𝒖𝑡,2 ∈ ℝ𝑐 , 𝑐 = 𝑐1 + 𝑐2                                         (12)
+Speciﬁcally, each local chunk is represented by a raw chunk and a                     A cross-group mixer is subsequently applied:
+physics-trend chunk. The resulting branch-speciﬁc representations are
+fused into a chunk-level feature, which is then aggregated by a global             𝒒 𝑡 = (𝒖𝑡 ; 𝑓CG )                                                          (13)
+mixer for ﬁnal classiﬁcation. The components of HiGM-mixs are detailed             where 𝑓CG (⋅) denotes the MLP transformation of the cross-group mixer.
+in the following subsections.                                                      This step is used to capture the interactions between diﬀerent groups,
+                                                                                   thereby producing a uniﬁed latent representation at time step 𝑡. The
+3.2. Physics-guided grouped feature encoder
+                                                                                   obtained sequence is:
+                                                                                        [                 ]T
+   For convenience in the following description, the basic mixing layer            𝑽 = 𝒒 1 , 𝒒 2 , … , 𝒒 𝑙 ∈ ℝ𝑏×𝑙×𝑐                                  (14)
+adopted in this paper is uniformly deﬁned as:
+                                                                                      After the cross-group mixer, the encoder further employs a shallow
+(𝑋; 𝑓 ) = 𝑋 + 𝑓 (LN(𝑋))                                                 (9)       temporal mixer:
+where 𝑋 and (𝑋; 𝑓 ) denote the input and output of the layer, LN(⋅)               𝑯 = (𝑽 ; 𝑓PT )                                                             (15)
+denotes layer normalization, and 𝑓 (⋅) denotes an MLP transformation.
+This sublayer consists of three components: layer normalization [40],              where 𝑓PT (⋅) denotes the MLP transformation used in the shallow tempo-
+MLP-based transformation, and skip connections [41]. The MLP uses                  ral mixer. In this encoder, the physically meaningful diﬀerences among
+GELU [42] as the activation function.                                              the raw variables are ﬁrst captured in the learned representation, and
+     In the GM-mixs architecture, we propose a physics-guided grouped              preliminary temporal dependencies are then encoded before the se-
+feature encoder to organize the input physical variables before tempo-             quence is processed by deeper global mixer layers.
+ral modeling, as shown in Fig. 7. Instead of mixing all input variables
+in a fully uniform manner, the encoder ﬁrst partitions the input feature           3.3. Global mixer layer
+vector into several groups with distinct physical associations. It then per-
+forms projection, in-group mixing, and cross-group mixing in sequence                  Multiple global mixer layers are employed to perform deep feature
+to generate a uniﬁed latent representation.                                        extraction and modeling over both the feature dimension and the tempo-
+     Taking the relative position input as an example, for each time step          ral dimension of the feature sequence 𝑯 obtained in the previous step,
+𝑡 ∈ {1, 2, … , 𝑙}, the raw input vector is deﬁned as shown in (8). Accord-         as shown in Fig. 8(a). For the 𝑚-th global mixer layer, the operation can
+ing to the physical associations among diﬀerent features, the input can            be expressed as:
+be partitioned into the following groups:
+                                                                                   ̃(𝑚) = (𝑯 (𝑚−1) ; 𝑓 (𝑚) )
+                                                                                   𝑯
+        [     ]T             [ ]T                                                                      GT
+                                                                                                                                                               (16)
+𝒈𝑡,1 = 𝑥𝑡 , 𝑦𝑡 ∈ ℝ2 , 𝒈𝑡,2 = 𝑧𝑡 ∈ ℝ1                                   (10)                       (𝑚)      (𝑚)
+                                                                                   𝑯 (𝑚) = (𝑯
+                                                                                             ̃          ; 𝑓GF  )                                               (17)
+where 𝒈𝑡,1 denotes the in-plane motion group, and 𝒈𝑡,2 denotes the out-
+                                                                                            (𝑚)
+of-plane motion group. For the 𝑗-th group, a linear projection layer is            where 𝑓GT    (⋅) denotes the MLP transformation of the temporal mixer in
+ﬁrst applied to map the input features from the group speciﬁc input                                       (𝑚)
+                                                                                   the 𝑚-th layer, and 𝑓GF    (⋅) denotes the MLP transformation of the feature
+dimension 𝑜𝑗 to the hidden dimension 𝑐𝑗 . After projection, an in-group            mixer in the 𝑚-th layer. The ﬁnal output of the 𝑁 global mixer layers is
+mixer is applied to each group:                                                    given by:
+                  (𝑗)
+𝒖𝑡,𝑗 = (𝒈′𝑡,𝑗 ; 𝑓IG  ), 𝑗 = 1, 2                                       (11)       𝑯 out = 𝑯 (𝑁) ∈ ℝ𝑏×𝑙×𝑐                                                      (18)
+
+                                                                               6
+
+===== PDF PAGE 007 =====
+
+Y. Wang, Y. Liu, P. Wang et al.                                                                                          Aerospace Science and Technology 180 (2027) 113765
+
+
+
+
+                                                     Fig. 8. Schematic diagram of the proposed GM-mixs architecture.
+
+
+
+
+3.4. Classiﬁcation head                                                                 shown in Fig. 9. The hierarchical model ﬁrst partitions the original time
+                                                                                        series into overlapping chunks. The low-level module then captures lo-
+   Finally, a pooling layer followed by a fully connected layer is em-                  cal features from these chunks, and the resulting chunk-level feature
+ployed to map the output to the dimensionality of the geometric con-                    sequence is subsequently aggregated at the high-level module. Unlike
+ﬁguration label space, as shown in Fig. 8(b). The resulting features are                the ﬂat GM-mixs, the low-level module in the hierarchical model adopts
+then fed into a multi-class 𝑠𝑜𝑓 𝑡𝑚𝑎𝑥 function to compute the probabilities              a dual-branch design to jointly exploit raw local trajectory details and
+corresponding to distinct geometric conﬁguration labels. The 𝑠𝑜𝑓 𝑡𝑚𝑎𝑥                   smoothed physics-trend information.
+function is deﬁned as follows:                                                              Given the original sequence  ∈ ℝ𝑏×𝑙×𝑜 , a sliding-window strategy is
+                             𝑒𝑖                                                        adopted to generate 𝑣 local chunks:
+𝑝̂𝑖 = softmax(𝑖 ) = ∑                                                       (19)
+                            15   𝑗
+                            𝑗=1 𝑒                                                       𝑾 𝑖 ∈ ℝ𝑏×𝑘×𝑜 , 𝑖 = 1, 2, … , 𝑣                                               (22)
+𝑠̂ = arg max(𝑃 )                                                             (20)       where 𝑘 denotes the chunk length, and 𝑣 denotes the number of ex-
+               {                                                  }                     tracted chunks. For an input sequence of length 𝑙, the number of chunks
+ arg max(𝑃 ) = 𝑖 ∣ 𝑖 ∈ 1, 2, … , 15, 𝑝̂𝑖 =      max         𝑝̂𝑗              (21)       is given by:
+                                             𝑗∈{1,2,…,15}
+                                                                                             ⌊     ⌋
+where 𝑖 denotes the input to the 𝑠𝑜𝑓 𝑡𝑚𝑎𝑥 function, 𝑝̂𝑖 denotes the prob-                     𝑙−𝑘
+                                                                                        𝑣=           +1                                                    (23)
+ability of geometric conﬁguration label 𝑖, 𝑃 denotes the predicted proba-                       𝑠
+bility distribution over all geometric conﬁguration labels, and 𝑠̂ denotes              where 𝑠 denotes the stride between two adjacent chunks. To generate
+the predicted geometric conﬁguration label. The general architecture of                 overlapping local chunks, the stride satisﬁes 0 < 𝑠 < 𝑘.
+GM-mixs is shown in Fig. 8.                                                                 Unlike GM-mixs, HiGM-mixs adopts a dual-branch design in its low-
+                                                                                        level module for each local chunk. Speciﬁcally, for the 𝑖-th chunk, two
+Remark 2. Compared with existing intention recognition models, the                      branch speciﬁc chunk representations are constructed:
+proposed physics-guided grouped feature encoder and GM-mixs have
+the following advantages.                                                               𝑾 (𝑟)
+                                                                                          𝑖 ∈ℝ
+                                                                                              𝑏×𝑘×3
+                                                                                                    ,       𝑾 (𝑝)
+                                                                                                              𝑖 ∈ℝ
+                                                                                                                   𝑏×𝑘×𝑑𝑝
+                                                                                                                                                                     (24)
+
+1. The input variables are organized according to their physical roles                  where 𝑾 (𝑟)
+                                                                                                  𝑖 denotes the raw chunk composed of the original relative po-
+   in orbital conﬁguration evolution. The in-plane components (𝑥𝑡 , 𝑦𝑡 )                sition sequence (𝑥, 𝑦, 𝑧) within the chunk, 𝑾 (𝑝)
+                                                                                                                                      𝑖 denotes the physics-trend
+   are grouped together, while the out-of-plane component 𝑧𝑡 is treated                 chunk constructed from physics-based geometric descriptors and their
+   separately. This design reduces unnecessary feature mixing at the                    smoothed forms, and 𝑑𝑝 denotes the feature dimension of the physics-
+   input stage and provides a more structured representation for orbital                trend chunk. In the present implementation, 𝑑𝑝 = 6. The raw chunk
+   motion intention recognition.                                                        is used to preserve local motion details and geometric variations. The
+2. Based on this encoding, GM-mixs uses simple MLP-based modules                        physics-trend chunk is used to emphasize stable local geometric trends
+   for temporal mixing and cross-group interaction modeling. It avoids                  while suppressing high frequency noise. In this paper, the following
+   recurrent units and self-attention mechanisms. Therefore, it has a                   physical-trend descriptors are selected:
+   simple structure and low computational complexity, while still pre-                       √                √
+   serving the main physical relations in the input sequence.                           𝜌𝑡 = 𝑥2𝑡 + 𝑦2𝑡 , 𝑟𝑡 = 𝑥2𝑡 + 𝑦2𝑡 + 𝑧2𝑡 , 𝜃𝑡 = atan2(𝑦𝑡 , 𝑥𝑡 )      (25)
+                                                                                        Δ𝜌𝑡 = 𝜌𝑡 − 𝜌𝑡−1 ,   Δ𝑟𝑡 = 𝑟𝑡 − 𝑟𝑡−1 ,   Δ𝜃𝑡 = 𝜃𝑡 − 𝜃𝑡−1                      (26)
+3.5. Hierarchical architecture                                                          where 𝜌𝑡 denotes the planar projected relative distance, 𝑟𝑡 denotes the
+                                                                                        three dimensional relative distance, 𝜃𝑡 denotes the in-plane azimuth an-
+   To further enhance local feature extraction capability and robust-                   gle, and Δ𝜌𝑡 , Δ𝑟𝑡 , and Δ𝜃𝑡 denote their corresponding ﬁrst-order diﬀer-
+ness, we develop a hierarchical version of GM-mixs, termed HiGM-mixs,                   ences. Due to the short length of local chunks, the physical-trend descrip-
+by incorporating a hierarchical time series modeling architecture, as                   tors may be aﬀected by local ﬂuctuations. Therefore, before the above
+
+                                                                                    7
+
+===== PDF PAGE 008 =====
+
+Y. Wang, Y. Liu, P. Wang et al.                                                                                               Aerospace Science and Technology 180 (2027) 113765
+
+
+
+
+                                                   Fig. 9. Schematic diagram of the proposed HiGM-mixs architecture.
+
+
+
+
+six variables are fed into the physics-trend branch, a simple moving-                                       Table 1
+average smoothing operation is applied along the temporal dimension.                                        Orbital parameters of the GEO target spacecraft.
+Let the physical-trend vector be 𝝓𝑡 = [𝜌𝑡 , 𝑟𝑡 , 𝜃𝑡 , Δ𝜌𝑡 , Δ𝑟𝑡 , Δ𝜃𝑡 ]. For the j-th                       Orbit elements                          Value(unit)
+component of 𝝓𝑡 , the smoothed value is computed as:
+                                                                                                            Semi-major axis (𝑎)                     42164 km
+       1 ∑ (𝑗)
+            𝜅                                                                                               Eccentricity (𝑒)                        0.00046
+𝜙̄ (𝑗)
+   𝑡 = 𝐾       𝜙clip(𝑡+𝑞,1,𝑘) ,   𝐾𝑠 = 2𝜅 + 1                                  (27)                         Inclination (𝑖)                         0.7◦
+        𝑠 𝑞=−𝜅                                                                                              Right ascension of ascending node (Ω)   30◦
+                                                                                                            Argument of perigee (𝑤)                 45◦
+     Here, clip(⋅) denotes replicate padding at the sequence boundaries. In
+                                                                                                            True anomaly (𝑓 )                       22◦
+this work, the smoothing window is set to 𝐾𝑠 = 3, namely 𝜅 = 1. Thus,
+the smoothed physics-trend chunk is obtained as 𝑾 (𝑝)   𝑖 ∈ℝ
+                                                              𝑏×𝑘×6 .
+
+     These two chunk representations are then encoded by two branch-                        mensional disparities among data points, prevent gradient explosion,
+speciﬁc low-level GM-mixs:                                                                  optimize gradient descent, and enhance both training eﬃcacy and sta-
+          (        )            (        )
+𝑭 (𝑟)          (𝑟)
+                    , 𝑭 (𝑝)          (𝑝)                                                    bility of the model. Among prevalent normalization methods, min-max
+  𝑖 = 𝑟 𝑾 𝑖            𝑖 = 𝑝 𝑾 𝑖                                    (28)
+                                                                                            normalization is commonly employed. However, considering the char-
+where 𝑟 (⋅) and 𝑝 (⋅) denote the GM-mixs modules in the raw branch                        acteristics of the sample orbital data in this study, such as its wide range,
+                                                                (𝑝)
+and the physics-trend branch, respectively, and 𝑭 (𝑟)   𝑖 and 𝑭 𝑖 denote the
+                                                                                            processing with the min-max normalization method may generate out-
+local feature sequences extracted by the corresponding branches, respec-                    liers that aﬀect model training. Therefore, we adopt the “scale compres-
+tively.                                                                                     sion normalization" method to preprocess the data, compressing it into
+    In the raw-branch GM-mixs 𝑟 (⋅), each chunk is partitioned into an                     the range of [−1, 1]. (𝑥, 𝑦, 𝑧) is the set of sample relative position data,
+in-plane group containing the (𝑥, 𝑦) sequence and an out-of-plane group                     and the normalization processing formula is as follows:
+containing the 𝑧 sequence. In the physics-trend-branch GM-mixs 𝑝 (⋅),                                    √
+                                                                                            𝐿(𝑚) = 𝑥2𝑚 + 𝑦2𝑚 + 𝑧2𝑚                                                   (29)
+each chunk is partitioned into a geometric-state group containing (𝜌, 𝑟, 𝜃)
+                                                                                                                  [                ]
+and a trend-variation group containing (Δ𝜌, Δ𝑟, Δ𝜃).                                        [                  ]     𝑥𝑚   𝑦𝑚   𝑧𝑚
+                                                    (𝑝)                                       𝑥̄ 𝑚 , 𝑦̄𝑚 , 𝑧̄ 𝑚 =       ,    ,                                       (30)
+    To fuse the two branch outputs, 𝑭 (𝑟)  𝑖 and 𝑭 𝑖 , a gated fusion mech-                                         𝐿(𝑚) 𝐿(𝑚) 𝐿(𝑚)
+anism is employed to generate the chunk-level feature 𝑭 𝑖 . By stacking                     where 𝐿(𝑚) is the magnitude of the relative position vector for 𝑚 ∈
+all chunk-level features, the high-level feature sequence is obtained as
+     [                 ]                                                                    {𝑡1 , … , 𝑡𝐻 }, and [𝑥̄ 𝑚 , 𝑦̄𝑚 , 𝑧̄ 𝑚 ] represents the normalized relative position
+𝑭 = 𝑭 1 , 𝑭 2 , … , 𝑭 𝑣 . The high-level feature sequence is then fed into the              data.
+global mixer. Since the high-level input is a sequence of fused chunk-                           Based on the above, the model was trained using backpropagation
+level features rather than the original physical variables, the global                      and optimized using the adaptive moment estimation (Adam [43]) algo-
+mixer is implemented by M-mixs without the physics-guided grouped                           rithm. Since this problem is a multi-class classiﬁcation task, we choose
+feature encoder, and outputs the ﬁnal class probability distribution, as                    the cross-entropy function as the loss function. The expression of the
+shown in Fig. 9.                                                                            cross-entropy function is as follows:
+Remark 3. Compared with GM-mixs, HiGM-mixs introduces a hierar-
+                                                                                                       1 ∑ (𝑗) ⊤
+                                                                                                           𝑀
+chical architecture to strengthen local feature extraction under short ob-                  (𝜔) = −         (𝑃 ) ⋅ log 𝑃̂ (𝜔)(𝑗)                                         (31)
+                                                                                                       𝑀 𝑗=1
+servation windows. In each local chunk, the raw chunk preserves local
+motion details, while the physics-trend chunk provides more stable local                    where 𝜔 denotes all weight parameters in the intention recognition
+trend information. Their combination helps the model capture comple-                        model, 𝑀 denotes the number of samples in the batch, 𝑃 denotes the ac-
+mentary information within each local chunk. The resulting chunk-level                      tual probability distribution of the sample data, and 𝑃̂ denotes the prob-
+feature is then aggregated by the high-level module for ﬁnal classiﬁ-                       ability distribution predicted by the model. All our models are trained
+cation. Therefore, HiGM-mixs improves representation capability and                         end-to-end, and the core of training the model is to ﬁnd a set of param-
+robustness, while still preserving a lightweight design.                                    eters 𝜔 that minimizes the total loss of all samples.
+
+3.6. Training details                                                                       4. Simulation results
+
+  Before training the model, the dataset must ﬁrst be subjected to nor-                         In this section, the performance of the models in the orbital motion
+malization processing. The purpose of normalization is to eliminate di-                     intention recognition task will be evaluated through experiments, and
+
+                                                                                        8
+
+===== PDF PAGE 009 =====
+
+Y. Wang, Y. Liu, P. Wang et al.                                                                                    Aerospace Science and Technology 180 (2027) 113765
+
+
+                Table 2                                                            due to the diﬀerent orbital radii of GEO, MEO, and LEO, the same phys-
+                Hardware and software speciﬁcations.                               ical sampling interval does not correspond to the same relative-motion
+                Hardware and software     Speciﬁcations                            phase in diﬀerent orbital regimes. This inconsistency changes the appar-
+                                                                                   ent temporal scale of the relative-motion sequence and further increases
+                CPU                       Intel Xeon Platinum 8352V
+                GPU                       NVIDIA GeForce RTX 4090                  the cross-orbit distribution shift.
+                RAM                       45 G                                         To reduce this mismatch, GEO is used as the reference orbit. Let 𝑛G
+                Python version            3.12                                     denote the mean motion of the GEO reference orbit, and let Δ𝑡G denote
+                Deep learning framework   PyTorch 2.2.2                            the physical sampling interval used for GEO sample generation. In this
+                CUDA version              11.8
+                                                                                   study, Δ𝑡G is set to 120 s. The reference phase interval Δ𝜏ref is deﬁned
+                                                                                   as:
+the advantages and limitations of these models will be analyzed. Focus             Δ𝜏ref = 𝑛G Δ𝑡G                                                      (32)
+on the following questions:                                                                                                  √
+                                                                                      For a target orbit (o), let 𝑎𝑜 and 𝑛𝑜 = 𝜇∕𝑎3𝑜 denote its semi-major
+1. How does GM-mixs compare with existing models?
+                                                                                   axis and mean motion, respectively. The sampling interval of this target
+2. Can HiGM-mixs oﬀer advantages over ﬂat models?
+                                                                                   orbit is then set as:
+3. What is the complexity of the proposed model?
+                                                                                          Δ𝜏ref
+4. How does the proposed model perform in cross orbit transfer and                 Δ𝑡𝑜 =                                                               (33)
+                                                                                            𝑛𝑜
+   under noisy observations?
+                                                                                       Based on this strategy, the MEO and LEO samples are sampled with
+4.1. Experimental setting and dataset generation                                   adjusted intervals, so that their input windows cover the same nondi-
+                                                                                   mensional orbital phase span as the GEO samples. This strategy only
+    Our experimental framework begins with dataset generation focus-               changes the sampling interval used for cross-orbit sample construction.
+ing on GEO targets. Following the initial training phase, cross-regime             It does not change the model structure or introduce additional trainable
+validation is performed by adopting targets from various orbital envi-             parameters.
+ronments to demonstrate the versatility and reliability of the proposed                The hardware platform conﬁguration and experimental environment
+recognition model. The six elements of the orbit of spacecraft 𝑆 are               parameters used in this experiment are shown in Table 2. A total of
+shown in Table 1. Assume that the radius of the threatened area cen-               16,200,000 sample groups were generated to form the training dataset.
+tered on the spacecraft 𝑆 is set to 10 km, and the radius of the ren-              Additionally, 4,050,000 sample groups were generated for the valida-
+dezvous determination region is set to 0.5 km.                                     tion set to facilitate hyperparameter tuning, and another 4,050,000 sam-
+    We generated a comprehensive dataset of various relative-motion                ple groups constituted the test set to evaluate the model’s identiﬁca-
+geometric conﬁguration categories by numerically propagating orbits                tion performance. The three subsets were independently generated us-
+with a dynamics model that includes J2 and J4 perturbations. Gaus-                 ing disjoint initial conditions. The batch size was set to 2048 with an
+sian white noise was injected into the simulated observations to repli-            initial learning rate of 10−3 . A validation-based learning rate schedule
+cate measurement uncertainties. Each simulation sample is generated                was adopted: the learning rate was multiplied by 0.1 when the valida-
+by forward integration over 10,800 s with a sampling interval of 120 s,            tion loss did not decrease for 5 consecutive epochs, with a minimum
+resulting a time-series comprising 90 time steps. Then, a sliding win-             learning rate of 10−6 . No ﬁxed number of training epochs was speciﬁed;
+dow with a length of 20 was applied along the time axis to construct               instead, training was terminated using early stopping when the valida-
+supervised learning samples. Each window segment was treated as one                tion loss failed to improve for 10 consecutive epochs, ensuring that each
+sample and assigned the corresponding geometric conﬁguration label.                model reached its best validation performance. The test set was used ex-
+    This study selects the position information time series as the input,          clusively for ﬁnal evaluation.
+employing a sliding window size of 20. Each time series includes rela-
+tive position coordinates (𝑥, 𝑦, 𝑧) at 20 consecutive time steps. In orbital       4.2. Model evaluation metrics
+relative-motion dynamics, the relative position sequence is determined
+by the local relative state through the state-transition relation. Based on            The intention recognition problem in this paper is a classiﬁcation
+this relation, the observability analysis in [26] shows that adjacent posi-        task, so this experiment adopts a classic evaluation metric system for
+tion observations can constrain the local relative velocity when the cor-          classiﬁcation tasks in the ﬁeld of machine learning. The speciﬁc eval-
+responding transition submatrix is nonsingular. Therefore, when 𝑙 > 2,             uation metrics include: Accuracy, Precision, Recall, and F1-Score. The
+the relative position sequence can already provide the basic dynamic               calculation formulas are as follows:
+information required for conﬁguration recognition. The same study fur-                          𝑇𝑝 + 𝑇𝑛
+ther reports that 𝑙 = 10 provides a practical trade-oﬀ between recog-              𝐴𝑐𝑐 =                                                             (34)
+                                                                                          𝑇𝑝 + 𝑇𝑛 + 𝐹𝑝 + 𝐹𝑛
+nition accuracy and observation redundancy. For the proposed HiGM-
+                                                                                          𝑇𝑝
+mixs, a longer input window is also useful for constructing overlapping            =                                                                          (35)
+local chunks. This helps the model better extract local motion trends and               𝑇𝑝 + 𝐹𝑝
+aggregate full-window information in the high-level module. Based on                      𝑇𝑝
+                                                                                   𝑅=                                                                          (36)
+these considerations, the input length is set to 𝑙 = 20. This setting pro-              𝑇𝑝 + 𝐹𝑛
+vides additional temporal redundancy for noisy observations and slowly                         ×𝑅
+evolving conﬁgurations, while preserving the short-window recognition              𝐹1 = 2 ⋅                                                                    (37)
+                                                                                               +𝑅
+setting.                                                                           where 𝐴𝑐𝑐 denotes Accuracy,  denotes Precision, 𝑅 denotes Recall, 𝐹1
+    To mitigate the weak cross-orbit generalization caused by diﬀer-               denotes the F1-score, 𝑇𝑝 denotes the number of true positive samples,
+ent orbital time scales, this paper proposes a phase-consistent sam-               𝑇𝑛 denotes the number of true negative samples, 𝐹𝑝 denotes the number
+pling√ strategy for cross-orbit sample construction. The mean motion               of false positive samples, and 𝐹𝑛 denotes the number of false negative
+𝑛 = 𝜇∕𝑎3 determines the temporal evolution rate of the relative mo-                samples. Accuracy is deﬁned as the proportion of correctly classiﬁed
+tion and is directly related to the orbital semi-major axis. Therefore,            samples to the total samples, which directly demonstrates the classiﬁca-
+                                                                                   tion capability of model. Precision is deﬁned as the ratio of true positive
+   Source code and data are available at https://github.com/Yitu-W/                predictions to all positive predictions made by the model. Recall is de-
+HiGM-mixs.git.                                                                     ﬁned as the proportion of true positives identiﬁed by the model relative
+
+                                                                               9
+
+===== PDF PAGE 010 =====
+
+Y. Wang, Y. Liu, P. Wang et al.                                                                                      Aerospace Science and Technology 180 (2027) 113765
+
+
+
+
+Fig. 10. Validation accuracy of the model for diﬀerent numbers of hidden chan-
+nels (feature embedding dimension 𝑐).
+
+
+
+
+                                                                                       Fig. 12. Validation accuracy heatmap for diﬀerent numbers of time-mixing and
+                                                                                       feature-mixing neurons.
+
+
+
+                                                                                       tion diﬃculty and degraded generalization. Consequently, we set the
+                                                                                       number of hidden layers to 2.
+                                                                                           With the above hyperparameters ﬁxed, we perform a grid search
+                                                                                       over the numbers of neurons in the time-mixing MLP and the feature-
+                                                                                       mixing MLP to examine their eﬀects on performance. The neuron num-
+                                                                                       bers for both MLPs are chosen from 64, 128, 256, 512, and the result-
+                                                                                       ing validation-accuracy heatmap is shown in Fig. 12. When the MLP
+Fig. 11. Validation accuracy of the model for diﬀerent numbers of hidden layers        widths are small, the model capacity is insuﬃcient to capture discrim-
+(𝑁).                                                                                   inative patterns, resulting in lower accuracy. Increasing the widths to
+                                                                                       (128, 128) yields the better performance. Further enlarging the MLPs
+                                                                                       increases the parameter count but does not provide additional accuracy
+to all actual positive samples in the dataset. The F1-score is the harmonic            gains. The highest validation accuracy is achieved at time-mixing =
+mean of precision and recall.                                                          128 and feature-mixing = 128, which also oﬀers a favorable accuracy–
+                                                                                       complexity trade-oﬀ. Therefore, we adopt (128, 128) as the ﬁnal neuron
+4.3. Experimental results and analysis                                                 conﬁguration.
+                                                                                           To validate the advantages of the proposed GM-mixs, we compare it
+    The experimental dataset was preprocessed, and model training was                  with four representative ﬂat baselines: LSTM, BiGRU-SA [25], C-LSTM-
+conducted on a Linux system using the conﬁguration listed in Table 2.                  SA [27], and BiGAT [28]. All models are trained on the same dataset
+In the following experiments, models without hierarchical modeling are                 with identical optimization settings, and an early-stopping strategy is
+referred to as “ﬂat models", while models with hierarchical modeling are               adopted based on the validation loss to avoid overﬁtting. For each
+referred to as “hierarchical models".                                                  model, the best test accuracy and the corresponding loss at the early-
+                                                                                       stopping epoch are taken as its ﬁnal performance.
+                                                                                           Fig. 13(a) and (b) show the evolution of test accuracy and loss with
+4.3.1. Performance of ﬂat models
+                                                                                       respect to training epochs. It can be observed that GM-mixs converges
+    Prior to model training, the hyperparameters must be tuned to
+                                                                                       much faster than the other models: its accuracy rises above the 97%
+achieve better performance. To this end, we evaluate models with dif-
+                                                                                       level within only a few epochs, while the loss rapidly drops to a very
+ferent hyperparameter settings on the validation set and select the con-
+                                                                                       low value and remains stable thereafter. In contrast, BiGAT, BiGRU-
+ﬁguration that yields the best validation accuracy. First, we vary the
+                                                                                       SA, C-LSTM-SA, and LSTM require more epochs to approach their best
+feature embedding dimension while keeping all other hyperparameters
+                                                                                       performance, and their loss curves settle at noticeably higher levels.
+ﬁxed. Speciﬁcally, the feature embedding dimension is set to 32, 64,
+                                                                                       With early stopping, GM-mixs achieves the highest test accuracy and
+128, and 256, and the corresponding validation accuracies are shown in
+                                                                                       the lowest loss among all ﬂat models, with a test accuracy of 98.78%
+Fig. 10. As the feature embedding dimension increases from 32 to 128,
+                                                                                       and a loss of 0.0335, clearly outperforming the remaining baselines.
+the validation accuracy improves markedly; however, further increas-
+                                                                                       These results show that, under the same training conﬁguration, GM-mixs
+ing it to 256 leads to saturation and a slight degradation. This indicates
+                                                                                       converges faster and achieves better generalization than the compared
+that a higher-dimensional embedding space provides richer representa-
+                                                                                       models.
+tions for subsequent modules, whereas an excessively large embedding
+dimension increases computational cost and may introduce overﬁtting.
+Therefore, to balance accuracy and eﬃciency, we set the feature em-                    4.3.2. Validation of hierarchical architecture gains
+bedding dimension to 128.                                                                  First, we tune the chunk length, which is a key hyperparameter in the
+    Based on the above setting, we further tune the number of hidden                   hierarchical model, on the validation set. In this experiment, the stride
+layers. We set the number of hidden layers to 1, 2, 3, 4, 5, and 6 while               is ﬁxed to s=3, and only the chunk length k is varied. We consider
+keeping the other hyperparameters unchanged, and the validation accu-                  four chunk length settings (5, 8, 11, and 14); the corresponding training
+racy curves are reported in Fig. 11. The accuracy consistently increases               curves and validation set results are reported in Fig. 14. The results show
+when the number of layers grows from 1 to 2, suggesting that a deeper                  that the model achieves the best recognition performance when 𝑘 = 11,
+network enhances the modeling capability for temporal patterns. When                   with an accuracy of 99.42%. Analysis suggests that the chunk length
+the depth is further increased to 3–6 layers, the accuracy no longer im-               𝑘 = 11 provides a better balance between local feature extraction and
+proves and even slightly decreases, possibly due to increased optimiza-                global information preservation:
+
+                                                                                  10
+
+===== PDF PAGE 011 =====
+
+Y. Wang, Y. Liu, P. Wang et al.                                                                                       Aerospace Science and Technology 180 (2027) 113765
+
+
+
+
+Fig. 13. Comparison of training performance between the GM-mixs and other ﬂat models under identical conditions. (a) shows the accuracy curve, while (b) depicts
+the loss curve.
+
+                    Table 3
+                    Test set performance of ﬂat models and hierarchical variants formed by diﬀerent combinations of low-level and high-level models.
+                    Each result is reported as the mean and standard deviation over 10 repeated runs with diﬀerent random seeds. The compared
+                    BiGRU-SA, C-LSTM-SA, and BiGAT baselines follow [25,27], and [28], respectively.
+
+                       Model type      Model Architecture               Accuracy/%         Precision/%        Recall/%           F1-Score/%
+                                       LSTM                             92.517 ± 0.047     92.546 ± 0.045     92.517 ± 0.047     92.501 ± 0.047
+                                       C-LSTM-SA                        93.996 ± 0.040     94.029 ± 0.039     93.996 ± 0.040     93.998 ± 0.040
+                       Flat            BiGRU-SA                         97.137 ± 0.029     97.146 ± 0.028     97.137 ± 0.029     97.138 ± 0.029
+                                       BiGAT                            98.246 ± 0.022     98.249 ± 0.022     98.246 ± 0.022     98.246 ± 0.022
+                                       GM-mixs                          98.852 ± 0.022     98.854 ± 0.022     98.852 ± 0.022     98.852 ± 0.022
+                                       Low-level        High-level
+                                                        LSTM            97.904 ± 0.024     97.909 ± 0.024     97.904 ± 0.024     97.905 ± 0.024
+                                                        C-LSTM-SA       98.253 ± 0.021     98.258 ± 0.021     98.253 ± 0.021     98.254 ± 0.021
+                                       LSTM             BiGRU-SA        98.204 ± 0.023     98.208 ± 0.023     98.204 ± 0.023     98.205 ± 0.023
+                                                        BiGAT           98.372 ± 0.023     98.377 ± 0.023     98.372 ± 0.023     98.373 ± 0.023
+                                                        M-mixs          98.752 ± 0.019     98.757 ± 0.019     98.752 ± 0.019     98.753 ± 0.019
+                                                        LSTM            98.408 ± 0.029     98.415 ± 0.027     98.408 ± 0.029     98.409 ± 0.028
+                                                        C-LSTM-SA       98.104 ± 0.028     98.109 ± 0.028     98.104 ± 0.028     98.104 ± 0.028
+                                       C-LSTM-SA        BiGRU-SA        98.295 ± 0.024     98.304 ± 0.023     98.295 ± 0.024     98.296 ± 0.023
+                                                        BiGAT           98.862 ± 0.020     98.869 ± 0.019     98.862 ± 0.020     98.863 ± 0.020
+                                                        M-mixs          99.099 ± 0.012     99.102 ± 0.011     99.099 ± 0.012     99.099 ± 0.012
+                       Hierarchical
+                                                        LSTM            98.873 ± 0.017     98.880 ± 0.016     98.873 ± 0.017     98.874 ± 0.017
+                                                        C-LSTM-SA       98.627 ± 0.020     98.636 ± 0.019     98.627 ± 0.020     98.629 ± 0.019
+                                       BiGRU-SA         BiGRU-SA        99.038 ± 0.015     99.045 ± 0.015     99.038 ± 0.015     99.039 ± 0.015
+                                                        BiGAT           98.918 ± 0.016     98.926 ± 0.015     98.918 ± 0.016     98.919 ± 0.016
+                                                        M-mixs          99.273 ± 0.011     99.277 ± 0.011     99.273 ± 0.011     99.274 ± 0.011
+                                                        LSTM            99.160 ± 0.013     99.162 ± 0.013     99.160 ± 0.013     99.160 ± 0.013
+                                                        C-LSTM-SA       99.106 ± 0.014     99.108 ± 0.014     99.106 ± 0.014     99.107 ± 0.014
+                                       BiGAT            BiGRU-SA        99.114 ± 0.015     99.115 ± 0.015     99.114 ± 0.015     99.114 ± 0.015
+                                                        BiGAT           99.208 ± 0.015     99.212 ± 0.015     99.208 ± 0.015     99.208 ± 0.015
+                                                        M-mixs          99.165 ± 0.016     99.165 ± 0.016     99.165 ± 0.016     99.165 ± 0.016
+                                                        LSTM            99.297 ± 0.010     99.298 ± 0.010     99.297 ± 0.010     99.297 ± 0.010
+                                                        C-LSTM-SA       99.235 ± 0.008     99.237 ± 0.008     99.235 ± 0.008     99.235 ± 0.008
+                                       GM-mixs          BiGRU-SA        99.290 ± 0.012     99.291 ± 0.012     99.290 ± 0.012     99.290 ± 0.012
+                                                        BiGAT           99.217 ± 0.013     99.219 ± 0.013     99.217 ± 0.013     99.217 ± 0.013
+                                                        M-mixs          99.494 ± 0.007     99.494 ± 0.007     99.494 ± 0.007     99.494 ± 0.007
+                                       HiGM-mixs                        +3.344 accuracy gain
+
+
+1. Too small chunks might cause the model to over-focus on extremely                      dynamic features and reducing the model sensitivity and discrimina-
+   short-term local ﬂuctuations, failing to eﬀectively model key pat-                     tive ability to local pattern changes.
+   terns over longer ranges and potentially introducing more noise.
+2. Conversely, overly large chunks could lead to excessive aggregation                    Therefore, we set the chunk length to 𝑘 = 11 and ﬁx it in all subse-
+   of information within chunks, losing important ﬁne grained temporal                 quent experiments. The stride is ﬁxed to 𝑠 = 3. Since the input sequence
+
+
+                                                                                  11
+
+===== PDF PAGE 012 =====
+
+Y. Wang, Y. Liu, P. Wang et al.                                                                                       Aerospace Science and Technology 180 (2027) 113765
+
+
+                                                                                        Nevertheless, this variant is still lower than the proposed HiGM-mixs,
+                                                                                        whose accuracy reaches 99.494%. In addition, diﬀerent high-level mod-
+                                                                                        ules lead to diﬀerent performance gains under the same low-level mod-
+                                                                                        ule. For example, with C-LSTM-SA as the low-level model, the BiGAT
+                                                                                        high-level module achieves 98.862% accuracy, whereas the C-LSTM-
+                                                                                        SA high-level module achieves 98.104% accuracy. These results suggest
+                                                                                        that the eﬀectiveness of hierarchical modeling depends on the compati-
+                                                                                        bility between the low-level feature extractor and the high-level aggre-
+                                                                                        gation module. The proposed HiGM-mixs achieves the best performance
+                                                                                        because the GM-mixs low-level module and the M-mixs high-level mod-
+                                                                                        ule are well matched for local-to-global temporal aggregation. This fur-
+Fig. 14. Recognition performance of HiGM-mixs with diﬀerent chunk lengths
+                                                                                        ther supports the eﬀectiveness of the proposed HiGM-mixs architecture.
+under a ﬁxed stride. The chunk length 𝑘 is set to 5, 8, 11, and 14, and the best            Although HiGM-mixs achieves the highest mean accuracy in Ta-
+performance is obtained at 𝑘 = 11.                                                      ble 3, the diﬀerence from the strongest hierarchical variants is rela-
+                                                                                        tively small. Therefore, we further conduct statistical signiﬁcance tests
+                                                                                        under the same random seeds and test settings. The paired compari-
+                                                                                        son is performed between HiGM-mixs and the two strongest hierarchi-
+                                                                                        cal variants, namely GM-mixs+LSTM and GM-mixs+BiGRU-SA. Com-
+                                                                                        pared with GM-mixs+LSTM, HiGM-mixs improves the mean accuracy
+                                                                                        by 0.1962 percentage points, with a 95% conﬁdence interval of [0.1907,
+                                                                                        0.2016]. The paired (t)-test gives 𝑝 = 3.31 × 10−14 , and the Wilcoxon
+                                                                                        signed-rank test gives (p=0.00195). Compared with GM-mixs+BiGRU-
+                                                                                        SA, HiGM-mixs improves the mean accuracy by 0.2040 percentage
+                                                                                        points, with a 95% conﬁdence interval of [0.1997, 0.2082]. The paired
+                                                                                        (t)-test gives 𝑝 = 2.48 × 10−15 , and the Wilcoxon signed-rank test gives
+                                                                                        (p=0.00195). These results conﬁrm that the improvement of HiGM-
+                                                                                        mixs is statistically signiﬁcant.
+                                                                                            To further evaluate the discrimination ability of the proposed model
+                                                                                        on similar classes, Fig. 16 shows the normalized confusion matrix for
+                                                                                        the 15 geometric conﬁguration classes. Most classes are recognized with
+                                                                                        high accuracy. The main confusions occur between geometrically simi-
+                                                                                        lar classes, especially 𝑝7 and 𝑝8 , and 𝑝2 and 𝑝4 . These classes share sim-
+                                                                                        ilar local trajectory patterns under short observation windows, which
+                                                                                        makes them more diﬃcult to distinguish. In contrast, 𝑝9 , 𝑝12 , and 𝑝13
+Fig. 15. Recognition accuracy comparison of models with diﬀerent hierarchi-
+                                                                                        are recognized almost perfectly.
+cal levels. HiGM-mixs achieves the best performance among the hierarchical
+models.
+                                                                                        4.3.3. Model complexity analysis
+                                                                                            Using a ﬁxed input size (a sequence of length 20 with 3 features),
+length is 𝑙 = 20, the resulting number of chunks is 𝑣 = 4. Under this con-              we quantify model complexity in terms of model size, the number of
+ﬁguration, we then evaluate the eﬀectiveness of the hierarchical mod-                   trainable parameters, and FLOPs per forward pass. The results are sum-
+eling architecture by comparing it with several ﬂat models.                             marized in Table 4. To provide a fairer lightweight comparison, we add
+    By replacing the low-level module and high-level module model in                    two lightweight baselines in the revised manuscript: a shallow 1D con-
+the HiGM-mixs with other ﬂat models, various hierarchical variants can                  volutional neural network (S-CNN) and a handcrafted feature based MLP
+be obtained. All hierarchical variants and ﬂat models are trained and                   (HF-MLP).
+evaluated under the same experimental setup. The results are summa-                         Analysis results show that the ﬂat model GM-mixs exhibits remark-
+rized in Table 3, where each metric is reported by its mean and standard                able lightweight characteristics. It has only 0.126 M parameters, a model
+deviation over 10 repeated runs with diﬀerent random seeds. According                   size of only 0.54 MB, and an inference complexity of 8.53 MFLOPs.
+to the test results, the HiGM-mixs model outperforms the ﬂat model,                     Compared with the recurrent and attention-based baseline models, GM-
+with the recognition accuracy in the task being further improved by                     mixs uses only about 6.83% of the parameters of the smallest base-
+3.344 percentage points. Meanwhile, among hierarchical models, the                      line model, while achieving an average accuracy improvement of about
+HiGM-mixs model also outperformed other hierarchical models, achiev-                    3.38 percentage points. Compared with the newly added lightweight
+ing an approximately 0.669 percentage points average improvement in                     baselines, GM-mixs also remains compact. It uses fewer parameters
+F1-Score.                                                                               than both S-CNN and HF-MLP, while achieving a higher accuracy of
+    As shown in Fig. 15, most hierarchical models achieve higher recog-                 98.852%.
+nition accuracy than their corresponding ﬂat models. This result shows                      The proposed HiGM-mixs model employing the hierarchical model-
+that the hierarchical time series modeling architecture can improve                     ing architecture has 0.466 M parameters, a model size of 1.82 MB, and
+feature extraction for orbital conﬁguration recognition. For example,                   an inference complexity of 40.36 MFLOPs. Compared with the GM-mixs
+HiLSTM improves the accuracy of LSTM by 5.387%. These results indi-                     (proposed herein), HiGM-mixs exhibits elevated model complexity, in-
+cate that hierarchical modeling is generally eﬀective when the low-level                cluding increased parameter size, larger model size, and higher com-
+model and the high-level model are properly matched.                                    putational complexity. This complexity arises from the enhanced mod-
+    However, the performance gain of hierarchical modeling is not uni-                  eling capability enabled by its hierarchical structure. Compared with
+form across diﬀerent module combinations. For example, when BiGAT                       the recurrent and attention-based baselines, HiGM-mixs uses only about
+is used as the low-level model and LSTM is used as the high-level model,                25.19% of the parameters of the smallest recurrent and attention-based
+the accuracy reaches 99.160%, which is 0.914 percentage points higher                   baseline model, while achieving an average accuracy improvement of
+than that of the ﬂat BiGAT model. This result indicates that hierarchi-                 about 5.21 percentage points. Although HiGM-mixs is larger than the
+cal aggregation can also improve strong attention-based ﬂat models.                     two newly added lightweight baselines, it achieves higher accuracy. It
+
+                                                                                   12
+
+===== PDF PAGE 013 =====
+
+Y. Wang, Y. Liu, P. Wang et al.                                                                                           Aerospace Science and Technology 180 (2027) 113765
+
+
+
+
+                                     Fig. 16. Normalized confusion matrix of HiGM-mixs for the 15 geometric conﬁguration classes.
+
+                                            Table 4
+                                            Complexity of the models.
+                                            Module        Module Size   Parameter Count     Computational Complexity     Accuracy
+
+                                            LSTM          7.06 MB       1,849,870           73.53 MFLOPs                 92.517%
+                                            C-LSTM-SA     8.47 MB       2,217,615           45.04 MFLOPs                 93.996%
+                                            BiGRU-SA      16.79 MB      4,197,711           167.56 MFLOPs                97.137%
+                                            BiGAT         22.43 MB      5,059,055           226.03 MFLOPs                98.246%
+                                            S-CNN         0.78 MB       202,639             6.78 MFLOPs                  86.352%
+                                            HF-MLP        1.06 MB       277,519             10.93 MFLOPs                 97.461%
+                                            GM-mixs       0.54 MB       126,365             8.53 MFLOPs                  98.852%
+                                            HiGM-mixs     1.82 MB       466,042             40.36 MFLOPs                 99.494%
+
+
+
+                 Table 5                                                                                Table 6
+                 Orbital parameters of the MEO target spacecraft.                                       Orbital parameters of the LEO target spacecraft.
+                 Orbit elements                          Value(unit)                                    Orbit elements                          Value(unit)
+
+                 Semi-major axis (𝑎)                     26560.4 km                                     Semi-major axis (𝑎)                     7218.24 km
+                 Eccentricity (𝑒)                        0.009659                                       Eccentricity (𝑒)                        0.001563
+                 Inclination (𝑖)                         55.9◦                                          Inclination (𝑖)                         98.5◦
+                 Right ascension of ascending node (Ω)   110.7◦                                         Right ascension of ascending node (Ω)   228.6◦
+                 Argument of perigee(𝑤)                  55.5◦                                          Argument of perigee(𝑤)                  127.4◦
+                 True anomaly (𝑓 )                       100.0◦                                         True anomaly (𝑓 )                       45◦
+
+
+
+
+improves the accuracy by 13.14 percentage points over S-CNN and by                        window orbital conﬁguration recognition of non-cooperative space tar-
+2.03 percentage points over HF-MLP.                                                       gets.
+    Overall, the proposed models achieve a favorable trade-oﬀ between
+recognition accuracy and model complexity. GM-mixs is the most com-                       4.3.4. Evaluation of noise robustness and cross-orbit transfer
+pact proposed model and still achieves high recognition accuracy.                             To evaluate the model’s noise tolerance and cross-orbit generaliza-
+HiGM-mixs further improves the recognition accuracy by using the hier-                    tion, we conduct additional tests on two representative non-cooperative
+archical dual-branch design. Although HiGM-mixs has higher complex-                       targets in diﬀerent orbital regimes, namely one MEO satellite and one
+ity than the two newly added lightweight baselines, it achieves better                    LEO satellite, in addition to the original GEO scenario. The MEO and
+recognition accuracy. Meanwhile, its model complexity remains much                        LEO targets are selected from real on-orbit spacecraft, and their classi-
+lower than that of the recurrent and attention-based baselines. These re-                 cal Keplerian orbital elements at a reference epoch are obtained from
+sults indicate that HiGM-mixs is an eﬀective lightweight model for short-                 the public CelesTrak database [44]. The corresponding nominal orbital
+
+                                                                                    13
+
+===== PDF PAGE 014 =====
+
+Y. Wang, Y. Liu, P. Wang et al.                                                                                    Aerospace Science and Technology 180 (2027) 113765
+
+
+
+
+Fig. 17. Test-set accuracy (left) and macro F1-score (right) of the original HiGM-mixs under diﬀerent measurement-disturbance levels 𝜎 (m), including Gaussian
+noise, colored noise, and mixed noise, for the GEO orbit.
+
+
+
+
+Fig. 18. Test-set accuracy (left) and macro F1-score (right) of HiGM-mixs under diﬀerent measurement-disturbance levels 𝜎 (m), including the training noise levels
+of 𝜎train = 0.5 m and 𝜎train = 1.0 m, for the GEO orbit.
+
+
+
+elements of the three targets (GEO, MEO, and LEO) are summarized in                 and mixed noise lead to stronger performance degradation. Neverthe-
+Tables 1, 5, and 6. To separate the eﬀect of measurement noise from                 less, the performance curves remain stable, which indicates that HiGM-
+the eﬀect of cross-orbit distribution shift, the noise robustness experi-           mixs has a certain robustness to diﬀerent measurement noise types in
+ment is conducted only in the GEO case. Three types of measurement                  the GEO case.
+noise are considered, including zero-mean additive Gaussian noise, col-                  To further enhance robustness in the high-noise regime, we addition-
+ored noise, and mixed noise with sparse outliers. For all three noise               ally retrain the model with increased training noise levels 𝜎train = 0.5 m
+types, the nominal noise standard deviation 𝜎test is swept from 0 m                 and 𝜎train = 1.0 m, while keeping the same test protocol with 𝜎test ∈
+to 1 m in steps of 0.1 m. For colored noise, an AR(1) process is used,              [0, 1.0] m. The corresponding results are shown in Fig. 18. Compared
+and the temporal correlation coeﬃcient is set to 0.7. For mixed noise,              with the baseline model in Fig. 17, the retrained models show ﬂatter
+sparse outliers are randomly added to the Gaussian-noise measurements               degradation curves. When 𝜎train = 0.5 m, the accuracy at 𝜎test = 1.0 m
+with a probability of 5%, and the outlier amplitude is set to ﬁve                   reaches 98.233%, 97.101%, and 96.725% under Gaussian noise, colored
+times 𝜎test .                                                                       noise, and mixed noise, respectively. When 𝜎train = 1.0 m, the accuracy
+    The test results of the original HiGM-mixs model under diﬀerent                 at 𝜎test = 1.0 m further increases to 99.412%, 99.121%, and 99.065% un-
+noise levels are shown in Fig. 17. When 𝜎test = 0 m, the model achieves             der the three noise types. These results show that noise-aware retrain-
+99.6816% accuracy and 99.682% macro F1-score. As 𝜎test increases,                   ing signiﬁcantly improves the robustness of HiGM-mixs under strong
+the performance decreases smoothly under all three noise types. At                  measurement noise. The clean-condition accuracy only changes slightly,
+𝜎test = 1.0 m, the accuracy under Gaussian noise, colored noise, and                from 99.682% for the original model to 99.500% and 99.557% for the
+mixed noise decreases to 89.991%, 86.651%, and 87.695%, respec-                     two retrained models. This indicates that the retraining strategy im-
+tively. The corresponding macro F1-scores are 89.999%, 86.625%, and                 proves high-noise robustness while maintaining high performance under
+87.680%, respectively. Compared with Gaussian noise, colored noise                  low-noise conditions.
+
+                                                                               14
+
+===== PDF PAGE 015 =====
+
+Y. Wang, Y. Liu, P. Wang et al.                                                                                         Aerospace Science and Technology 180 (2027) 113765
+
+
+
+
+Fig. 19. Validation of orbital motion intention recognition under a continuous multi-maneuver scenario. (a) Relative trajectory evolution with two impulsive
+maneuvers; (b) rolling-window recognition results. (For interpretation of the references to color in this ﬁgure legend, the reader is referred to the web version of this
+article.)
+
+
+         Table 7                                                                        4.3.5. Recognition in a continuous multi-maneuver scenario
+         GEO-to-MEO and GEO-to-LEO transfer results of HiGM-mixs                             To further evaluate the applicability of HiGM-mixs under
+         under zero-shot, lightweight ﬁne-tuning and phase-consistent                   maneuvering-target conditions, a continuous relative-motion tra-
+         sampling settings.
+                                                                                        jectory containing two impulsive maneuvers is constructed. In this
+         Setting                               Accuracy/%     F1-Score/%                scenario, the 𝑇 initially approaches the observing spacecraft 𝑆
+         GEO test                              99.494         99.494                    under orbital motion intention 𝑝1 . The target subsequently performs
+         GEO→MEO zero shot                     36.060         29.685                    two impulsive maneuvers, 𝐌1 = [0.706, 0.509, −0.019] m∕s, and
+         GEO→LEO zero shot                     21.972         17.665                    𝐌2 = [−0.990, 0.245, −0.049] m∕s, resulting in the orbital motion in-
+         GEO→MEO ﬁne-tuning                    87.662         87.351                    tention sequence 𝑝1 → 𝑝6 → 𝑝11 . The complete trajectory is propagated
+         GEO→LEO ﬁne-tuning                    83.985         83.516
+         GEO→MEO phase-consistent sampling     99.269         99.268
+                                                                                        using the 𝐽4 orbital model. The initial orbital conditions, sampling
+         GEO→LEO phase-consistent sampling     98.993         98.952                    interval of 120 s, measurement-noise setting, and data preprocess-
+                                                                                        ing procedure are kept consistent with those used in the original
+                                                                                        experiments.
+                                                                                             The actual relative trajectory is shown in Fig. 19(a). The solid curves
+                                                                                        represent the three orbital-motion stages corresponding to 𝑝1 , 𝑝6 , and
+    To distinguish cross orbit adaptability from transfer generalization,               𝑝11 . The dashed curves denote the corresponding no-maneuver contin-
+we further evaluate the ﬁnal HiGM-mixs model under GEO-to-MEO and                       uations from the selected states and illustrate the trajectory changes
+GEO-to-LEO transfer settings. The results are summarized in Table 7.                    produced by the two impulsive maneuvers. The continuously acquired
+The zero-shot results show that direct cross-orbit transfer is diﬃcult, and             relative-position sequence is processed using a 20-sample rolling obser-
+the recognition accuracy drops to 36.060% for GEO-to-MEO transfer and                   vation window with a sliding step of one sample. Each rolling window is
+21.972% for GEO-to-LEO transfer. In the lightweight ﬁne-tuning setting,                 fed directly into the pretrained HiGM-mixs model without retraining or
+the low level parameters are ﬁxed, and only the high-level classiﬁcation                parameter updating. The resulting conﬁguration recognition sequence
+module is updated. The learning rate is set to 1 × 10−4 . Only 20% of the               is shown in Fig. 19(b).
+target orbit training data is used. The model is ﬁne-tuned with early                        Among the 660 rolling observation windows, 631 are correctly rec-
+stopping based on the validation loss. After lightweight ﬁne-tuning, the                ognized, yielding an overall accuracy of 95.61%. The incorrect predic-
+recognition accuracy increases to over 80%. These results show that                     tions mainly occur near the maneuver instants because the correspond-
+strict zero-shot generalization across orbital regimes remains diﬃcult.                 ing windows contain both pre-maneuver and post-maneuver observa-
+    To address this issue, this paper proposes a lightweight phase-                     tions. As the rolling windows are updated with post-maneuver observa-
+consistent sampling strategy. In this setting, the MEO and LEO samples                  tions, the recognition results stabilize at 𝑝6 and 𝑝11 , respectively. These
+are constructed using the strategy described in Section 4.1. Their input                results demonstrate that the proposed method can eﬀectively identify
+windows cover the same nondimensional orbital phase span as the GEO                     maneuver-induced orbital motion intention transitions in continuous
+samples. This setting does not update the model parameters or change                    multi-maneuver scenarios.
+the model structure. With the proposed phase consistent sampling strat-
+egy, the accuracy reaches 99.269% for GEO-to-MEO and 98.993% for                        5. Conclusion
+GEO-to-LEO. Compared with zero-shot transfer, the accuracy increases
+by 63.209 percentage points for GEO-to-MEO and 77.021 percentage                            This paper studies orbital motion intention recognition of non-
+points for GEO-to-LEO. These results show that the weak zero-shot per-                  cooperative space targets based on short-window observation time se-
+formance is largely caused by the orbital time scale mismatch in the in-                ries. To address the problems of complex model structures and high com-
+put sequences. After this mismatch is reduced, HiGM-mixs shows strong                   putational cost in existing methods, this paper proposes a lightweight
+cross-orbit generalization without additional training.                                 grouped mixer model, termed GM-mixs. The proposed model improves
+
+                                                                                   15
+
+===== PDF PAGE 016 =====
+
+Y. Wang, Y. Liu, P. Wang et al.                                                                               Aerospace Science and Technology 180 (2027) 113765
+
+
+the balance between recognition performance and model eﬃciency. To              Acknowledgements
+further improve local feature extraction and robustness, a hierarchi-
+cal extension, termed HiGM-mixs, is developed by introducing a hier-                This work is supported by National Key Laboratory of Space Intel-
+archical dual-branch chunk modeling architecture. It preserves a sim-           ligent Control Foundation under Grant No. HTKJ2025KL502014, and
+ple structure and remains suitable for resource constrained onboard             Shanghai Academy of Spaceﬂight Technology (SAST) Foundation under
+scenarios. The proposed GM-mixs and HiGM-mixs can serve as eﬃ-                  Grant No. SAST2025-012.
+cient and lightweight models for orbital motion intention recognition
+of non-cooperative space targets. The experimental results show that
+                                                                                Data availability
+HiGM-mixs achieves an accuracy of 99.494% on the test set. Com-
+pared with the recurrent and attention-based baseline models, HiGM-
+                                                                                   Data will be made available on request.
+mixs uses only about 25.19% of the parameters of the smallest recur-
+rent and attention-based baseline model, while achieving higher recog-
+nition accuracy. The cross-orbit experiments show that the proposed             Appendix A. Conﬁguration evolution and recognition under
+phase-consistent sampling strategy improves GEO-to-MEO and GEO-to-              eccentric reference-orbit conditions
+LEO generalization without additional training. Additional experiments
+demonstrate that HiGM-mixs can track maneuver-induced orbital mo-                   To evaluate the applicability of HiGM-mixs beyond near-circular
+tion intention transitions and retains a certain degree of generaliza-          reference-orbit conditions, the TH/YA analytical solution [45,46] is
+tion under nonzero-eccentricity conditions. Future work will investigate        used to analyze eccentricity-induced conﬁguration evolution. To sep-
+more general eccentric-orbit, strong-interference, and multi-target sce-        arate the inﬂuence of orbital eccentricity from that of the initial or-
+narios.                                                                         bital phase, the feature points are placed at the periapsis of the ref-
+                                                                                erence orbit, i.e., 𝑓𝑝 = 0, and the corresponding constant coeﬃcients
+CRediT authorship contribution statement                                        of the TH solution are determined from the same initial relative
+                                                                                states. The resulting evolution trends are numerically validated us-
+   Yuhang Wang: Writing – original draft, Validation, Data curation;            ing the 𝐽4 orbital model. The complete results are summarized in
+Yuhan Liu: Software, Methodology; Pengyu Wang: Supervision, Fund-               Table A.8.
+ing acquisition, Conceptualization; Yanning Guo: Writing – review &                 The results show that orbital eccentricity generally increases the
+editing, Validation, Methodology; Robert Fonod: Validation, Method-             radial excursion and introduces nonuniform along-track drift. Conse-
+ology, Conceptualization.                                                       quently, several drift, ﬂy-by, ﬂy-around, and leap conﬁgurations gradu-
+                                                                                ally evolve toward geometrically related classes, while the elliptical con-
+Declaration of generative AI and AI-assisted technologies in the                ﬁgurations may lose trajectory closure. In contrast, the two ﬁxed-point
+manuscript preparation process                                                  conﬁgurations remain bounded because their ideal TH solutions con-
+                                                                                tain no (𝐾(𝑓 ))-dependent secular term. Although increasing eccentricity
+    During the preparation of this work, the authors used ChatGPT, only         makes the boundaries between similar conﬁgurations less distinct, most
+to assist with language polishing and grammar reﬁnement. The authors            predictions within the tested range remain consistent with the evolved
+reviewed and edited the output as needed and take full responsibility           geometric conﬁgurations. These results indicate that HiGM-mixs retains
+for the content of the published article.                                       a certain degree of conﬁguration recognition and generalization capa-
+                                                                                bility under nonzero-eccentricity conditions.
+Declaration of competing interest
+
+    The authors declare that they have no known competing ﬁnancial
+interests or personal relationships that could have appeared to inﬂuence
+the work reported in this paper.
+
+
+
+
+                                                                           16
+
+===== PDF PAGE 017 =====
+
+Y. Wang, Y. Liu, P. Wang et al.                                                                                                   Aerospace Science and Technology 180 (2027) 113765
+
+
+                          Table A.8
+                          Conﬁguration evolution and model predictions for diﬀerent orbital motion intentions on eccentric reference orbits.
+                          For each intention, 2000 trajectories are propagated for 36 h from their initial states and segmented into observation
+                          windows of 20 time steps.
+                          Label   Nominal CW       Possible              Conﬁguration-evolution trend             Top-3 (> 1%) predictions
+                                  conﬁguration     conﬁgurations
+
+                          𝑝1      Forward          𝑝1 , 𝑝3 , 𝑝6          Radial: Increasing excursion with        𝒆 = 𝟎.𝟎𝟐: 𝑝1 92.38%, 𝑝3 6.22%.
+                                  Curvilinear                            possible 𝑦-axis crossing.                𝒆 = 𝟎.𝟏𝟎: 𝑝1 62.21%, 𝑝6 25.66%, 𝑝3 8.35%.
+                                  Drift                                  Along-track: Accumulating positive-𝑦
+                                                                         drift with possible drip-shaped
+                                                                         deformation.
+
+                          𝑝2      Backward         𝑝2 , 𝑝4 , 𝑝8          Radial: Increasing excursion with        𝒆 = 𝟎.𝟎𝟐: 𝑝2 99.48%.
+                                  Curvilinear                            possible 𝑦-axis crossing.                𝒆 = 𝟎.𝟏𝟎: 𝑝2 60.66%, 𝑝8 17.06%, 𝑝6
+                                  Drift                                  Along-track: Accumulating negative-𝑦     12.08%.
+                                                                         drift with possible drip-shaped
+                                                                         deformation.
+
+                          𝑝3      Drip-Shaped      𝑝1 , 𝑝3 , 𝑝6          Radial: Increasing excursion with        𝒆 = 𝟎.𝟎𝟐: 𝑝3 61.81%, 𝑝1 24.50%, 𝑝6
+                                  Forward                                possible 𝑦-axis crossing.                11.58%.
+                                  Fly-by                                 Along-track: Accumulating positive-𝑦     𝒆 = 𝟎.𝟏𝟎: 𝑝6 36.12%, 𝑝3 30.57%, 𝑝1
+                                                                         drift with enhanced drip-shaped          26.89%.
+                                                                         motion.
+
+                          𝑝4      Drip-Shaped      𝑝2 , 𝑝4 , 𝑝8          Radial: Increasing excursion with        𝒆 = 𝟎.𝟎𝟐: 𝑝2 89.44%, 𝑝4 5.24%, 𝑝1 5.01%.
+                                  Backward                               possible 𝑦-axis crossing.                𝒆 = 𝟎.𝟏𝟎: 𝑝2 63.06%, 𝑝8 16.43%, 𝑝6 9.30%.
+                                  Fly-by                                 Along-track: Accumulating negative-𝑦
+                                                                         drift with enhanced drip-shaped
+                                                                         motion.
+
+                          𝑝5      Drip-Shaped      𝑝1 , 𝑝5 , 𝑝6          Radial: Repeated 𝑦-axis crossings with   𝒆 = 𝟎.𝟎𝟐: 𝑝5 49.39%, 𝑝6 32.38%, 𝑝14
+                                  Forward                                increasing excursion.                    7.96%.
+                                  Fly-Around                             Along-track: Drip-shaped oscillation     𝒆 = 𝟎.𝟏𝟎: 𝑝6 30.87%, 𝑝5 21.48%, 𝑝1
+                                                                         with accumulating positive-𝑦 drift.      17.74%.
+
+                          𝑝6      Front/Rear       𝑝1 , 𝑝5 , 𝑝6          Radial: Repeated 𝑦-axis crossings with   𝒆 = 𝟎.𝟎𝟐: 𝑝6 81.81%, 𝑝14 6.93%, 𝑝1 4.89%.
+                                  Drip-Shaped                            increasing excursion.                    𝒆 = 𝟎.𝟏𝟎: 𝑝6 52.62%, 𝑝1 15.67%, 𝑝14
+                                  Forward Leap                           Along-track: Drip-shaped oscillation     13.76%.
+                                                                         with accumulating positive-𝑦 drift.
+
+                          𝑝7      Drip-Shaped      𝑝2 , 𝑝7 , 𝑝8          Radial: Repeated 𝑦-axis crossings with   𝒆 = 𝟎.𝟎𝟐: 𝑝8 47.47%, 𝑝4 18.82%, 𝑝7
+                                  Backward                               increasing excursion.                    15.73%.
+                                  Fly-Around                             Along-track: Drip-shaped oscillation     𝒆 = 𝟎.𝟏𝟎: 𝑝2 67.51%, 𝑝8 15.09%, 𝑝6 6.61%.
+                                                                         with accumulating negative-𝑦 drift.
+
+                          𝑝8      Front/Rear       𝑝2 , 𝑝7 , 𝑝8          Radial: Repeated 𝑦-axis crossings with   𝒆 = 𝟎.𝟎𝟐: 𝑝8 60.19%, 𝑝4 17.38%, 𝑝2
+                                  Drip-Shaped                            increasing excursion.                    14.20%.
+                                  Backward                               Along-track: Drip-shaped oscillation     𝒆 = 𝟎.𝟏𝟎: 𝑝2 66.35%, 𝑝8 16.25%, 𝑝6 6.29%.
+                                  Leap                                   with accumulating negative-𝑦 drift.
+
+                          𝑝9      Elliptical       𝑝1 , 𝑝6 , 𝑝9 , 𝑝14    Radial: Increasing excursion with        𝒆 = 𝟎.𝟎𝟐: 𝑝14 88.94%, 𝑝9 6.50%, 𝑝10
+                                  Fly-Around                             possible delayed 𝑦-axis crossing.        3.76%.
+                                                                         Along-track: Accumulating positive-𝑦     𝒆 = 𝟎.𝟏𝟎: 𝑝1 64.21%, 𝑝6 17.89%, 𝑝14
+                                                                         drift with loss of trajectory closure.   8.39%.
+
+                          𝑝10     Front            𝑝8 , 𝑝2 , 𝑝10 , 𝑝15   Radial: Increasing excursion with        𝒆 = 𝟎.𝟎𝟐: 𝑝15 82.32%, 𝑝10 16.08%, 𝑝9
+                                  Elliptical                             possible delayed 𝑦-axis crossing.        1.58%.
+                                  Hover                                  Along-track: Accumulating negative-𝑦     𝒆 = 𝟎.𝟏𝟎: 𝑝2 39.51%, 𝑝4 23.85%, 𝑝8
+                                                                         drift with loss of trajectory closure.   18.80%.
+
+                          𝑝11     Rear             𝑝8 , 𝑝2 , 𝑝11 , 𝑝15   Radial: Increasing excursion with        𝒆 = 𝟎.𝟎𝟐: 𝑝15 70.75%, 𝑝8 14.34%, 𝑝11
+                                  Elliptical                             possible delayed 𝑦-axis crossing.        11.23%.
+                                  Hover                                  Along-track: Accumulating negative-𝑦     𝒆 = 𝟎.𝟏𝟎: 𝑝2 61.32%, 𝑝8 18.52%, 𝑝15
+                                                                         drift with loss of trajectory closure.   6.20%.
+
+                          𝑝12     Front            𝑝2 , 𝑝12              Radial: No radial motion, 𝑥(𝑓 ) = 0.     𝒆 = 𝟎.𝟎𝟐: 𝑝12 88.70%, 𝑝3 9.40%, 𝑝15
+                                  Fixed-point                            Along-track: Bounded periodic            1.82%.
+                                  Hover                                  motion on the positive-𝑦 side.           𝒆 = 𝟎.𝟏𝟎: 𝑝12 79.72%, 𝑝3 13.97%, 𝑝4
+                                                                                                                  3.12%.
+
+                          𝑝13     Rear             𝑝1 , 𝑝13              Radial: No radial motion, 𝑥(𝑓 ) = 0.     𝒆 = 𝟎.𝟎𝟐: 𝑝13 63.88%, 𝑝1 36.03%.
+                                  Fixed-point                            Along-track: Bounded periodic            𝒆 = 𝟎.𝟏𝟎: 𝑝13 56.16%, 𝑝1 42.01%, 𝑝2
+                                  Hover                                  motion on the negative-𝑦 side.           1.26%.
+
+                          𝑝14     Spiral-Shaped    𝑝9 , 𝑝14 , 𝑝15        Radial: Increasing excursion with        𝒆 = 𝟎.𝟎𝟐: 𝑝14 70.16%, 𝑝15 17.25%, 𝑝9
+                                  Forward                                possible 𝑦-axis crossing.                5.17%.
+                                  Fly-Around                             Along-track: Non-closed motion with      𝒆 = 𝟎.𝟏𝟎: 𝑝8 28.64%, 𝑝4 24.82%, 𝑝2
+                                                                         possible drift-direction changes.        14.16%.
+
+                          𝑝15     Spiral-Shaped    𝑝2 , 𝑝4 , 𝑝7 , 𝑝8 ,   Radial: Increasing excursion with        𝒆 = 𝟎.𝟎𝟐: 𝑝15 60.17%, 𝑝8 22.01%, 𝑝7
+                                  Backward         𝑝15                   possible 𝑦-axis crossing.                16.67%.
+                                  Fly-Around                             Along-track: Non-closed motion with      𝒆 = 𝟎.𝟏𝟎: 𝑝2 57.79%, 𝑝8 17.28%, 𝑝4 8.90%.
+                                                                         accumulating negative-𝑦 drift.
+
+                          Note: Higher 𝑒 generally leads to faster and stronger conﬁguration deformation; for 𝑝12 and 𝑝13 , it mainly increases the
+                          along-track variation range.
+                                                                                            17
+
+===== PDF PAGE 018 =====
+
+Y. Wang, Y. Liu, P. Wang et al.                                                                                                          Aerospace Science and Technology 180 (2027) 113765
+
+
+References                                                                                          [24] X. Tong, H. Cai, A. Hu, J. Zhang, Intention recognition of maneuvering space-
+                                                                                                         craft cluster using MIC-Net, IEEE Trans. Aerosp. Electron. Syst. 61 (5) (2025)
+ [1] J.-C. Liou, N.L. Johnson, Risks in space from orbiting debris, Science 311 (5759)                   13286–13304.
+     (2006) 340–341.                                                                                [25] H. Zhang, J. Luo, Y. Gao, W. Ma, An intention inference method for the space non-
+ [2] C. Mu, S. Liu, M. Lu, Z. Liu, L. Cui, K. Wang, Autonomous spacecraft collision avoid-               cooperative target based on BiGRU-self attention, Adv. Space Res. 72 (5) (2023)
+     ance with a variable number of space debris based on safe reinforcement learning,                   1815–1828.
+     Aerosp. Sci. Technol. 149 (2024) 109131.                                                       [26] Q. Sun, L. Zhao, S. Tang, Z. Dang, Orbital motion intention recognition for space
+ [3] C. Pardini, L. Anselmo, Evaluating the impact of space activities in low earth orbit,               non-cooperative targets based on incomplete time series data, Aerosp. Sci. Technol.
+     Acta Astronaut. 184 (2021) 11–22.                                                                   158 (2025) 109912.
+ [4] B. Wang, S. Li, J. Mu, X. Hao, W. Zhu, J. Hu, Research advancements in key tech-               [27] Y. Chen, X. Zhang, W. Liao, G. Wei, S. Fan, Orbital behavior intention recognition for
+     nologies for space-based situational awareness, Space: Sci. Technol. 2022 (2022)                    space non-cooperative targets under multiple constraints, Aerospace 12 (6) (2025)
+     9802793.                                                                                            520.
+ [5] B.D. Little, C.E. Frueh, Space situational awareness sensor tasking: comparison of             [28] Q. Sun, L. Zhao, Z. Dang, BiGAT: a model for recognizing motion intentions of space
+     machine learning with classical optimization methods, J. Guid. Control Dyn. 43 (2)                  non-cooperative targets, IEEE Trans. Aerosp. Electron. Syst. 61 (2025) 2586–2600.
+     (2020) 262–273.                                                                                [29] Y. Yu, Y. Guo, P. Wang, H. Zhang, Intention recognition for space non-cooperative
+ [6] C. Han, Y. Gu, X. Sun, S. Liu, Rapid algorithm for covariance ellipsoid model based                 targets using Kolmogorov-Arnold transformer, Aerosp. Sci. Technol. 170 (2026)
+     collision warning of space objects, Aerosp. Sci. Technol. 117 (2021) 106960.                        111497.
+ [7] Z. Liao, S. Wang, J. Shi, S. Zhiyong, Y. Zhang, M.B. Sial, Cooperative situational             [30] H. Jing, Q. Sun, Z. Dang, H. Wang, Intention recognition of space noncooperative
+     awareness of multi-UAV system based on improved D-S evidence theory, Aerosp.                        targets using large language models, Space: Sci. Technol. 5 (2025) 0271.
+     Sci. Technol. 142 (2023) 108605.                                                               [31] W. Yuan, Q. Xia, H. Qian, B. Qiao, J. Xu, B. Xiao, An intelligent hierarchical recogni-
+ [8] S. Le Hegarat-Mascle, I. Bloch, D. Vidal-Madjar, Application of Dempster-Shafer ev-                 tion method for long-term orbital maneuvering intention of non-cooperative satel-
+     idence theory to unsupervised classiﬁcation in multisource remote sensing, IEEE                     lites, Adv. Space Res. 75 (6) (2025) 5037–5050.
+     Trans. Geosci. Remote Sens. 35 (4) (1997) 1018–1031.                                           [32] A. Zeng, M. Chen, L. Zhang, Q. Xu, Are transformers eﬀective for time series fore-
+ [9] O.C. Schrempf, D. Albrecht, U.D. Hanebeck, Tractable probabilistic models for in-                   casting?, in: Proceedings of the AAAI Conference on Artiﬁcial Intelligence, Vol. 37,
+     tention recognition based on expert knowledge, in: 2007 IEEE/RSJ International                      2023, pp. 11121–11128.
+     Conference on Intelligent Robots and Systems, 2007, pp. 1429–1434.                             [33] V. Ekambaram, A. Jati, N. Nguyen, P. Sinthong, J. Kalagnanam, Tsmixer: lightweight
+[10] B.I. Ahmad, J.K. Murphy, S. Godsill, P.M. Langdon, R. Hardy, Intelligent interac-                   mlp-mixer model for multivariate time series forecasting, in: Proceedings of the
+     tive displays in vehicles with intent prediction: a bayesian framework, IEEE Signal                 29th ACM SIGKDD Conference on Knowledge Discovery and Data Mining, 2023,
+     Process. Mag. 34 (2) (2017) 82–94.                                                                  pp. 459–469.
+[11] A. Koenig, T. Rehder, S. Hohmann, Exact inference and learning in hybrid Bayesian              [34] S.-A. Chen, C.-L. Li, S.O. Arik, N.C. Yoder, T. Pﬁster, TSMixer: an all-MLP architec-
+     networks for lane change intention classiﬁcation, in: 2017 IEEE Intelligent Vehicles                ture for time series forecast-ing, Trans. Mach. Learn. Res. (2023).
+     Symposium (IV), 2017, pp. 1535–1540.                                                           [35] F. Fusco, D. Pascual, P. Staar, D. Antognini, pNLP-Mixer: an eﬃcient all-MLP archi-
+[12] J. Margarito, R. Helaoui, A.M. Bianchi, F. Sartor, A.G. Bonomi, User-independent                    tecture for language, in: Proceedings of the 61st Annual Meeting of the Association
+     recognition of sports activities from a single wrist-worn accelerometer: a template-                for Computational Linguistics (Volume 5: Industry Track), 2023, pp. 53–60.
+     matching-based approach, IEEE Trans. Biomed. Eng. 63 (4) (2015) 788–796.                       [36] J. You, Y. Wang, A. Pal, P. Eksombatchai, C. Rosenburg, J. Leskovec, Hierarchical
+[13] Y. LeCun, Y. Bengio, G. Hinton, Deep learning, Nature 521 (7553) (2015) 436–444.                    temporal convolutional networks for dynamic recommender systems, in: The World
+[14] H. Zhang, J. Zhang, Z. Zhang, X. Ru, M. Shen, Intention inference for spacecraft prox-              Wide Web Conference, 2019, pp. 2236–2246.
+     imity maneuver using cascaded neural network, Aerosp. Sci. Technol. 168 (2026)                 [37] T. Wang, N. Strodthoﬀ, S4Sleep: elucidating the design space of deep-learning-based
+     111128.                                                                                             sleep stage classiﬁcation models, Comput. Biol. Med. 187 (2025) 109735.
+[15] C. Li, K. Wang, Y. Song, P. Wang, L. Li, Air target intent recognition method com-             [38] Q. Sun, L. Zhao, Z. Dang, Comprehensive classiﬁcation of non-periodic relative mo-
+     bining graphing time series and diﬀusion models, Chin. J. Aeronaut. 38 (1) (2025)                   tion styles of spacecraft: a geometric approach and applications, Astrodynamics 9
+     103177.                                                                                             (6) (2025) 969–992.
+[16] N. Mohammadi Foumani, L. Miller, C.W. Tan, G.I. Webb, G. Forestier, M. Salehi,                 [39] W.H. Clohessy, R.S. Wiltshire, Terminal guidance system for satellite rendezvous, J.
+     Deep learning for time series classiﬁcation and extrinsic regression: a current survey,             Aerosp. Sci. 27 (9) (1960) 653–658.
+     ACM Comput. Surv. 56 (9) (2024) 1–45.                                                          [40] J.L. Ba, J.R. Kiros, G.E. Hinton, Layer normalization, (2016). arXiv preprint
+[17] J.F. Torres, D. Hadjout, A. Sebaa, F. Martínez-Álvarez, A. Troncoso, Deep learning                  arXiv:1607.06450
+     for time series forecasting: a survey, Big Data 9 (1) (2021) 3–21.                             [41] K. He, X. Zhang, S. Ren, J. Sun, Deep residual learning for image recognition, in:
+[18] Y. Zhang, P. Lu, Y. Wang, Intention recognition of non-cooperative space targets                    Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition,
+     based on GMM-HMM, IFAC-Pap. 59 (20) (2025) 1279–1284.                                               2016, pp. 770–778.
+[19] R. Zhao, Intention recognition method for spatial non-cooperative target based on              [42] D. Hendrycks, K. Gimpel, Gaussian error linear units (GELUs), (2016). arXiv preprint
+     improved random forest, Adv. Space Res. 77 (1) (2026) 714–728.                                      arXiv:1606.08415
+[20] Q. Sun, Z. Dang, Deep neural network for non-cooperative space target intention                [43] D.P. Kingma, J.L. Ba, Adam: a method for stochastic optimization, in: Proceedings
+     recognition, Aerosp. Sci. Technol. 142 (2023) 108681.                                               of the International Conference on Learning Representations (ICLR), 2015. https:
+[21] J. Li, Z. Yang, Y. Luo, Intention inference for space targets using deep convolutional              //doi.org/10.48550/arXiv.1412.6980
+     neural network, Adv. Space Res. 75 (2) (2025) 2184–2200.                                       [44] T.S. Kelso, CelesTrak: Satellite Orbital Data, 2025, (https://celestrak.org/satcat/).
+[22] Q. Wen, T. Zhou, C. Zhang, C. Weiqi, Z. Ma, J. Yan, L. Sun, Transformers in time                    Accessed: 2025-12-11.
+     series: a survey, in: Proceedings of the 32nd International Joint Conference on Artiﬁ-         [45] J. Tschauner, P. Hempel, Rendezvous zu einem in elliptischer Bahn umlaufenden
+     cial Intelligence (IJCAI-23), International Joint Conferences on Artiﬁcial Intelligence             Ziel, Astronaut. Acta 11 (2) (1965) 104–109.
+     Organization, 2023, pp. 6778–6786.                                                             [46] K. Yamanaka, F. Ankersen, New state transition matrix for relative motion on an
+[23] G. Zerveas, S. Jayaraman, D. Patel, A. Bhamidipaty, C. Eickhoﬀ, A transformer-based                 arbitrary elliptical orbit, J. Guid. Control Dyn. 25 (1) (2002) 60–66.
+     framework for multivariate time series representation learning, in: Proceedings of
+     the 27th ACM SIGKDD Conference on Knowledge Discovery & Data Mining, 2021,
+     pp. 2114–2124.
+
+
+
+
+                                                                                               18
+

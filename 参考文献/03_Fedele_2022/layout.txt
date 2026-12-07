@@ -1,0 +1,846 @@
+===== PDF PAGE 001 =====
+
+                IEEE TRANSACTIONS ON CONTROL OF NETWORK SYSTEMS, VOL. 9, NO. 3, SEPTEMBER 2022                                                             1227
+
+
+
+
+            A Generalized Gazi–Passino Model With
+            Coordinate-Coupling Matrices for Swarm
+               Formation With Rotation Behavior
+      Giuseppe Fedele , Member, IEEE, Luigi D’Alfonso , and Veysel Gazi , Senior Member, IEEE
+
+
+   Abstract—In this article, a kinematic continuous time                            This problem arises in a number of applications, such as
+swarm model is considered by extending the results in                            swarming, schooling, flocking, or rendezvous, and for this
+the paper “A class of attractions/repulsion functions for
+                                                                                 reason, it can be regarded as fundamental for other forms of
+stable swarm aggregations” (as shown in the International
+Journal of Control, vol. 77, pages 1567–1579). The exten-                        swarm system control. The consensus can be regarded as the fun-
+sion regards a more general class of attraction/repulsion                        damental step for solving other control problems for swarm sys-
+functions that can be used to explain the formation of                           tems: the formation problem where the aim is to control agents
+rotational patterns in a swarm of agents. The main charac-                       to form and maintain some relative positions or a prescribed
+teristic of this model is the introduction of two coordinate-                    shape [7]; flocking where agents reach a cohesiveness from their
+coupling matrices weighting both the attractive and the
+repulsive interactions among the agents. A stability anal-                       initial positions and move in the same direction at the same
+ysis is presented to characterize the swarm in terms of size                     speed [8], [9]; and consensus/cohesion tracking where a group
+and cohesiveness. Moreover, a class of attraction/repulsion                      of agents self-organizes to track a reference trajectory [10], [11].
+functions is presented to guarantee the cohesiveness of                             Far from being exhaustive due to the vast amount of literature
+the swarm in a polytopic region and a steady-state motion                        on formation control, only some of the most commonly
+of the agents in a rotational frame around the swarm cen-
+troid. Numerical simulations are provided to illustrate the                      used methodologies to achieve the formation of a cohesive
+obtained results.                                                                or aggregated swarm are briefly described here. Generally
+                                                                                 speaking, control strategies for multiagent systems may be
+  Index Terms—Agent-based systems, autonomous sys-
+tems, cooperative control, swarms.
+                                                                                 divided into two categories: 1) the centralized scheme and
+                                                                                 2) the distributed one. In the centralized scheme, a central
+                                                                                 processing unit is in charge to monitor the coordination of
+                           I. INTRODUCTION                                       the team in order to accomplish the formation task based
+      HE STUDY of swarm behaviors, in terms of collective                        on the information gathered from all agents. Conversely, in a
+T     dynamics of groups of autonomous mobile agents, has
+attracted increasing attention in recent years due to its wide use in
+                                                                                 distributed control architecture, the agents can communicate and
+                                                                                 share information with neighboring members without the aid
+theoretical research and engineering applications [2], [3]. These                of a central unit. While the centralized scheme lacks robustness
+studies typically focus on analyzing how coordinated collective                  in the case of failure of the central unit, the distributed systems
+behavior arises as a result of local interactions among the indi-                are more robust and scalable [12]. In formation control for a
+viduals. A traditional and well-studied behavior of multiagent                   group of coordinated agents, different control topologies can be
+systems is consensus, where the goal is for the states of all agents             adopted depending on the specific scenarios: Artificial potential
+to converge to a common desired value by implementing an                         field, behavior-based formation control, leader–follower, and
+appropriate protocol [4]–[6].                                                    virtual structure methods, just to name a few.
+                                                                                    The most widely used approach in the formation control
+   Manuscript received 25 May 2021; revised 1 September 2021; ac-                is the artificial potential field method, which generates repul-
+cepted 7 November 2021. Date of publication 6 January 2022; date of              sive/attractive forces for mobile agents to avoid collisions and
+current version 19 September 2022. Recommended by Associate Editor
+L. Pavel. (Corresponding author: Giuseppe Fedele.)                               maintain distances among them. The idea of using potential
+   Giuseppe Fedele is with the Department of Informatics, Modeling,              functions for the specification of robot tasks was pioneered by
+Electronics and Systems Engineering, University of Calabria, 87036               Khatib [13] and used in a plethora of papers in order to specify
+Rende, Italy (e-mail: giuseppe.fedele@unical.it).
+   Luigi D’Alfonso is with the GiPStech s.r.l., 87036 Rende, Italy (e-mail:      interagent interactions and interactions of the agents with their
+l.dalfonso@gipstech.com).                                                        environment.
+   Veysel Gazi was with the Department of Electrical and Electronics                Another common method is the leader–follower approach,
+Engineering, Faculty of Engineering, Marmara University, 34722 Is-
+tanbul, Turkey. He is now with the Faculty of Electrical and Electron-           where a physical or virtual leader is considered to define actions
+ics Engineering, Department of Control and Automation Engineering,               for the other agents [14], [15]. These actions are obtained
+Yildiz Technical University, Davutpasa, Esenler, 34220 Istanbul, Turkey          through interaction among neighbors [16] or interaction with
+(e-mail: vgazi@yildiz.edu.tr).
+   Digital Object Identifier 10.1109/TCNS.2022.3141012                           the leader [17]. Two basic types of feedback controller for
+
+                   2325-5870 © 2022 IEEE. Personal use is permitted, but republication/redistribution requires IEEE permission.
+                                 See https://www.ieee.org/publications/rights/index.html for more information.
+
+
+       Authorized licensed use limited to: Northeastern University. Downloaded on December 07,2026 at 03:20:52 UTC from IEEE Xplore. Restrictions apply.
+
+===== PDF PAGE 002 =====
+
+1228                                                          IEEE TRANSACTIONS ON CONTROL OF NETWORK SYSTEMS, VOL. 9, NO. 3, SEPTEMBER 2022
+
+
+
+maintaining the formation are usually exploited [18]: 1) the                      a light beam vertically into the water. To this aim, a model
+l − ψ controller, whose aim is to maintain a desired length and                   is designed that contains an active motion, a weak attractive
+a desired relative angle between the leader and the follower                      force toward the light beam, and mutual repulsion between
+and 2) the l − l controller that considers the relative position of               the Daphnia. Another example can be found in [33], where
+three agents and maintain the desired lengths between them. The                   collective vortex formation by congeneric spadefoot toad tad-
+behavior-based control for swarm formation, first introduced                      poles, Spea bombifrons and Spea multiplicata, is observed in
+in [19], considers a set of predefined basic behaviors, such as                   laboratory experiments. The transitions in the social behavior
+obstacle avoidance, formation keeping, and goal seeking. The                      and collective motion of the marine flat worm Symsagittifera
+final control command is then determined as the sum of such                       roscoffensis renowned as the plant-animal are studied in [34],
+basic behaviors weighted by distinct gains, which represent the                   where a model is proposed to show how individual worms move,
+desired behavior response to sensory input [20].                                  how small groups of worms interact with one another, and how
+   In [21], the virtual structure approach is proposed to address                 circular mills form. These circular mills eventually lead to such
+the problem of the maintenance of a geometric configuration                       high densities that the worms can form continuous biofilms and,
+during movement. The swarm is then considered as a collection                     thus, act as if they are a superorganismic seaweed. In many
+of elements, which maintain a rigid relationship to each other                    cases, the function of these aggregations remains unknown as
+and to a reference frame. The shape of the formation is then                      in the schools of up to 50 basking sharks Cetorhinus maximus
+organized as a rigid body and obtained, at the first stage, by                    observed in the southern Gulf of Maine from early September
+matching the physical position of the formation to the position                   through mid-October 2002 [35], which exhibit a variety of
+of the virtual body [22].                                                         schooling patterns, including echelon, cartwheel, and milling
+   There are also many other methods in the application of                        formations. Indeed, the absence of potential predators in the
+formation control. For example, in [23] and [24], a method                        area suggests that it is not an antipredation response but maybe
+relying on concepts from differential geometry is proposed to                     a group courtship behavior.
+face the problem of controlling a large number of robots. Such                       Among the models proposed in the relevant literature, one
+a method permits to derive controls for the single agents by                      of the earliest contributions can be found in [36], where a
+first defining the macroscopic behavior or characteristics of                     virtual leader is used to manipulate group geometry and direct
+the swarm. More recently, a novel distributed model-predictive                    the motion of the group. In the particular case of a stationary
+control architecture is proposed in [25], where a model for swarm                 virtual leader, a rotating swarm behavior can be obtained. Using
+formation is jointly exploited within a model-predictive control                  the same arguments, applied to a model of all-to-all coupled
+framework to reduce as much as possible the use of on-board                       identical particles moving in the plane at unit speed, in [37],
+sensors in long-range missions of autonomous vehicles.                            a design methodology to stabilize isolated relative equilibria
+   A very recent survey and application-focused atlas of collec-                  corresponding to circular motion of all particles with fixed
+tive behavior coordination algorithms for the multiagent system                   relative phases is proposed. In [38], it is shown that collective
+can be found in [26].                                                             motions, including rendezvous, circular patterns, and logarith-
+   Recently, the problem of investigating swarm models for a                      mic spiral patterns, can be achieved by introducing Cartesian
+rotating formation in multiagent systems has received consid-                     coordinate coupling to the existing consensus algorithms. As
+erable attention [27]. Many circular motion phenomena occur                       a drawback, this model requires very strict conditions on the
+in nature, such as celestial motion and Earth orbiting satellites.                control parameters and the graph topology to ensure that agents
+The circular group movement is a typical example of collective                    move on circular orbits. Other works consider the motion on
+behavior also observed in a wide range of biological systems.                     spherical orbits or spherical formation tracking [39], [40], where
+Some Paenibacillus species, for example, can exhibit complex                      specific agent dynamics are considered for tracking given orbits
+pattern forming behavior. A kind of Paenibacillus, P. vortex, is                  on a sphere [39] or combination of pitch and yaw velocities
+so named because of the vigorous rotation of entire colonies and                  together with surge acceleration is used for formation tracking
+of areas within colonies [28].                                                    on a sphere [40].
+   Other microorganism colonies, such as Escherichia coli                            It is worth to underline that there is no definitive and gen-
+bands, exhibit a nontrivial macroscopic behavior. In particular,                  erally applicable definition of rotational movements. On the
+when the cells are close to a solid surface, they trace out circular              other hand, there is a lot of interest in identifying the common
+trajectories [29]. Moreover the bacteria within the colonies                      causes or fundamental principles underlying this behavioral phe-
+growing on wet agar surfaces produce turbulent as well as rotat-                  nomenon [41]. For these reasons, based on the results presented
+ing motions [30]. In [31], based on simple assumptions directly                   in [1], in this article, a generalized model is proposed to explain
+related to the experimental observations on colony formation                      the collective rotation of the individuals in one direction. The
+under various conditions, a one-dimensional model is developed                    choice to refer to the results in [1] is not accidental. In fact,
+to characterize the self-organized collective behavior of a large                 Gazi and Passino [1] investigate the properties of a simple
+number of bacteria Proteus mirabilis that develop a series of                     model describing swarm aggregation on the basis of the general
+concentric rings, when inoculated on the surface of a suitable                    understanding in biology, where swarming behavior can be
+hard agar medium.                                                                 analyzed in terms of an interplay between a long-range attraction
+   A circular behavior is also known in animal aggregations.                      and a short-range repulsion among the individuals. However,
+In [32], the swirling motion in groups of Daphnia Magna is                        the model is not able to explain the mechanisms of rotational
+studied showing that vortex formation is induced by sending                       behavior [3].
+       Authorized licensed use limited to: Northeastern University. Downloaded on December 07,2026 at 03:20:52 UTC from IEEE Xplore. Restrictions apply.
+
+===== PDF PAGE 003 =====
+
+FEDELE et al.: GENERALIZED GAZI–PASSINO MODEL                                                                                                             1229
+
+
+
+   The idea exploited in this article consists of weighting these               maxi=1,...,d λi (S) and λmin (S) = mini=1,...,d λi (S) the maxi-
+two terms (attraction–repulsion) by two matrices that couple                    mum and minimum eigenvalue of S, respectively. The identity
+the coordinate components of each agent. The approach has                       matrix in M is indicated as Id . A column vector of dimension n
+been already used in [27], where a model for vortex formation                   with all entries equal to 1 is indicated with 1n , while a column
+is proposed. However, the model in [27] is not so general: it                   vector with all the elements equal to zero with 0n . R+ denotes
+requires an external reference trajectory (virtual leader) known                the set of positive real numbers. B(c, r) with c ∈ Rn is the ball of
+to all the agents and a specific interaction term. The presence                 center c and radius r ∈ R+ , i.e., B(c, r) = {z ∈ Rn : ||z − c|| ≤
+of the virtual leader makes emerging swarm behavior unnatural                   r, }. Given a finite set F ⊂ Rq , |F | is its cardinality. || · || denotes
+although it permits to synthesize scalable control laws that are                the 2-norm operator.
+simple at the individual level [36].
+   In contrast, in this article, the interaction is through a gen-                                   II. PROBLEM FORMULATION
+eral class of attraction–repulsion functions that capture most
+                                                                                   Consider a group of n agents whose positions at time t ≥ 0
+of the attraction and repulsion forces between individuals in
+                                                                                are denoted by zi (t) ∈ Rd , i = 1, 2, . . ., n. The dynamic model
+nature, biology, etc. In fact, many different functions satisfy the
+                                                                                of each agent is described by the single integrator
+conditions of the considered class [1], [3] and are in line with
+the actual understanding of collective behavior mechanisms,                                        żi (t) = ui (t), i = 1, 2, . . ., n                   (1)
+according to which the interactions between the units can be
+simple (attraction/repulsion) or more complex (combinations of                  where ui (t) ∈ Rd is the control protocol to be designed so that
+simple interactions) and can occur between neighbors in space                   the agents aggregate in a hyperball B(z̄, ρ), where
+or in an underlying network [42].
+                                                                                                                    1
+                                                                                                                       n
+   In this sense, the model here presented is general; it holds for                                          z̄ =         zi (t)
+any finite-dimensional space and guarantees that the centroid of                                                    n i=1
+the swarm members is stationary and imposes slight restrictions
+                                                                                is the centroid of the swarm members, aggregate in an imposed
+on the choice of the coupling matrices in the interaction terms.
+                                                                                polytopic region, or start a rotating behavior around z̄ by choos-
+Such coupling matrices provide degrees of freedom to the swarm
+                                                                                ing a fixed axis of rotation and speed.
+and allow us to model the overall emergent rotational behavior
+                                                                                   Note that although the single-integrator model in (1) is simple,
+in engineering and natural swarms, also giving the flexibility,
+                                                                                it is very relevant since the results obtained for that model
+with an appropriate choice of the potential function parameters,
+                                                                                can be easily applied and recovered for swarms composed of
+to prespecify the axis and speed of rotation. Furthermore, by
+                                                                                agents with specific dynamics such as fully actuated agents
+particular choice of these interaction matrices, the swarm can
+                                                                                with model uncertainties and nonholonomic agents with model
+exhibit static configuration at the steady state in terms of cohe-
+                                                                                uncertainties [3]. In fact, the advantage of the single-integrator
+siveness: ball, polytopes, hyperplanes.
+                                                                                model is to be general and independent from the specific agent
+   Finally, unlike the above cited papers implementing ad-hoc
+                                                                                dynamics. With this respect, it can serve as a reference trajectory
+models to obtain only collective rotational behaviors or capable
+                                                                                generator for systems composed of specific agent dynamics.
+of interpreting experimental data, the method here proposed
+is general, since it is based on a very general class of at-
+                                                                                A. Preliminaries
+traction/repulsion functions, and it is more flexible since it
+permits to modify the swarm behavior by changing on the fly                         Throughout this article, a swarm of n agents is modeled as
+the coordinate-coupling matrices of the model. Indeed, such                     a graph. Specifically, agents are represented as nodes of the
+matrices represent free parameters of the swarm model, and                      graph, and interactions due to sensing and communication are
+their tuning gives a simple way to readjust and reorganize the                  represented as edges of the graph. An undirected graph is a
+formation based on the task under consideration.                                set G = {V, E}, where V = {1, . . ., n} is a nonempty finite set
+   This work constitutes the first study for the given model with               of nodes, one for each agent of the swarm, and E ⊆ {(i, j) :
+that respect.                                                                   i, j ∈ V, i = j} is a set of unordered pairs of vertices. The
+   The remainder of this article is organized as follows. Section II            set of neighbors of the ith agent is denoted by Ni = {j ∈
+presents the problem formulation together with a brief glimpse                  V \{i} : (i, j) ∈ E}. The graph G is complete if there is an
+to graph theory. The new model and its main properties are                      edge for each pair of nodes. G is encoded by the Laplacian matrix
+analyzed in Section III. The rotational behavior of the swarm                   LG = ΔG − AG . The matrix AG is the adjacency matrix defined
+is proven in Section IV. Section V contains some numerical                      as
+results. Finally, Section VI concludes this article.                                                          
+                                                                                                                 1, if (i, j) ∈ E
+                                                                                                 AG (i, j) =
+                                                                                                                 0, otherwise
+Notations                                                                       i, j = 1, 2, . . ., n. ΔG = diag(Δ1 , Δ2 , . . ., Δn ) is the diagonal
+   Define with M the set of d × d matrices with real elements.                  degree matrix, where Δi = |Ni | is the degree of the ith agent.
+Consider P ∈ M and denote as P s = 1/2(P + P T ) the sym-                       Let ΔG,max = maxi=1,2,...,n Δi be the maximum degree among
+metric part of P . Let S ∈ M with S = S T and denote with                       all agents. Some properties of LG are important for the analysis
+λi (S) the ith eigenvalue of S. In addition, denote as λmax (S) =               of aggregation characteristics of the swarm [43].
+
+      Authorized licensed use limited to: Northeastern University. Downloaded on December 07,2026 at 03:20:52 UTC from IEEE Xplore. Restrictions apply.
+
+===== PDF PAGE 004 =====
+
+1230                                                          IEEE TRANSACTIONS ON CONTROL OF NETWORK SYSTEMS, VOL. 9, NO. 3, SEPTEMBER 2022
+
+
+
+   1) LG has at least one zero eigenvalue with the associated                        Assumption 2: There exists a unique distance δ at which
+      eigenvector 1n .                                                            ga (δ) = gr (δ). Moreover, ga (||y||) > gr (||y||) for ||y|| > δ and
+   2) LG has a simple zero eigenvalue if and only if the corre-                   gr (||y||) > ga (||y||) for ||y|| < δ;
+      sponding graph is connected.                                                   Assumption 3: The attraction and the repulsion terms ga (||y||)
+   3) The quadratic form                                                          and gr (||y||) are chosen such that there exist corresponding
+                                                                                 functions Ja , Jr : R+ → R, for which one has
+                z T (LG ⊗ Id ) z =       ||zi − zj ||2
+                                           (i,j)∈E                                        y Ja (||y||) = yga (||y||),        y Jr (||y||) = ygr (||y||).
+
+      where z = [z1T , . . ., znT ]T and ⊗ denotes the Kronecker                     The kinematic model (3), however, is not able to describe
+      product, is positive semidefinite.                                          the swarm behavior in some engineering applications, where
+   4) For a connected graph, the second smallest eigenvalue                       individuals never stop, like the more complicated movement
+      λ2 (LG ) > 0; moreover, one has that                                        where agents self-organize starting a rotating motion in a single
+                                                                                  direction, neither to describe some pattern formation in swarms
+                                     x T LG x
+                          min            T
+                                              = λ2 (LG ) > 0.                     of biological entities.
+                   ||x||=0, 1n T x=0 x x                                            In order to overcome this drawback, in this article, the
+       Therefore, xT LG x ≥ λ2 (LG )||x||2 ∀x ∈ Rn , such that                    attraction–repulsion function is modified as
+       ||x|| = 0 and 1n T x = 0; note that these are the nonzero                                 g(y) = −ga (||y||)Hy + gr (||y||)M y                     (4)
+       vectors, which are orthogonal to 1n .
+   5) If the graph is complete, i.e. Ni = {V \{i}}, i = 1, . . ., n               where H, M ∈ M denote Cartesian-coordinate-coupling matri-
+       then λ1 (LG ) = 0, λ2 (LG ) = · · · = λn (LG ) = n, and                    ces.
+       ΔG,max = n − 1.                                                               Unlike the model in [1], the presence of the two matrices
+  These properties will be used throughout the following                          H and M introduces some degrees of freedom in the swarm
+sections.                                                                         dynamics, as exploited in the remainder of this article. If the
+                                                                                  matrices H and M are chosen as Id , then the model (1) with (2)
+               III. SWARM MODEL AND PROPERTIES                                    and (4) becomes the proposed one in [1].
+   Gazi and Passino [1] proposed a simple swarm model that                           The idea of using matrices to couple agents’ coordinates is
+consists of a number of individuals (or members) with the                         not new. In [38], for example, the collective motions of a team
+same attraction–repulsion role and with identical interaction                     of vehicles with double-integrator dynamics are investigated by
+strength among the individuals. They have shown that the model,                   considering the introduction of a rotation matrix to an existing
+based on artificial potential field methods, can capture the basic                consensus algorithm. Moreover, in [10], some properties of these
+features of aggregation, cohesion, and stability of a swarm. Such                 matrices are exploited in order to obtain several static configura-
+properties are of interest in formation control and distributed                   tions or rotating behaviors in the steady state for a restricted class
+optimization problems. The control protocol of an individual                      of swarm models without general attraction–repulsion functions.
+agent is chosen as                                                                The results in this article are more general and applicable to
+                                                                                 a larger class of systems. The main characteristics of the new
+                  ui (t) =       g(zi (t) − zj (t))            (2)                model are shown below. In particular, the same results derived
+                                j∈Ni                                              in [1] are extended taking into account the presence of the
+                                                                                  two weight matrices and the assumption of connected, but not
+where g(·) : Rd → Rd represents the interaction force between                     necessarily complete, graph.
+the corresponding agents, and it is assumed to have a long-range                     Lemma 1: The centroid z̄ of the swarm described by the
+attraction and short-range repulsion nature. According to [1],                    model (1), (2), (4) is stationary for all t.
+some properties were proven [3] in the case of complete graph.                               The reciprocity of interactions in   (2) guarantees that
+    1) the centroid z̄ of the swarm is stationary over time.                      Proof:
+                                                                                     n                                               n
+                                                                                         u
+                                                                                     i=1 i  (t) =  0d ∀t. Therefore, the quantity    i=1 żi (t) is equal
+    2) the swarm moves toward and remains within a bounded                        to 0d for all time instants, and the proof follows.                  
+       region.                                                                       As the first step, the stability analysis of swarm cohesion is
+    3) the swarm reaches the bounded region in finite time.                       investigated exploiting the tendency of each member to move
+    4) the swarm converges to a steady-state configuration.                       toward the centroid of the swarm. The aggregating behavior of
+   These properties are satisfied if the following assumptions                    the swarm is considered in the two scenarios of bounded and
+holds.                                                                            unbounded repulsion. To this aim, the Lyapunov function
+   Assumption 1: The attraction–repulsion function g(·) is of the
+                                                                                                                      1 T
+form                                                                                                                     N
+                                                                                                               V =         e ei
+                   g(y) = −y (ga (||y||) − gr (||y||))                     (3)                                        2 i=1 i
+
+where ga : R+ → R+ represents the magnitude of the attraction                     is chosen as the candidate to specify the ultimate bound of the
+term and has a long range, whereas gr : R+ → R+ represents                        swarm, where ei := zi − z̄. Since from Lemma 1, we have z̄˙ =
+the magnitude of the repulsion term and has a short range.                        0d , for each individual i, the time derivative of the distance from
+
+       Authorized licensed use limited to: Northeastern University. Downloaded on December 07,2026 at 03:20:52 UTC from IEEE Xplore. Restrictions apply.
+
+===== PDF PAGE 005 =====
+
+FEDELE et al.: GENERALIZED GAZI–PASSINO MODEL                                                                                                             1231
+
+
+
+the centroid can be written as follows:                                         Therefore, we have
+                                                                                                                         √
+ ėi = −      [ga (||ei − ej ||)H − gr (||ei − ej ||)M ] (ei − ej ).                               V̇2 ≤ βΔG,max ||M || n||e||              (7)
+         j∈Ni                                                                                          n              √
+                                                                                where the inequality i=1 ||ei || ≤ n||e|| has been used. Sub-
+Taking the time derivative of V , we obtain V̇ = V̇1 + V̇2 with                 stituting (6) and (7) into V̇ , we obtain
+                                                                                                                                    √
+                     
+                     n 
+                                                                                    V̇ ≤−αλmin (H s )λ2 (LG )||e||2 + βΔG,max ||M || n||e||
+         V̇1 = −                ga (||ei − ej ||)eTi H(ei − ej )
+                     i=1 j∈Ni                                                   which implies that V̇ is negative definite if the following holds:
+                                                                                                                           √
+                                                                                                           βΔG,max ||M || n
+                  
+                  n                                                                             ||e|| ≥
+          V̇2 =                gr (||ei − ej ||)eTi M (ei − ej ).                                         αλmin (H s )λ2 (LG )
+                    i=1 j∈Ni                                                    and the motion of the swarm is uniformly bounded within the
+                                                                                region B(z̄, r).                                          
+A. Bounded Repulsion                                                               Remark 1: If the graph is complete, i.e., ΔG,max = n − 1,
+   In this section, we consider the case in which the repulsive                 λ2 (LG ) = n, then the bound given by (5) becomes
+                                                                                                                             √
+term is constant or bounded and the attraction is bounded from                                                 β||M ||(n − 1) n
+below.                                                                                           ||zi − z̄|| ≤                  .        (8)
+                                                                                                                 αλmin (H s )n
+   Theorem 1: Consider the swarm described by the model (1),
+(2), (4) with constant or bounded repulsion gr (||y||)||y|| ≤ β                 B. Unbounded Repulsion
+and linearly bounded from below attraction ga (||y||) ≥ α for
+some α, β ∈ R+ . Let H s > 0 and assume that the graph G is                        Here, we consider the case of unbounded repulsion for in-
+connected; then, the swarm moves toward and remains within a                    finitesimally small arguments. As in the previous scenario, the
+bounded region B(z̄, r) with                                                    attraction is assumed to be linearly bounded from below. We
+                                        √                                       assume that the norm of the repulsive term is unbounded and
+                         βΔG,max ||M || n                                       satisfies the inequality gr (||y||)||y|| ≤ β/||y||, which means that
+                    r=                       .               (5)
+                        αλmin (H s )λ2 (LG )                                    as ||y|| → 0, gr (||y||)||y|| → ∞, but grows slower than the term
+                                                                                β/||y||.
+   Proof: The term V̇1 can be restated with respect to (w.r.t.) the                Theorem 2: Consider the swarm described by the model (1),
+set of the edges E and bounded as                                               (2), (4) with unbounded repulsion gr (||y||)||y|| ≤ β/||y|| and
+                                                                               linearly bounded from below attraction ga (||y||) ≥ α for some
+      V̇1 = −        ga (||ei − ej ||)(ei − ej )T H(ei − ej )
+                                                                                α, β ∈ R+ . If H s > 0, M s ≥ 0 and the graph G is connected,
+                (i,j)∈E
+                                                                               then the swarm moves toward and remains within a bounded
+         ≤ −αλmin (H s )                    ||ei − ej ||2 .                     region B(z̄, r) with
+                                (i,j)∈E                                                                   
+                                                                                                               βλmax (M s )|E|
+By using the properties of the Laplacian matrix recalled in                                         r=                            .              (9)
+                                                                                                             αλmin (H s )λ2 (LG )
+Section II, it follows that
+                                                                                  Proof: Following the same lines of Theorem 1, the term V̇1 is
+  V̇1≤−αλmin (H s )eT (LG ⊗ Id ) e ≤−αλmin (H s )λ2 (LG )||e||2
+                                                                                bounded as in (6), while V̇2 can be bounded as follows:
+                                                                    (6)
+where e = [eT1 , . . ., eTn ]T . Here, the second inequality follows                                     V̇2 ≤ βλmax (M s )|E|.
+from the fact that the vector vj  [e1 (j), . . ., en (j)]T ∈ Rn con-
+taining the jth component of each vector ei , i = 1, . . ., n, is such             Finally, V̇ is negative definite if
+that vjT 1n = 0 ∀ j = 1, . . ., d. This, on the other hand, stems                                                βλmax (M s )|E|
+from the fact that agents are not at consensus and that interactions                                 ||e||2 >
+                                                                                                                αλmin (H s )λ2 (LG )
+are reciprocal. Due to the repulsive component of the interaction
+function, the consensus steady state could be achieved only if all              and then each individual moves toward the region
+                                                                                                           
+the agents were originally located at the same point. Similarly,
+                                                                                                              βλmax (M s )|E|
+the second term V̇2 can be bounded as                                                        ||zi − z̄|| ≤                        .
+                                                                                                             αλmin (H s )λ2 (LG )
+              
+              n                      
+      V̇2 ≤         ||ei || ||M ||          gr (||ei − ej ||)||ei − ej ||.                                                                                 
+              i=1                    j∈Ni                                          Remark 2: In the case of a complete graph, the number of
+Note that from the hypothesis of bounded repulsion, it follows                  edges is |E| = n(n − 1)/2, λ2 (LG ) = n; then, the bound (9)
+that                                                                            becomes
+                                                                                                           
+           
+              gr (||ei − ej ||)||ei − ej || ≤ βΔG,max .                                                      βλmax (M s )(n − 1)
+                                                                                             ||zi − z̄|| ≤                       .      (10)
+           j∈Ni                                                                                                2αλmin (H s )
+
+      Authorized licensed use limited to: Northeastern University. Downloaded on December 07,2026 at 03:20:52 UTC from IEEE Xplore. Restrictions apply.
+
+===== PDF PAGE 006 =====
+
+1232                                                          IEEE TRANSACTIONS ON CONTROL OF NETWORK SYSTEMS, VOL. 9, NO. 3, SEPTEMBER 2022
+
+
+
+   Note that these bounds are conservative and the actual swarm                   Special Orthogonal group SO(d):
+size is smaller than the obtained bounds. Moreover, if M s > 0,                                                               
+                                                                                    SO(d) = Q ∈ M : det(Q) = 1, QQT = QT Q = Id .
+then the collision avoidance among agents is ensured.
+                                                                                  SO(d) is a group, where Id is the neutral element. Moreover,
+C. Cohesion in a Polytopic Region                                                 the multiplication and the inversion are both smooth. This makes
+                                                                                  SO(d) a manifold of the set of matrices Rd×d (Lie group). The
+   Previous results can be specialized in order to guarantee the                  dimension of SO(d) is d(d − 1)/2, and it leaves a d-dimensional
+cohesion of the agents in a polytopic region centered at the                      sphere invariant. Therefore, the matrices in SO(d) are rotation
+swarm centroid.                                                                   matrices. Let us consider a rotation matrix R ∈ SO(d) repre-
+   Corollary 1: Let zi,k and z̄k be the kth coordinate,                           senting the relative orientation of an object w.r.t. an inertial
+with k = 1, . . ., d, of the ith agent and of the swarm cen-                      frame. If R is a time-varying matrix, meaning that the relative
+troid, respectively. If the matrices H and M are chosen as                        orientation of the object is changing with time, its time derivative
+H = Id and M = QT ΛQ with QT Q = QQT = Id and Λ =                                 can be expressed as Ṙ = RA, where the matrix A represents
+diag(λ1 , . . ., λd ), λi ≥ 0, i = 1, . . ., d, then the agents enter the         the so-called angular velocity matrix. It is a skew-symmetric
+polytopic region:                                                                 matrix, whose elements are composed of the elements of the
+    1) in the bounded repulsion case:                                             angular velocity vector leading to the time change in R. From
+                                                       √                          the above equality, the matrix A can be written as A = RT Ṙ. For
+                                         λk βΔG,max n
+                         |zi,k − z̄k | ≤                            (11)          example, consider the case of SO(3). If an object rotates with
+                                             αλ2 (LG )
+                                                                                  angular velocity vector ωA = (ωx , ωy , ωz )T about an inertial
+    2) in the unbounded repulsion case:                                           frame, the corresponding angular velocity matrix is given by
+                                                                                                          ⎛                   ⎞
+                                                                                                                0 −ωz ωy
+                                       λk β|E|                                                        A = ⎝ ωz 0 −ωx ⎠ .
+                     |zi,k − z̄k | ≤             .                       (12)
+                                       αλ2 (LG )                                                               −ωy ωx      0
+   Proof: Since the matrix Q is unitary, then by making the                       Note that both A and ωA define the axis of rotation, the direction
+change of variable zi = QT yi , the swarm model can be rewritten                  of rotation (based on the right-hand rule), and the speed of
+as                                                                                rotation (the magnitude of the vector) for d ≥ 3 (the case d = 2
+                                                                                 corresponds to a rotation around an axis orthogonal to the 2-D
+   ẏi = −     [ga (||yi − yj ||) − gr (||yi − yj ||)Λ] (yi − yj ).               plane). In fact, if u ∈ Rd is the rotation axis, it must satisfy
+             j∈Ni                                                                 Ru = u ∀t, from which RAu = 0d Therefore, the product Au
+The proof follows by using the same arguments                                     is equal to 0d and u is parallel to the vector defining A.
+                                                 of Theorems
+1 and 2 for the Lyapunov function V = 12 ni=1 (yi,k − ȳk )2 ,
+where ȳ = Qz̄.                                                                  A. Case of the Attraction Only With the Skew-Symmetric
+   Remark 3: The results in Corollary 1 can be extended to
+                                                                                  Coordinate-Coupling Matrix A
+similar matrices obtained by M through a rotation matrix R. In                       Let us consider the particular case with
+this case, the steady-state configuration will be rotated too w.r.t.
+                                                                                            ga (||y||) = ρ = const., gr (||y||) = 0, H = A
+the original one without modification of the mutual distances
+between agents. In particular, if the swarm is ensured to be driven               and then the model
+into a given bounded region using M , then it will go into the                                       
+                                                                                        żi (t) = −ρ   A(zi (t) − zj (t)), zi (t) ∈ R3 .                   (13)
+same region but rotated by R, if the M is changed in RM RT .
+                                                                                                        j∈Ni
+   Remark 4: The interaction imposed by the matrix M can
+be easily tuned to modulate the repulsion among agents on                            The model (13) has interesting properties. First, it is easy to
+the d-axis. In particular, if M = μId , μ ≥ 0, the interaction                    note that the swarm evolution occurs on planes perpendicular
+is uniformly distributed on the d dimensions. From a general                      to the axis of rotation ωA . In fact, by considering the function
+point of view, the repulsion modulated by M is related to its                     fi = 12 (ωA
+                                                                                            T
+                                                                                              zi )2 , it follows that
+eigenvalues, and the greater the module of an eigenvalue, the                                                       
+                                                                                              f˙i = −ρ(ωA    T
+                                                                                                               zi )    T
+                                                                                                                      ωA A(zi − zj ) = 0.
+stronger the interaction imposed on the related eigenspace.
+                                                                                                                     j∈Ni
+
+                       IV. ROTATING BEHAVIOR                                        Moreover, the swarm dynamics is cohesive; this follows by
+                                                                                  considering the Lyapunov function
+   When agents are inside the bounded region B(z̄, r), it is pos-
+                                                                                                                      1 T
+                                                                                                                            n
+sible to obtain a rotational behavior around the swarm centroid                                                V =         z zi
+by appropriately choosing the parameters of the model (1), (2),                                                       2 i=1 i
+(4), i.e., the attraction/repulsion functions and the matrices H
+                                                                                  whose derivative
+and M in (4). In order to investigate the capabilities of the                                               
+proposed swarm model to obtain a rotating behavior, for the                                    V̇ = −ρ              (zi − zj )T A(zi − zj ) = 0
+sake of the reader, the following arguments are exploited [44].                                           (i,j)∈E
+
+
+       Authorized licensed use limited to: Northeastern University. Downloaded on December 07,2026 at 03:20:52 UTC from IEEE Xplore. Restrictions apply.
+
+===== PDF PAGE 007 =====
+
+FEDELE et al.: GENERALIZED GAZI–PASSINO MODEL                                                                                                             1233
+
+
+                                            √                                                        ⎛                  ⎞
+reveals that V = constant and then ||zi || ≤ 2 V ∀i.                                          0                  −ωz ωy
+                                                                                            ⎜ ωz                  0 −ωx ⎟
+   The overall system can be represented in matrix form by                              H=A=⎝                           ⎠
+                           ż(t) = −ρQz(t)                             (14)                              −ωy     ωx   0
+
+where Q = LG ⊗ A and z(t) = (z1T (t), ..., znT (t))T . Assuming                 and d = 3. Then, the swarm will be bounded and reach a
+that the graph is connected, then the spectrum of the Laplacian                 dynamic configuration, where agents rotate around the axis
+assumes the form                                                                rotation defined by ωA (viz. the matrix A) passing through the
+                                                                                swarm centroid. Moreover, the motion will occur on planes
+            0 = λ1 (LG ) < λ2 (LG ) ≤ · · · ≤ λn (LG ).                         perpendicular to the axis of rotation, and the movement of
+The skew-symmetric matrix A has a null eigenvalue and a pair of                 each agents results in a sum of sin/cos signals at frequencies
+conjugated complex eigenvalues ±j||ωA ||. Then, the spectrum                    ρλk (LG )||ωA ||, k = 2, . . ., n.
+of the matrix Q is                                                                 Remark 5: Note that, given desired axis and direction of
+       ⎧                                                          ⎫             rotation, one can easily determine the vector ωA and construct
+       ⎪
+       ⎨                                                          ⎪
+                                                                  ⎬             the corresponding skew-symmetric matrix A. Moreover, the
+           0
+          , ±jλ 2 (L G )||ω A ||, . . ., ±jλ n (L G )||ω A ||   .           speed of rotation depends both on the magnitude of ωA and
+       ⎪
+       ⎩ n+2                                                ⎪ ⎭
+                                    2(n−1)
+                                                                                the connectivity of the interaction graph G through the eigen-
+                                                                                values of the graph Laplacian. Therefore, with different graph
+  Moreover, the matrix Q is skew symmetric since                                topologies, different speeds can be achieved for the individual
+                                                                                agents. Moreover, the rotation speeds can be scaled by scaling
+     LG ⊗ A + (LG ⊗ A)T = LG ⊗ A + LTG ⊗ AT = 03n
+                                                                                the angular velocity vector ωA .
+from which it follows that the exponential matrix eQ is orthog-
+onal. Additionally, det(eQ ) = 1, so eQt is a rotation matrix for               B. Case of Complete Graph
+each t ∈ R. Consider the singular value decomposition of Q, i.e.,
+                                                                                   In this section, we investigate sufficient conditions to guaran-
+Q = U SV T with U, V ∈ R3n×3n orthogonal matrices; then, we
+                                                                                tee common rotational behavior of the swarm, i.e., conditions
+have
+                          ⎛                          ⎞                          under which each individual rotates, with the same angular
+                             E1 . . .                                           velocity, around a common axis of rotation passing through
+                          ⎜ .. . .        ..         ⎟
+                          ⎜          .               ⎟                          the swarm centroid. This means that it is possible to make a
+         Σ = U T QU = ⎜ .                  .         ⎟
+                          ⎝       . . . En−1         ⎠                          time-varying change of variable by using a rotation matrix R
+                             ...               0n+2                             related to the skew-symmetric matrix A, i.e., R = eAt . The
+                                                                                swarm achieves a rotational movement if the agents reach fixed
+where each block Ei is a real 2-D matrix of the form                            steady-state positions in the rotating reference frame. This idea
+                                                                              is exploited in the following theorem, where conditions on the
+                                0 −1
+                     Ei = θ i                                                   coupling matrices H and M and on the interaction functions
+                                1 0
+                                                                                ga (|| · ||) and gr (|| · ||) are given.
+with θi = λi+1 (LG )||ωA ||, i = 1, . . ., n − 1 [45]. By the change               Theorem 4: Consider the swarm model (1), (2), (4) with
+of coordinates y(t) = U T z(t), (14) becomes                                    Assumptions 1–3 satisfied. If the graph G is complete, the
+                                                                                attractive term is chosen as ga (||y||) = 1/n and the matrices
+                          ẏ(t) = −ρΣy(t).
+                                                                                M = S − A and H = S with S = S T > 0 and A = −AT , then
+  Therefore                                                                     the swarm will reach a dynamic configuration, where agents
+                                                                                rotate around the swarm centroid with rotation axis and angular
+                          y(t) = e−ρΣt y(0)                                     velocity defined by the matrix A.
+where e−ρΣt has a block structure                                                  Proof: Consider a reference frame rotating around the swarm
+             ⎛ −ρE t                         ⎞                                  centroid z̄ with constant angular velocity, and let R ∈ SO(d)
+                     1
+               e        ...
+             ⎜ ..                            ⎟                                  be the transformation matrix from the default reference frame
+                        ..        ..
+             ⎜ .           .       .         ⎟                                  to this rotating one. Let
+             ⎜                               ⎟
+             ⎝          ... e  −ρEn−1 t      ⎠
+                                                                                                          yi = z̄ + R(zi − z̄)
+                 ...                    1n+2
+and the generic block is                                                        be the ith agent’s coordinates in the rotating reference frame.
+                                                                              Suppose that R is chosen such as Ṙ = RA; then, it is easy to
+                          cos(ρθi t) sin(ρθi t)                                 rewrite the swarm centroid and the interagent distances in terms
+            e−ρEi t =                              .
+                         − sin(ρθi t) cos(ρθi t)                                of the new coordinates yi , i = 1, . . ., n, as
+   The above derivations can be summarized in the following                                              1
+                                                                                                            n
+result.                                                                                                        yi = z̄                                    (15)
+                                                                                                         n i=1
+   Theorem 3: Consider the swarm model (1), (2), (4) with
+
+ga (||y||) = ρ = constant, gr (||y||) = 0, ωA = (ωx , ωy , ωz )T ,                                       yi − yj = R(zi − zj ).                           (16)
+
+
+      Authorized licensed use limited to: Northeastern University. Downloaded on December 07,2026 at 03:20:52 UTC from IEEE Xplore. Restrictions apply.
+
+===== PDF PAGE 008 =====
+
+1234                                                          IEEE TRANSACTIONS ON CONTROL OF NETWORK SYSTEMS, VOL. 9, NO. 3, SEPTEMBER 2022
+
+
+
+                                                                          TABLE I
+                                                                       SWARM BEHAVIOR
+
+
+
+
+   Note also that yi − yj  = zi − zj  since R is a rotation                   the aggregation behavior of the swarm. Therefore, S can be
+matrix. By using (15) and (16), the evolution of the ith agent,                   chosen based on the desired aggregation characteristics.
+w.r.t. the chosen rotating reference frame, becomes                                  For the sake of the reader, Table I summarizes the swarm
+             n                                                                 behavior based on the choice of coupling matrices.
+                                           1
+ ẏi (t) = −      ga (||yi − yj ||)RHRT − RART (yi − yj )
+                                           n
+             j=1                                                                                      V. NUMERICAL SIMULATIONS
+                          
+                          n
+                                                                                     In this section, the effectiveness of the proposed model is
+               + RM RT           gr (||yi − yj ||)(yi − yj ).                     shown by means of simulations on a team of agents moving
+                           j=1                                                    in the 3-D space. The proposed simulations represent the main
+ Considering the assumptions on M and H, the first term can be                    characteristics of the model, which differentiates it from the one
+rearranged to obtain                                                              proposed in [1].
+               n                       
+                    1
+     ẏi (t)=−        − gr (||yi − yj ||) RM RT (yi − yj ). (17)                  A. Example 1
+               j=1
+                    n
+                                                                                     This example aims to show the capability of the matrix M
+                                    −1
+Now, by defining Q = RM R , the agent evolution can be
+                                         T                                        to determine the final configuration of the swarm. The attrac-
+recast in                                                                         tion/repulsion function g(·) with linear attraction and unbounded
+                                                                                  repulsion is used in the simulation with
+          1                 
+             n                n
+ Qẏi = −       (yi − yj ) +     gr (||yi − yj ||)(yi − yj ). (18)
+          n j=1                                                                                    ga (||y||) = 1, gr (||y||) = 1/||y||2 .
+                             j=1
+
+Utilizing Assumption 3, (18) can be rewritten as                                  Note that these functions satisfy Assumptions 1–3 with Ja =
+                                                                                (1/2)x2 and Jr = ln(x). Assume that there are ten
+           n
+                  1                   
+                                     2                                            agents in the swarm, which are required to create a for-
+ Qẏi = −             yi ||yi − yj || − yiJr (||yi − yj ||) .
+                 2n                                                               mation on the xz plane passing through the swarm cen-
+           j=1, i=j
+                                                                                  troid. This is done by choosing the coordinate-coupling
+Since Q > 0, the agents tend to stationary positions (see [3,
+           s
+                                                                                  matrices as
+Th. 1, p. 33]). This means that agents converge to a constant
+configuration w.r.t. the rotating reference frame, and then, they                                                   H = I3
+start rotating with constant angular velocity (defined by the
+matrix A) around the swarm centroid.                                             and, for example
+   Remark 6: It is straightforward to conclude that if the angular                                                  ⎛  ⎞
+                                                                                                                 1 0 0
+velocity is zero along all the axes, then the agents will reach a                                           M = ⎝0 0 0⎠.
+steady-state constant configuration w.r.t. z̄.                                                                   0 0 2
+   Remark 7: Note here that, as before, the skew-symmetric
+matrix A determines the rotational (angular motion) behavior of                      With this choice and according to Corollary 1, the agents,
+the swarm. Therefore, as was the case in the previous subsection,                 as shown in Fig. 1, tend to enter the polytopic region and
+A can be chosen based on the desired axis, direction, and speed of                then to reduce the y-component of their distance from the
+rotation. In contrast, the symmetric and positive-definite matrix                 centroid. This is guaranteed by the null eigenvalue of the
+S together with A (and the attraction/repulsion function) affect                  matrix M .
+
+       Authorized licensed use limited to: Northeastern University. Downloaded on December 07,2026 at 03:20:52 UTC from IEEE Xplore. Restrictions apply.
+
+===== PDF PAGE 009 =====
+
+FEDELE et al.: GENERALIZED GAZI–PASSINO MODEL                                                                                                                 1235
+
+
+
+
+                                                                                    Fig. 3. Example 2: Agents’ trajectories. Initial (blue circles) and final
+                                                                                    (red crosses) positions. Axis of rotation (black line).
+
+
+
+
+Fig. 1. Example 1: Agents’ trajectories. Initial (blue circles) and final
+(red crosses) positions.
+
+
+
+
+Fig. 2.     Example 2: Agents’ initial positions. Graph connectivity.
+
+                                 TABLE II
+                        EXAMPLE 3: INITIAL CONDITIONS
+
+
+
+
+                                                                                    Fig. 4.   Example 2: Discrete Fourier transform of zi⊥ (t), i = 1, . . ., 5.
+
+
+
+                                                                                    (14.3, 51.7, 97.9, 135.4). A Fourier analysis is then conducted
+B. Example 2                                                                        on zi (t), i = 1, . . ., 5, to find the harmonics of the signals.
+   The rotation behavior of the swarm according to the model                        Fig. 4 shows the norm of the discrete Fourier transform of zi ,
+(13) is here considered. The swarm is composed of five agents                       namely, ||Zi ||, (where the dc frequency is removed for the sake
+initially organized as the connected graph shown in Fig. 2 with                     of readability) for all the agents w.r.t. the angular frequency ω.
+initial conditions reported in Table II.                                            As shown, for example, in the case of ||Z1 ||, the signal z1 (t)
+   The angular velocity vector is ωA = [1, −2, 3]T , while the                      contains all the frequencies ρλk (LG )||ωA ||, k = 2, . . ., 5.
+parameter ρ = 10. As evident in Fig. 3, there is no displacement
+of the agents along the direction parallel to the axis of rotation
+defined by the vector ωA , and the movement takes place on                          C. Example 3
+planes perpendicular to ωA .                                                           In this example, the rotational behavior exhibited by the
+   The obtained trajectories, as expected, are signals contain-                     proposed kinematic model, in the case of complete connectivity,
+ing harmonics at frequencies ρλk (LG )||ωA ||, k = 2, . . ., 5, i.e.,               is highlighted. A swarm with 20 agents is considered with the
+
+          Authorized licensed use limited to: Northeastern University. Downloaded on December 07,2026 at 03:20:52 UTC from IEEE Xplore. Restrictions apply.
+
+===== PDF PAGE 010 =====
+
+1236                                                          IEEE TRANSACTIONS ON CONTROL OF NETWORK SYSTEMS, VOL. 9, NO. 3, SEPTEMBER 2022
+
+
+
+                                                                                                              VI. CONCLUSION
+                                                                                     In this article, an extension to the swarm model of Gazi and
+                                                                                  Passino was presented. The model has the advantage to permit
+                                                                                  the aggregation and rotation of the agents around the swarm
+                                                                                  centroid. This favorable behavior is then able to imitate cer-
+                                                                                  tain biological species performing rotating group movements.
+                                                                                  The characteristics of this behavior can be tuned by properly
+                                                                                  choosing two coordinate-coupling matrices weighting both the
+                                                                                  attraction and repulsion functions. Numerical simulations were
+                                                                                  presented to illustrate the characteristics of the swarm model.
+                                                                                  Potential extensions of the work may include incorporating
+                                                                                  higher order agent dynamics, analyzing the kinetic and potential
+                                                                                  energy properties of the agent interactions (swarm dynamics),
+                                                                                  and considering consensus-based emergent axis of rotation.
+
+Fig. 5. Example 3: Agents’ trajectories. Initial (blue circles) and final
+(red crosses) positions. Axis of rotation (black line).
+                                                                                                                 REFERENCES
+                                                                                   [1] V. Gazi and K. M. Passino, “A class of attractions/repulsion functions for
+                                                                                       stable swarm aggregations,” Int. J. Control, vol. 77, no. 18, pp. 1567–1579,
+                                                                                       2004.
+                                                                                   [2] W. Ren and Y. Cao, Distributed Coordination of Multi-Agent Networks:
+                                                                                       Emergent Problems, Models, and Issues. Berlin, Germany: Springer, 2010.
+                                                                                   [3] V. Gazi and K. M. Passino, Swarm Stability and Optimization. Berlin,
+                                                                                       Germany: Springer, 2011.
+                                                                                   [4] R. Olfati-Saber, J. A. Fax, and R. M. Murray, “Consensus and coop-
+                                                                                       eration in networked multi-agent systems,” Proc. IEEE, vol. 95, no. 1,
+                                                                                       pp. 215–233, Jan. 2007.
+                                                                                   [5] L. Wang and F. Xiao, “Finite-time consensus problems for networks of
+                                                                                       dynamic agents,” IEEE Trans. Autom. Control, vol. 55, no. 4, pp. 950–955,
+                                                                                       Apr. 2010.
+                                                                                   [6] S. Li, H. Du, and X. Lin, “Finite-time consensus algorithm for multi-agent
+                                                                                       systems with double-integrator dynamics,” Automatica, vol. 47, no. 8,
+                                                                                       pp. 1706–1712, 2011.
+                                                                                   [7] M. Maghenem, A. Loría, and E. Panteley, “A cascades approach to
+Fig. 6.   Example 3: Discrete Fourier transform of zi⊥ (t), i = 1, . . ., 20.          formation-tracking stabilization of force-controlled autonomous vehicles,”
+                                                                                       IEEE Trans. Autom. Control, vol. 63, no. 8, pp. 2662–2669, Aug. 2018.
+                                                                                   [8] B. A. Francis and M. Maggiore, Flocking and Rendezvous in Distributed
+attractive term ga (||y||) = 1/20 and the unbounded repulsive                          Robotics. Berlin, Germany: Springer, 2016.
+                     1
+term gr (||y||) = ||y|| 2.
+                                                                                   [9] N. T. Binh, P. D. Dai, N. H. Quang, N. T. Ty, and N. M. Hung, “Flocking
+                                                                                       control for two-dimensional multiple agents with limited communication
+   The angular velocity vector is chosen as ωA = [1, −2, 3]T .                         ranges,” Int. J. Control, vol. 94, no. 9, pp. 2411–2418, 2021.
+The matrix S is set as 10I3 . As expected, according to Theo-                     [10] G. Fedele and L. D’Alfonso, “A kinematic model for swarm finite-time
+                                                                                       trajectory tracking,” IEEE Trans. Cybern., vol. 49, no. 10, pp. 3806–3815,
+rem 4, the agents reach a rotating behavior that can be better                         Oct. 2019.
+understood by taking a look at Fig. 5, which depicts the agents                   [11] J. Yao, R. Ordonez, and V. Gazi, “Swarm tracking using artificial potentials
+initial positions (blue circles), the evolutions in terms of their                     and sliding mode control,” J. Dyn. Syst., Meas. Control, vol. 129, no. 5,
+                                                                                       pp. 749–754, 2007.
+components, and the axis of rotation (black line) parallel to ωA                  [12] N. Michael, J. Fink, S. Loizou, and V. Kumar, “Architecture, abstractions,
+passing through the stationary centroid of the swarm.                                  and algorithms for controlling large teams of robots: Experimental testbed
+   In order to test that the angular velocity of the agents around                     and results,” in Robotics Research. Berlin, Germany: Springer, 2010,
+                                                                                       pp. 409–419.
+the rotational axis is compliant with the magnitude of the vector                 [13] O. Khatib, “Real-time obstacle avoidance for manipulators and mobile
+ωA , the following arguments are exploited. First, note that the                       robots,” in Autonomous Robot Vehicles, I. Cox and G. Wilfong, Eds. Berlin,
+position of the ith agent can be decomposed into two compo-                            Germany: Springer, 1986, pp. 396–404.
+         ||                                                                       [14] H. G. Tanner, G. J. Pappas, and V. Kumar, “Leader-to-formation stability,”
+nents zi (t) and zi⊥ (t), which are parallel and perpendicular                         IEEE Trans. Robot. Autom., vol. 20, no. 3, pp. 443–455, Jun. 2004.
+to ωA , respectively. Inparticular, the latter component can be                 [15] R. Olfati-Saber, “Flocking for multi-agent dynamic systems: Algorithms
+                                ωA ωA T                                                and theory,” IEEE Trans. Autom. Control, vol. 51, no. 3, pp. 401–420,
+computed as zi⊥ (t) = I3 −                zi (t). A Fourier analysis                   Mar. 2006.
+                                ||ωA ||2                                          [16] A. Jadbabaie, J. Lin, and A. S. Morse, “Coordination of groups of mobile
+is then conducted on zi⊥ (t) to find the principal component                           autonomous agents using nearest neighbor rules,” IEEE Trans. Autom.
+                                                                                       Control, vol. 48, no. 6, pp. 988–1001, Jun. 2003.
+of the angular velocity. Fig. 6 shows the norm of the discrete                    [17] H. Su, X. Wang, and Z. Lin, “Flocking of multi-agents with a vir-
+Fourier transform of zi⊥ (t), namely, ||Zi⊥ || (normalized on the                      tual leader,” IEEE Trans. Autom. Control, vol. 54, no. 2, pp. 293–307,
+dc component) for all the agents w.r.t. the angular frequency ω.                       Feb. 2009.
+                                                                                  [18] J. P. Desai, J. P. Ostrowski, and V. Kumar, “Modeling and control of
+As evident, each agent rotates with angular frequency equal to                         formations of nonholonomic mobile robots,” IEEE Trans. Robot. Autom.,
+the magnitude of ωA .                                                                  vol. 17, no. 6, pp. 905–908, Dec. 2001.
+
+
+       Authorized licensed use limited to: Northeastern University. Downloaded on December 07,2026 at 03:20:52 UTC from IEEE Xplore. Restrictions apply.
+
+===== PDF PAGE 011 =====
+
+FEDELE et al.: GENERALIZED GAZI–PASSINO MODEL                                                                                                                   1237
+
+
+
+[19] T. Balch and R. C. Arkin, “Behavior-based formation control for mul-            [44] A. Baker, Matrix Groups: An Introduction to Lie Group Theory. Berlin,
+     tirobot teams,” IEEE Trans. Robot. Autom., vol. 14, no. 6, pp. 926–939,              Germany: Springer, 2012.
+     Dec. 1998.                                                                      [45] J. Gallier and D. Xu, “Computing exponentials of skew-symmetric matri-
+[20] Z. Cao, L. Xie, B. Zhang, S. Wang, and M. Tan, “Formation constrained                ces and logarithms of orthogonal matrices,” Int. J. Robot. Autom., vol. 18,
+     multi-robot system in unknown environments,” in Proc. IEEE Int. Conf.                no. 1, pp. 10–20, 2003.
+     Robot. Autom., vol. 1, 2003, pp. 735–740.
+[21] M. A. Lewis and K.-H. Tan, “High precision formation control of mobile
+     robots using virtual structures,” Auton. Robots, vol. 4, no. 4, pp. 387–403,                             Giuseppe Fedele (Member, IEEE) received the
+     1997.                                                                                                    Laurea (M.Sc.) degree (cum laude) in computer
+[22] R. W. Beard, J. Lawton, and F. Y. Hadaegh, “A coordination architecture for                              science engineering and the Ph.D. degree in
+     spacecraft formation control,” IEEE Trans. Control Syst. Technol., vol. 9,                               computer science and system engineering from
+     no. 6, pp. 777–790, Nov. 2001.                                                                           the University of Calabria, Rende, Italy, in 1999
+[23] C. Belta and V. Kumar, “Abstraction and control for groups of robots,”                                   and 2005, respectively.
+     IEEE Trans. Robot., vol. 20, no. 5, pp. 865–875, Oct. 2004.                                                 Since 2006, he has been an Assistant Pro-
+[24] N. Michael, C. Belta, and V. Kumar, “Controlling three dimensional                                       fessor in Control Engineering with the Depart-
+     swarms of robots,” in Proc. IEEE Int. Conf. Robot. Autom., 2006,                                         ment of Informatics, Modeling, Electronics and
+     pp. 964–969.                                                                                             Systems Engineering, University of Calabria,
+[25] A. Bono, G. Fedele, and G. Franzè, “A swarm-based distributed model                                      Rende, Italy. He is a Founding Member of GiP-
+     predictive control scheme for autonomous vehicle formations in uncer-           Stech s.r.l., a startup and spin-off of the University of Calabria, which
+     tain environments,” IEEE Trans. Cybern., early access, May 13, 2021,            develops novel solutions for the indoor localization and navigation prob-
+     doi: 10.1109/TCYB.2021.3070461.                                                 lems. His current research interests include power systems, identifi-
+[26] F. Rossi, S. Bandyopadhyay, M. T. Wolf, and M. Pavone, “Multi-agent             cation and filtering methods, adaptive control, adaptive algorithms for
+     algorithms for collective behavior: A structural and application-focused        active noise and vibration control, signal processing for localization,
+     atlas,” 2021, arXiv:2103.11067.                                                 navigation, and tracking, and multiagent systems.
+[27] G. Fedele, L. D’Alfonso, and A. Bono, “Vortex formation in a swarm of              Dr. Fedele was the Guest Editor for the Special Issue “Recent Ad-
+     agents with a coordinates mixing matrix-based model,” IEEE Control Syst.        vances in Adaptive Methods for Frequency Estimation with Applications”
+     Lett., vol. 4, no. 2, pp. 420–425, Apr. 2020.                                   of the International Journal of Adaptive Control and Signal Process-
+[28] C. J. Ingham and E. B. Jacob, “Swarming and complex pattern formation           ing in 2016. He is an Academic Editor for Mathematical Problems in
+     in Paenibacillus vortex studied by imaging and tracking cells,” BMC             Engineering.
+     Microbiol., vol. 8, no. 1, 2008, Art. no. 36.
+[29] E. Lauga, W. R. DiLuzio, G. M. Whitesides, and H. A. Stone, “Swimming
+     in circles: Motion of bacteria near solid boundaries,” Biophys. J., vol. 90,                           Luigi D’Alfonso received the Ph.D. degree in
+     no. 2, pp. 400–412, 2006.                                                                              systems and computer engineering from the
+[30] S. Childress and E. Spiegel, “Pattern formation in a suspension of swim-                               Department of Informatics, Modeling, Electron-
+     ming microorganisms: Nonlinear aspects,” in A Celebration of Mathemat-                                 ics and Systems Engineering, University of
+     ical Modeling. Berlin, Germany: Springer, 2004, pp. 33–52.                                             Calabria, Rende, Italy, in 2014.
+[31] A. Czirók, M. Matsushita, and T. Vicsek, “Theory of periodic swarming                                     In 2012, he was a Visiting Scholar with
+     of bacteria: Application to Proteus mirabilis,” Phys. Rev. E, vol. 63, no. 3,                          the Service d’Automatique et d’Analyse
+     2001, Art. no. 0 31915.                                                                                des Systèms, Université Libre de Bruxelles,
+[32] J. Vollmer, A. G. Vegh, C. Lange, and B. Eckhardt, “Vortex formation by                                Bruxelles, Belgium. Since 2015, he has been
+     active agents as a model for Daphnia swarming,” Phys. Rev. E, vol. 73,                                 a Researcher with GiPStech s.r.l., Rende Italy.
+     no. 6, 2006, Art. no. 0 61924.                                                                         His current research interests include mobile
+[33] S. Bazazi, K. S. Pfennig, N. O. Handegard, and I. D. Couzin, “Vortex            robots control, localization/mapping/simultaneous localization and
+     formation and foraging in polyphenic spadefoot toad tadpoles,” Behav.           mapping for single-agent and multiagent systems, perspective-n-point
+     Ecol. Sociobiol., vol. 66, no. 6, pp. 879–889, 2012.                            problem using cameras, and inertial measurements units.
+[34] N. R. Franks et al., “Social behaviour and collective motion in plant-
+     animal worms,” Proc. Roy. Soc. B: Biol. Sci., vol. 283, no. 1825, 2016,
+     Art. no. 20152946.                                                                                       Veysel Gazi (Senior Member, IEEE) received
+[35] S. G. Wilson, “Basking sharks (Cetorhinus maximus) schooling in the                                      the B.S. degree in electrical and electronics en-
+     southern gulf of maine,” Fisheries Oceanogr., vol. 13, no. 4, pp. 283–286,                               gineering from the Middle East Technical Uni-
+     2004.                                                                                                    versity, Ankara, Turkey, in 1996, and the M.S.
+[36] N. E. Leonard and E. Fiorelli, “Virtual leaders, artificial potentials and                               and Ph.D. degrees in electrical engineering from
+     coordinated control of groups,” in Proc. IEEE 40th IEEE Conf. Decis.                                     the Ohio State University, Columbus, OH, USA,
+     Control, vol. 3, 2001, pp. 2968–2973.                                                                    in 1998 and 2002, respectively.
+[37] R. Sepulchre, D. A. Paley, and N. E. Leonard, “Stabilization of planar col-                                 From 1996 to 1997, he was a Scholar of the
+     lective motion: All-to-all communication,” IEEE Trans. Autom. Control,                                   Scientific and Technological Research Council
+     vol. 52, no. 5, pp. 811–824, May 2007.                                                                   of Turkey, Ankara, Turkey. He is currently with
+[38] W. Ren, “Collective motion from consensus with Cartesian coordinate                                      the Department of Control and Automation En-
+     coupling,” IEEE Trans. Autom. Control, vol. 54, no. 6, pp. 1330–1335,           gineering, Faculty of Electrical and Electronics Engineering, Yildiz Tech-
+     Jun. 2009.                                                                      nical University, Istanbul, Turkey. He has coauthored many scientific
+[39] Y.-Y. Chen, K.-X. Wang, Y. Zhang, C.-L. Liu, and Q. Wang, “A geometric          papers. His current research interests include modeling, analysis, and
+     extension design for second-order nonlinear agents formation surrounding        decentralized coordination and control of multiagent dynamical systems.
+     a sphere,” in Proc. Chinese Control Decis. Conf., 2016, pp. 4868–4873.             Dr. Gazi is a recipient (shared with Kevin M. Passino) of the 2005
+[40] X. Ai, Y.-Y. Chen, and Y. Zhang, “Spherical formation tracking of non-          IEEE Systems, Man, and Cybernetics Society Andy P. Sage Best Trans-
+     holonomic vehicles in three-dimensional space,” in Proc. 11th Asian             actions Paper Award. He is a coauthor of the books The RCS Handbook:
+     Control Conf., 2017, pp. 1877–1882.                                             Tools for Real-Time Control Systems Software Development (Wiley,
+[41] J. Delcourt, N. W. F. Bode, and M. Denoël, “Collective vortex behav-            2001) and Swarm Stability and Optimization (Springer, 2011). He is a
+     iors: Diversity, proximate, and ultimate causes of circular animal group        technical publication reviewer for many journals and conferences. He
+     movements,” Quart. Rev. Biol., vol. 91, no. 1, pp. 1–24, 2016.                  has also served in the technical program committees and in the organiz-
+[42] T. Vicsek and A. Zafeiris, “Collective motion,” Phys. Rep., vol. 517,           ing committees of many respected national or international conferences
+     no. 3/4,, pp. 71–140, 2012.                                                     and as a Guest Editor for Turkish Journal of Electrical Engineering and
+[43] M. Mesbahi and M. Egerstedt, Graph Theoretic Methods in Multiagent              Computer Sciences Special Issue on “Swarm Robotics” published in
+     Networks, vol. 33. Princeton, NJ, USA: Princeton Univ. Press, 2010.             2007.
+
+
+
+
+       Authorized licensed use limited to: Northeastern University. Downloaded on December 07,2026 at 03:20:52 UTC from IEEE Xplore. Restrictions apply.
+

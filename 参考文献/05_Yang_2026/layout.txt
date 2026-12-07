@@ -1,0 +1,1882 @@
+===== PDF PAGE 001 =====
+
+Review
+
+Spacecraft Reachable Domain and Its Applications in Orbital
+Games: A Review and Future Perspectives
+Yunxiao Yang              , Feng Yu *    and Jiaxin Liu
+
+
+                                         College of Astronautics, Nanjing University of Aeronautics and Astronautics, Nanjing 210016, China;
+                                         yang_yx@nuaa.edu.cn (Y.Y.); jaxliu1001@gmail.com (J.L.)
+                                         * Correspondence: yufeng@nuaa.edu.cn
+
+
+                                         Abstract
+                                         The spacecraft reachable domain has become increasingly important for orbital game
+                                         analysis due to growing on-orbit activities such as servicing, debris removal, and space situ-
+                                         ational awareness. This paper provides a comprehensive review of reachable domain theory
+                                         and its applications in orbital games. A unified mathematical framework is established
+                                         through three complementary classification dimensions: spatial attributes that distinguish
+                                         absolute from relative reachable domains, temporal attributes that differentiate free-time
+                                         from fixed-time reachable domains, and informational attributes that contrast deterministic
+                                         and predictive reachable domains. Solution methods are systematically reviewed according
+                                         to this taxonomy, covering analytical and semi-analytical methods, numerical optimization
+                                         approaches, and geometric and sampling methods for spatial-scale reachable domains, as
+                                         well as linearized ellipsoidal approximation, exact envelope determination, and fast analyt-
+                                         ical approximation for time-scale reachable domains. Applications are examined through
+                                         three representative scenarios: one-on-one pursuit-evasion games, multi-agent cooperative
+                                         games, and threat-avoidance and defense games. Key limitations of existing approaches
+                                         are identified, including modeling fidelity, computational efficiency, and scalability under
+                                         uncertainty. Future research directions are outlined to address these challenges.
+
+                                         Keywords: spacecraft reachable domain; orbital games; pursuit-evasion; cooperative
+                                         encirclement; threat avoidance; trajectory optimization
+
+
+
+
+                                         1. Introduction
+                                               The rapid proliferation of space activities has fundamentally transformed the orbital
+                                         environment. With the advent of mega-constellations, on-orbit servicing, active debris
+                                         removal, and increasingly congested space traffic, the need for systematic analysis of space-
+                                         craft maneuvering capabilities has never been greater [1,2]. In many operational scenarios,
+Academic Editor: Fanghua Jiang           spacecraft do not operate in isolation but must interact with other objects, including co-
+Received: 1 June 2026                    operative targets, non-cooperative adversaries, or uncontrolled debris. These interactions
+Revised: 25 June 2026                    raise fundamental questions about interception feasibility, collision risk, and strategic
+Accepted: 29 June 2026                   decision-making in shared orbital environments [3–6].
+Published: 2 July 2026                         The concept of the reachable domain (RD) provides a powerful geometric framework
+Copyright: © 2026 by the authors.        for such analyses. The RD is defined as the set of all terminal states attainable from a
+Licensee MDPI, Basel, Switzerland.
+                                         given initial state under specified maneuverability constraints, capturing the complete
+This article is an open access article
+distributed under the terms and
+                                         maneuvering capability of a spacecraft in a compact set-theoretic form [7–10]. Unlike
+conditions of the Creative Commons       traditional trajectory optimization, which seeks a single optimal path [11,12], the RD
+Attribution (CC BY) license.             enables set-based reasoning about interception feasibility, collision risk, and game-theoretic
+
+
+Astronautics 2026, 1, 12                                                                                 https://doi.org/10.3390/astronautics1030012
+
+===== PDF PAGE 002 =====
+
+Astronautics 2026, 1, 12                                                                                               2 of 30
+
+
+
+                           interactions [13]. This set-theoretic perspective shifts the analysis from point-wise trajectory
+                           design to region-based reachability assessment, providing a foundation for subsequent
+                           developments in uncertain and adversarial environments.
+                                 Building upon this set-theoretic foundation, a variety of methods have been devel-
+                           oped over the past decade to compute RDs under different assumptions about thrust and
+                           dynamics. Early work focused on single-impulse maneuvers under two-body dynamics.
+                           Xue et al. [7] established the foundational classification of single-impulse RDs, distinguish-
+                           ing scenarios based on whether the maneuver point and impulse direction are fixed or
+                           free. Wen et al. [8,14] subsequently developed analytical methods for precise boundary
+                           determination, introducing the algebraic criterion and extremum envelope approaches.
+                           The characteristic ellipse approximation [15] further reduced computational cost, enabling
+                           real-time applications. For relative motion scenarios, Wen and Gurfil [16] extended the
+                           framework to relative RDs under initial-state uncertainties, while Zagaris and Hess [17]
+                           provided efficient linearized approximations for short-duration maneuvers. More recently,
+                           researchers have extended RD computation to complex dynamical regimes. These include
+                           perturbed orbits via Jet Transport techniques [18] and low-thrust propulsion in the circular
+                           restricted three-body problem [19]. Polynomial-based methods for arbitrary dynamics have
+                           also emerged [20], reflecting a growing emphasis on accuracy under realistic conditions.
+                                 Unlike impulsive maneuvers, which assume instantaneous velocity changes, continuous-
+                           thrust propulsion requires different treatment of the RD problem. Wei and Li [10] compared
+                           absolute RDs under continuous finite thrust with their impulsive counterparts, revealing
+                           significant morphological differences. Wang and Jiang [21,22] derived analytical optimal
+                           solutions for low-thrust RDs using Pontryagin’s maximum principle. Bowerfind and
+                           Taheri [23] developed rapid approximation methods for low-thrust RDs in complex dynam-
+                           ics, while Pang and Wen [24] proposed a grid method for non-convex control constraints.
+                           For elliptical reference orbits, Lin and Zhang [25] extended continuous-thrust RD analysis
+                           to linear time-varying relative dynamics described by the Tschauner–Hempel equations.
+                                 The methods discussed above all belong to the spatial-scale category, focusing on the
+                           maximum spatial envelope reachable under fuel or energy constraints without restricting
+                           flight time. Time-scale methods address what positions a spacecraft can reach at a specific
+                           time or within a time window. Early work by Venigalla et al. [26] derived Delta-V-based
+                           conditions for time-constrained pursuit-evasion. Aguilar-Marsillach et al. [27] proposed
+                           reachability-based methods using orbital element differences for passive safety guarantees,
+                           while Yang et al. [28] introduced a physics-informed deep learning framework for task as-
+                           sessment under time constraints. Building on these foundations, Zhang et al. [29] developed
+                           an exact envelope determination method by solving Kepler’s equation numerically. This
+                           method systematically distinguishes prescribed-time interception from time-window inter-
+                           ception. For onboard applications requiring millisecond-level computation, Yang et al. [30]
+                           proposed a fast analytical approximation based on series expansion, while the linearized el-
+                           lipsoidal approximation [31] offers a computationally lighter alternative for short-duration
+                           and small-impulse scenarios.
+                                 Building upon these computational methods, RD theory has been widely applied
+                           to orbital games. In pursuit-evasion games, researchers have used RDs to assess inter-
+                           ception feasibility, compute the minimum required Delta-V, and design optimal pursuit
+                           strategies [32–34]. For single-spacecraft pursuit-evasion scenarios, the fundamental con-
+                           dition for guaranteed interception is that the evader’s RD is contained within that of
+                           the pursuer. Safety, in contrast, requires that the two domains be disjoint [29,35]. Time-
+                           constrained scenarios have been addressed through fixed-time RDs, with Zhang et al. [36]
+                           proposing analytical impulse-thrust strategies that account for mass variation and per-
+                           ception frequency. This framework extends naturally to multi-agent cooperative games.
+
+
+
+                                                                                   https://doi.org/10.3390/astronautics1030012
+
+===== PDF PAGE 003 =====
+
+Astronautics 2026, 1, 12                                                                                                3 of 30
+
+
+
+                           Li et al. [37] studied cooperative encirclement using spacecraft swarms, showing that three
+                           chasers in triangular formation provide optimal planar coverage. Li and Zhang [38] ex-
+                           tended the analysis to relative RDs in target-centered frames, deriving “capture regions”
+                           for chaser positioning. For cooperative interception, Qing and Zhang [39] developed
+                           task allocation methods based on RD coverage, while Wang and Zhang [40] introduced
+                           “reachable domain compression” for pursuit under sparse rewards. From the learning
+                           perspective, Qiao et al. [41] introduced a RD-guided reinforcement learning method for
+                           spacecraft game decision-making.
+                                 The dual problem of pursuit is threat avoidance and defense, where the focus shifts
+                           from capturing an adversary to avoiding capture or protecting valuable assets. Early
+                           work by Zhang et al. [42] incorporated trajectory safety constraints into RD analysis.
+                           Zhang et al. [35,43] subsequently developed threat-avoidance strategies using predictive
+                           RDs as threat envelopes. For passive threats such as debris clouds, Wen and Gurfil [44]
+                           modeled debris cloud evolution, while Xu et al. [45] proposed zonotope-based methods for
+                           collision prediction. Li and Zhang [46,47] formulated collision avoidance as a reachable
+                           domain distance maximization problem. For active threats, Zhang et al. [48] introduced
+                           the “escape zone” concept for optimal evasion. Cooperative defense has been addressed by
+                           Zhang et al. [49], who proposed a multi-spacecraft cooperative guard strategy. Beyond or-
+                           bital games, RD theory has found applications in asteroid landing and hopping [50–52],
+                           ground track reachability [53], reentry flight capability assessment [54], orbit protection [55],
+                           and cislunar mission analysis [56–58].
+                                 Despite significant progress, existing reviews have been either narrowly focused
+                           on specific methodological aspects or scattered across disparate application domains.
+                           Feng et al. [59] provided a review of RD methods from deterministic to uncertain envi-
+                           ronments, but their treatment of orbital game applications remains limited. Cao et al. [60]
+                           reviewed intelligent orbital game technologies, yet the central role of RDs deserves deeper
+                           elaboration. A comprehensive review that bridges the unified modeling framework, solution
+                           methods, and orbital game applications of reachable domains is currently lacking. To fill this
+                           gap, the present paper provides a systematic review that makes three key contributions:
+                           (1) A unified three-dimensional classification (spatial, temporal, and informational at-
+                               tributes) that captures the full scope of RD problems;
+                           (2) A structured overview of solution methods categorized by spatial-scale and time-scale
+                               approaches, with comparative guidance for method selection;
+                           (3) A detailed analysis of orbital game applications across pursuit-evasion, cooperative-
+                               encirclement, and threat-avoidance scenarios, highlighting the dual role of determinis-
+                               tic and predictive RDs.
+                                 The remainder of this review is organized as follows. Section 2 establishes a unified
+                           mathematical framework for the spacecraft RD, introducing three complementary classi-
+                           fication dimensions. Section 3 reviews solution methods for computing spacecraft RDs,
+                           organized according to the spatial-temporal classification. Section 4 examines applications
+                           of RD theory to orbital games through three representative scenarios: pursuit-evasion,
+                           cooperative-encirclement, and threat-avoidance. Section 5 identifies the limitations of
+                           existing approaches and proposes future research directions. Finally, Section 6 concludes
+                           this review with a summary of the key contributions and a forward-looking perspective.
+
+                           2. Problem Description and Unified Modeling of Spacecraft
+                           Reachable Domain
+                                 In this section, we establish the fundamental mathematical description of the space-
+                           craft RD and propose a unified modeling framework that accommodates various mission
+                           scenarios. The framework is organized around three complementary attributes that capture
+
+
+
+                                                                                    https://doi.org/10.3390/astronautics1030012
+
+===== PDF PAGE 004 =====
+
+Astronautics 2026, 1, 12                                                                                                   4 of 30
+
+
+
+                           different facets of the reachability problem. Specifically, we introduce the basic set-theoretic
+                           definition of the RD and then classify it along three dimensions: spatial attributes (absolute
+                           and relative), temporal attributes (free-time and fixed-time), and informational attributes
+                           (deterministic and predictive). This three-dimensional classification provides the theo-
+                           retical foundation for the solution methods and orbital game applications discussed in
+                           subsequent sections.
+
+                           2.1. Basic Definitions and Classification
+                               The spacecraft RD is fundamentally defined as the set of all terminal states that
+                           can be attained from a given initial state under specified maneuverability constraints.
+                           Mathematically, it can be expressed as
+
+                                        R = {x ∈ X | ∃u(·) ∈ U , ẋ = F (x, u, t), x(t0 ) = x0 , c(x, u, t) ≤ 0}               (1)
+
+                           where x denotes the state vector (typically including position and velocity), u(·) is the
+                           control input belonging to the admissible control set, and F (·) represents the dynamics
+                           governing spacecraft motion (e.g., two-body or perturbed orbital dynamics). The con-
+                           straint function c(·) encapsulates various mission constraints, including path constraints
+                           (e.g., keep-out zones), control saturation (e.g., maximum-thrust magnitude), and safety
+                           boundaries (e.g., minimum approach distance). This unified set-theoretic formulation
+                           serves as the basis for all subsequent discussions.
+                                 As a geometric description of spacecraft maneuverability, the representation of the
+                           RD directly influences both the mathematical formulation and the choice of solution
+                           methods. Depending on the analytical perspective and application requirements, RDs can
+                           be classified into three complementary categories: spatial attributes, temporal attributes,
+                           and informational attributes, as illustrated in Figure 1.
+
+
+
+
+                           Figure 1. Three-dimensional classification framework for spacecraft reachable domain. (a) Spatial:
+                           absolute (R abs ) vs. relative (Rrel ) domains. (b) Temporal: free-time (R∞ ) vs. fixed-time (R( T ))
+                           constraints. (c) Informational: deterministic (Rdet ) for planning vs. predictive (R pred ) for threat
+                           assessment. Dashed lines indicate boundaries of unbounded or full-envelope sets. Dashed arrows (in
+                           (c)) denote the propagation mapping under state uncertainty and bounded controls .
+
+
+
+
+                                                                                       https://doi.org/10.3390/astronautics1030012
+
+===== PDF PAGE 005 =====
+
+Astronautics 2026, 1, 12                                                                                                                  5 of 30
+
+
+
+                                 2.2. Classification by Spatial Attributes
+                                      From the perspective of spatial attributes, an RD can be categorized as either an
+                                 absolute RD or a relative RD [61,62]. These two categories reflect different physical
+                                 scenarios and engineering requirements.
+                                      The absolute RD refers to the set of all absolute spatial positions that a spacecraft can
+                                 reach under given initial orbital conditions and maneuverability constraints. It is typically
+                                 studied within an Earth-centered inertial frame, focusing on the positional reachable range
+                                 in three-dimensional space. Its mathematical description takes the form
+
+                                                    ∃ f ∈ [0, 2π ), α ∈ [0, 2π ), β ∈ [−π/2, π/2], ∥∆v∥ ≤ ∆vmax ,
+                                      (                                                                                     )
+                                                3
+                    Rabs (∆vmax ) =       r∈R                                                                                                 (2)
+                                                    s.t. r = g( f , α, β; r0 , v0 , ∆v)
+
+                                 where r0 , v0 denote the initial position and velocity vectors, f is the true anomaly at the
+                                 maneuver point, α and β are the impulse direction angles, and ∆vmax is the maximum
+                                 available velocity increment. The absolute RD provides an intuitive characterization of a
+                                 spacecraft’s overall maneuvering capability, making it particularly suitable for capability
+                                 assessment and target screening in the early stages of mission planning [63,64].
+                                      The relative RD describes the set of all possible relative positions that a chasing
+                                 spacecraft can attain with respect to a target spacecraft (or reference point) under given
+                                 maneuverability constraints. Following the definition in the literature [16,65], the relative
+                                 RD can be expressed as
+                                                                    (                                                        )
+                                                                                       ∃u(·) ∈ U , X(t0 ) ∈ X0 ,
+                                                       Rrel (t) =       ρ ( t ) ∈ R3                                                          (3)
+                                                                                       Ẋ = A(t)X + B(t)u, ρ(t) = HX(t)
+
+                                 where ρ(t) = [ x (t), y(t), z(t)] T is the relative position vector in the target-centered ref-
+                                 erence frame; X = [ρ; ρ̇] ∈ R6 is the augmented relative state vector, comprising both
+                                 relative position and velocity; A(t) ∈ R6×6 and B(t) ∈ R6×m are the dynamics and control
+                                 influence matrices characterizing the relative motion (for circular reference orbits, the
+                                 Clohessy–Wiltshire (C-W) equations provide a linear time-invariant formulation [66]; for el-
+                                 liptical reference orbits, the Tschauner–Hempel (T-H) equations yield a linear time-varying
+                                 system); X0 ⊆ R6 is the set of admissible initial relative states (in deterministic scenarios, X0
+                                 reduces to a singleton {X0 }; in the presence of initial-state uncertainties or non-cooperative
+                                 settings, X0 is typically modeled as an ellipsoid or a convex polytope [16]); U is the ad-
+                                 missible control set, which encapsulates fuel/energy constraints (for impulsive thrust,
+                                 U = {∆v | ∥∆v∥ ≤ ∆vmax }; for continuous thrust, U = {ac (·) | ∥ac (t)∥ ≤ amax }); and
+                                 H = [ I3×3 , 03×3 ] ∈ R3×6 is the position extraction matrix.
+                                       This formulation unifies two important perspectives. When the initial state is exactly
+                                 known (X0 = {X0 }) and the control inputs are fully specified (u(·) known), the rela-
+                                 tive RD reduces to a single trajectory. When only bounds on the control inputs or ini-
+                                 tial uncertainties are available, the relative RD becomes a set—either a convex envelope
+                                 (e.g., ellipsoid or zonotope) or a non-convex RD—which is precisely the scenario encoun-
+                                 tered in orbital games where an adversary’s true maneuver cannot be known a priori.
+                                       The relative RD has significant applications in close-proximity operations such as
+                                 rendezvous and docking, formation flying, on-orbit servicing, and non-cooperative tar-
+                                 get interception [59]. In orbital game scenarios, the relative RD of an adversary serves
+                                 as a threat envelope that guides the design of safe and effective pursuit, encirclement,
+                                 or evasion strategies.
+
+
+
+
+                                                                                                      https://doi.org/10.3390/astronautics1030012
+
+===== PDF PAGE 006 =====
+
+Astronautics 2026, 1, 12                                                                                                         6 of 30
+
+
+
+                           2.3. Classification by Temporal Attributes
+                                  From the perspective of temporal attributes, RDs are classified into free-time RD and
+                           fixed-time RD according to whether the flight time is specified. A further distinction can be
+                           made between the RD at a given time (instantaneous) and over a duration (cumulative),
+                           as formalized in the time-dependent reachable domain (TDRD) framework [29,31].
+                                  The free-time RD represents the set of positions attainable without any restriction on
+                           flight time, considering only energy or fuel constraints. This is the most common form in
+                           the literature, representing the maximum spatial coverage under given maneuverability
+                           constraints [9]. Feng et al. [59] noted that its envelope depends only on the maximum
+                           available energy, a property that simplifies the solution process.
+                                  The fixed-time RD refers to the set of positions reachable at a specific time instant or
+                           within a specified time window. This class is intimately connected with Lambert’s problem,
+                           as it must satisfy both position and time constraints. Fixed-time RDs are essential for
+                           time-critical missions such as rendezvous at a prescribed epoch or emergency return within
+                           a survivable window.
+                                  Within the fixed-time framework, Zhang et al. [29] distinguished two subcategories:
+                           the RD at a given time R(t f ) (exactly at t f ) and the RD over a duration R([t0 , t f ]) =
+                              τ ∈[t0 ,t f ] R( τ ). This distinction is important in pursuit-evasion scenarios, where the inter-
+                           S
+
+                           ceptor may have flexibility in interception time [31].
+                                  Denoting R( T ) as the fixed-time RD and R∞ as the free-time RD, the following
+                           relationship holds:
+                                                                                          [
+                                                                R( T ) ⊆ R∞ ,      R∞ =       R(t f )                        (4)
+                                                                                            t f ≥ t0
+
+                                This reveals a key insight: the free-time RD is the union of all fixed-time RDs over all
+                           possible terminal times, rather than a limiting case at infinite time. In other words, any
+                           point in R∞ can be reached within some finite time t f , although that time may be arbitrarily
+                           long. As the allowed time increases, the fixed-time RD expands monotonically, and every
+                           point in R∞ is eventually covered by R( T ) for some sufficiently large but finite T.
+                                For small impulsive maneuvers under linearized dynamics, Ma and Zhang [31] pro-
+                           posed an ellipsoidal approximation based on the state transition matrix:
+                                                   n                                                       o
+                                          R(t f ) ≈ ρ(t f ) = Φ(t f , t0 )ρ0 + Ψ(t f , t0 )∆v ∥∆v∥ ≤ ∆vmax                           (5)
+
+                           where Φ(t f , t0 ) is the state transition matrix that maps the initial relative state to the termi-
+                           nal relative state under zero control, and Ψ(t f , t0 ) is the control influence matrix that maps
+                           the impulse vector ∆v to the terminal relative position. This linearized approximation
+                           is computationally efficient but accurate only for small maneuvers and short propaga-
+                           tion times.
+                                Zhang et al. [29] provided a more rigorous formulation without linearization, explicitly
+                           enforcing Keplerian propagation:
+
+                                                                       ∃∆v, ∥∆v∥ ≤ ∆vmax , r(t f ) = r(t0 ; r0 , v0 , ∆v),
+                                                 (                                                                           )
+                                                                   3
+                                     R(t f ) =       r(t f ) ∈ R                                                                     (6)
+                                                                       Kepler’s equation satisfied at t f
+
+                               The distinction between the two classes has profound implications. Here, energy-
+                           optimality refers to the minimization of fuel consumption (or velocity increment ∆v)
+                           without regard to how long the transfer takes, which is the natural objective when flight
+                           time is unconstrained. In contrast, time-optimality refers to the minimization of transfer
+                           time (or satisfaction of a prescribed terminal time constraint) for a given energy budget,
+                           which becomes the dominant consideration when mission timelines are fixed. These
+
+
+
+                                                                                             https://doi.org/10.3390/astronautics1030012
+
+===== PDF PAGE 007 =====
+
+Astronautics 2026, 1, 12                                                                                               7 of 30
+
+
+
+                           distinct optimality criteria fundamentally shape the mathematical structure of the RD
+                           problem, leading to the method differences discussed below. Free-time RDs are governed
+                           by energy-optimality principles, while fixed-time RDs are governed by time-optimality
+                           principles. This manifests in solution approaches: free-time problems often reduce to
+                           extremum seeking over orbital parameters, whereas fixed-time problems require solving
+                           Lambert-type boundary value problems. Beyond this mathematical and methodological
+                           distinction, the two RD classes also play distinct yet complementary roles in mission
+                           planning pipelines, where they are invoked sequentially rather than interchangeably.
+                                In practice, the feasibility screening phase first employs the free-time RD to answer a
+                           binary question: is the target reachable under the given fuel budget, irrespective of how
+                           long it takes? Because this computation ignores time constraints, it can be performed
+                           rapidly using analytical methods, enabling quick pruning of infeasible candidates. If the
+                           target lies outside the free-time RD, the mission is declared infeasible and no further
+                           analysis is warranted. Only when this spatial feasibility is confirmed does the analysis
+                           proceed to the time-window identification phase. In this phase, fixed-time RD computation
+                           determines the specific epochs at which interception or rendezvous can occur, subject
+                           to operational constraints such as visibility, illumination, and orbital phasing. This two-
+                           stage workflow, consisting of screening by spatial capability followed by refinement under
+                           temporal constraints, reflects a fundamental engineering principle: address the most
+                           stringent constraint first. For orbital missions, fuel is typically the binding resource, so
+                           energy feasibility is the primary consideration. Time constraints are critical as well, but they
+                           are considered only after a viable solution has been found.
+
+                           2.4. Classification by Informational Attributes
+                                A distinctive addition to the classification framework, motivated by orbital game
+                           scenarios, is the informational attribute perspective. Unlike spatial and temporal attributes,
+                           which characterize intrinsic geometric and temporal properties, the informational attribute
+                           addresses the epistemic uncertainty associated with control inputs. In non-cooperative
+                           settings, the RD assumes two fundamentally different roles: the deterministic RD and
+                           the predictive (threat) RD. The distinction is rooted in the nature and completeness of
+                           available information. In practice, predictive RDs must contend with multiple sources of
+                           uncertainty: initial-state uncertainty (due to limited tracking precision, requiring the initial
+                           condition to be replaced by an uncertainty set), unknown control inputs (the most funda-
+                           mental source, captured by the union over all admissible controls), limited observation
+                           (discrete and partial-state updates that necessitate online recomputation), model errors
+                           (unmodeled perturbations such as J2 or solar radiation pressure, requiring robust formu-
+                           lations), and adversarial behavior (adding a game-theoretic layer where the evader may
+                           optimally choose maneuvers to defeat predictions). These sources differ in nature—initial
+                           state and control uncertainties are intrinsic to non-cooperative encounters, observation and
+                           model limitations are extrinsic, and adversarial behavior is strategic rather than physical.
+                           In practice, predictive RDs typically incorporate the first three sources simultaneously.
+                           Model errors and strategic uncertainty are usually handled through conservatism, i.e., by
+                           enlarging the RD, or through separate game-theoretic analysis. This layered view clarifies
+                           that the deterministic RD applies when information is perfect, while the predictive RD is
+                           needed whenever any uncertainty is present. This distinction is not merely about uncer-
+                           tainty propagation. It reflects a fundamental categorization of problem types: planning
+                           under known own controls versus threat assessment under unknown adversary controls.
+                           These two roles serve entirely different decision-making functions and require distinct
+                           mathematical formulations. Figure 2 illustrates this distinction schematically.
+
+
+
+
+                                                                                   https://doi.org/10.3390/astronautics1030012
+
+===== PDF PAGE 008 =====
+
+Astronautics 2026, 1, 12                                                                                                                 8 of 30
+
+
+
+
+                           Figure 2. Schematic comparison deterministic and predictive RDs in non-cooperative orbital game sce-
+                           narios. (a) Deterministic reachable domain (Rdet ) computed from a known initial state and fully
+                           known control inputs for planning. (b) Predictive reachable domain (Rpred ) accounting for an
+                           uncertain initial state set and bounded control inputs, typically used for threat assessment.
+
+                                 The deterministic RD applies to scenarios where the spacecraft’s own control in-
+                           puts are fully known. Here, the admissible control set U is precisely characterized
+                           (e.g., ∥∆v∥ ≤ ∆vmax ). The RD serves as a planning tool for trajectory design: given known
+                           initial state x0 and control capabilities, the spacecraft can determine exactly which terminal
+                           states are achievable. Its computation reduces to solving an optimal control or reachability
+                           problem with complete information.
+                                 In contrast, the predictive RD applies to scenarios where the target’s control inputs are
+                           unknown and only a bound on its maneuvering capability (e.g., ∆vmax       a ) is available. This
+
+                           is the typical situation in non-cooperative orbital games: a pursuer knows the evader’s
+                           fuel budget but not the exact timing, direction, or magnitude of its maneuvers. The RD
+                           then serves as a prediction tool to estimate the set of all possible states that the target could
+                           reach [67,68]. Formally,
+
+                                                                                                a
+                                                                              ∃u a (·) ∈ U a (∆vmax
+                                                             (                                                                       )
+                                                    a
+                                                                                                    ), ẋ a = f a (x a , u a , t),
+                                     Rpred (t f | ∆vmax )=       x a (t f )                                                                 (7)
+                                                                              x a (t0 ) = x0a
+
+                                This predictive set defines a threat envelope. For safe operation, the ego spacecraft’s
+                           trajectory should be disjoint from this envelope: Rego (t) ∩ Rpred (t) = ∅. For interception,
+                           the pursuer seeks the opposite: Rpursuer (t) ∩ Revader (t) ̸= ∅.
+                                The distinction becomes more significant under partial observability, where the ad-
+                           versary’s initial state x0a is also uncertain [69]. Wen and Gurfil [16] introduced the concept
+                           of RDs under initial-state uncertainties, modeling X0 as an ellipsoid or polytope rather
+                           than a singleton. The resulting predictive set is the image of this initial uncertainty under
+                           dynamics, further bloated by unknown controls—a problem requiring set propagation
+                           techniques (zonotopes, polynomial approximations) rather than simple forward simulation.
+                                The informational attribute thus introduces a crucial distinction often overlooked
+                           in classical RD literature: whether control inputs are known (deterministic planning) or
+                           unknown but bounded (predictive threat assessment). In orbital games, both perspectives
+                           are needed simultaneously: the ego spacecraft plans using its deterministic RD while
+                           estimating the adversary’s predictive RD to assess threats and identify opportunities. This
+                           dual perspective provides the theoretical foundation for the orbital game applications
+                           discussed in Section 4.
+
+
+
+
+                                                                                                https://doi.org/10.3390/astronautics1030012
+
+===== PDF PAGE 009 =====
+
+Astronautics 2026, 1, 12                                                                                                                                                          9 of 30
+
+
+
+                           3. Solution Methods for Spacecraft Reachable Domain
+                                Based on the unified modeling framework established in Section 2, this section reviews
+                           the core solution methods for computing spacecraft RD. Following the spatial-temporal
+                           classification introduced in Section 2, we distinguish between spatial-scale and time-scale
+                           RD methods. Within each category, we further categorize the methods according to their
+                           mathematical foundations. A comparative summary and critical analysis are provided at
+                           the end of this section to guide method selection for the orbital game applications analyzed
+                           in Section 4.
+
+                           3.1. Methods for Spatial-Scale Reachable Domain
+                                Spatial-scale RD methods address the fundamental question: ”What positions can
+                           the spacecraft eventually reach if given unlimited time?” These methods consider only
+                           fuel/energy constraints and are typically used in the early mission design phases for
+                           capability assessment and target screening. Three families of methods have been developed,
+                           each with distinct mathematical foundations and computational characteristics.
+
+                           3.1.1. Analytical and Semi-Analytical Methods
+                                 Analytical and semi-analytical methods exploit the integrability of two-body orbital
+                           dynamics to derive closed-form or semi-closed-form expressions for RD boundaries. They
+                           treat the problem as a geometric one—finding the envelope of a family of trajectories param-
+                           eterized by control variables. Computationally efficient and geometrically insightful, these
+                           methods typically assume two-body dynamics and impulsive thrust, which are reasonable
+                           for many mission scenarios. Extensions to J2 -perturbed dynamics [70] and continuous-
+                           thrust approximations have also been developed, albeit with increased complexity.
+                                 Figure 3 illustrates the general framework shared by these methods. The common prin-
+                           ciple is to parameterize the RD boundary as an extremum problem over control variables
+                           such as maneuver point location and impulse direction.
+
+                                                                                            optimization solution
+                              Input and Configuration
+                                                               Solution: Newton-Raphson iteration             optimization:                       Generation and output of
+                             Orbit parameter: ,                Solve the conditions for extreme                Introduce logarithmic                  RD boundaries
+                             Maneuverability: ∆                values                                         coordinate transformation
+                             Dynamical model: Two-body                                                                     +
+                                                                                            =0                                                    Symmetry extension:
+                                                                      (control variables)                     neighborhood initial guess
+                                                                                                                                                  Regarding the initial orbital
+                                                                                                                                                  symmetry. Generate a
+                                                                                                                                                  complete 3D envelope
+                                                              Establishing functions and variables                                                surface of the RD.
+                                 Scenario selection                                                             Extreme points identification
+
+                                                             Establish the accessibility radius function
+                             • Fixed maneuver point +                                                          Obtain the extreme point of the
+                                                                        = (control variables)
+                               Arbitrary impulse direction                                                     reachable radius
+                             • Arbitrary maneuver point +                                                      Maximum point→outer boundary
+                                                             The controlled variables include:                                                   Output: RD envelope surface
+                               Fixed impulse direction                                                         Minimum point →inner boundary
+                                                             • true anomaly                                                                         (analytical expression)
+                             • Arbitrary maneuver point +
+                                                             • imulse direction angle ( , )
+                               Arbitrary impulse direction
+                                                             • Transfer angle
+
+
+
+                           Figure 3. General computational framework of analytical methods for spatial-scale RD computation.
+
+                                The foundational work by Xue et al. [7] first classified the single-impulse RD into three
+                           scenarios: (i) fixed maneuver point with arbitrary impulse direction, (ii) arbitrary maneuver
+                           point with fixed impulse direction, and (iii) arbitrary maneuver point with arbitrary impulse
+                           direction. This classification established the basic framework for subsequent analytical
+                           developments. Three representative approaches have since been developed along this line.
+                                The algebraic criterion method [8] transforms the reachability check into a sphere-
+                           hyperbola intersection problem. The set of all possible velocity vectors after an impulse is
+                           treated as a “maneuver sphere”, while the set of velocity vectors required to reach a target
+                           position is treated as a “terminal velocity hyperbola”. A target is reachable if and only if the
+                           hyperbola intersects or is tangent to the sphere. This geometric insight is converted into an
+                           algebraic accessibility function ∆( P), with ∆( P) ≥ 0 indicating reachability. The minimum
+
+
+                                                                                                                          https://doi.org/10.3390/astronautics1030012
+
+===== PDF PAGE 010 =====
+
+Astronautics 2026, 1, 12                                                                                             10 of 30
+
+
+
+                           required impulse magnitude is obtained by solving ∆( P) = 0 via the Newton–Raphson
+                           iteration. The method provides rapid feasibility assessment, but the numerical implemen-
+                           tation is sensitive to initial guesses, and multiple solutions may exist without automatic
+                           criteria for selecting the physically relevant one.
+                                 The extremum envelope method [14] addresses the exact determination of RD bound-
+                           aries. Rather than solving intersection conditions, it expresses the target position as the
+                           product of a direction vector and a distance, then establishes the reachable radius R as a
+                           function of control variables such as true anomaly f and impulse direction angles α and
+                           β. For each fixed direction in space, the maximum reachable distance is found by solving
+                           the gradient-zero condition ∂R/∂θ = 0 using the Newton–Raphson iteration. Logarithmic
+                           coordinate transformation and neighborhood initial guess strategies are employed to en-
+                           sure numerical stability. The envelope surface is constructed by collecting these extremal
+                           points across all directions. This method yields exact three-dimensional envelope surfaces,
+                           significantly outperforming the over-approximated results of Xue et al. [7], but still relies
+                           on numerical iteration for each boundary point.
+                                 The characteristic ellipse approximation method [15] completely avoids iterative
+                           computations by sacrificing a small amount of precision. The key insight is that the RD can
+                           be decomposed into two subdomains, with the inner and outer boundaries approximated
+                           by six characteristic ellipses, each given by closed-form expressions derived from orbital
+                           transfer geometry. The final RD is obtained by taking the convex hull of these six ellipses.
+                           This method achieves approximately 97% accuracy under typical conditions with extremely
+                           low computational cost, making it suitable for online, real-time mission planning. The main
+                           limitation is that accuracy degrades when the impulse magnitude exceeds approximately
+                           2000 m/s, as the underlying geometric assumptions break down.
+                                 Together, these three methods represent different trade-offs between geometric exact-
+                           ness and computational efficiency. The algebraic criterion is best suited to rapid feasibility
+                           checking, the extremum envelope for precise boundary determination requiring higher
+                           accuracy, and the characteristic ellipse approximation for real-time applications where
+                           speed is paramount.
+
+                           3.1.2. Numerical Optimization Methods
+                                 Numerical optimization methods offer an alternative paradigm for RD computation.
+                           Unlike analytical methods that seek closed-form expressions through geometric insight,
+                           numerical optimization methods treat the RD problem as an optimal control problem,
+                           solving for trajectories that define the boundary. These methods are particularly valuable
+                           when the problem involves complex dynamics (e.g., J2 perturbation), continuous thrust,
+                           or multiple constraints that resist analytical treatment. They offer greater flexibility at the
+                           cost of higher computational expense and dependence on numerical solvers.
+                                 Figure 4 shows the overall framework. The continuous optimal control problem is
+                           discretized or transformed and then solved using specialized algorithms. Early work by Wei
+                           and Li [10] employed numerical methods to investigate the absolute RD under continuous
+                           finite thrust, comparing the results with those for impulsive-thrust cases and revealing
+                           significant morphological differences between the two thrust models. Two categories of
+                           numerical optimization methods are distinguished by their solution philosophy.
+                                 Indirect methods are based on Pontryagin’s maximum principle, which derives nec-
+                           essary conditions for optimality and transforms the problem into a two-point boundary
+                           value problem (BVP). Wang and Jiang [21] applied this approach to continuous low-thrust
+                           RDs within the framework of the linearized relative motion equations (Tschauner–Hempel
+                           equations). Notably, their method yields analytical solutions for the RD envelope and its op-
+                           timal control profile, demonstrating that indirect methods can, in certain linearized settings,
+
+
+
+                                                                                  https://doi.org/10.3390/astronautics1030012
+
+===== PDF PAGE 011 =====
+
+Astronautics 2026, 1, 12                                                                                                                         11 of 30
+
+
+
+                           produce closed-form expressions rather than purely numerical solutions. The Hamiltonian
+                           is formulated, and optimality conditions are derived, yielding a BVP with boundary condi-
+                           tions specified at the initial and terminal times. The BVP is then solved numerically using
+                           shooting methods, typically requiring iterative adjustment of the initial costate guesses.
+
+                             Problem definition and     Formalization of the        Converting to an NLP problem        Result output and
+                              dynamics modeling       optimal control problem               and solving it                 application
+
+                              Dynamics Modeling        min =      x    +    (x, )     Transform into nonlinear             Convergence
+                              • Two-body                                                programming(NLP)                    judgment
+                              • J2 perturbation        s.t.
+                                                       ẋ = (x, , ),                              min ( , )
+                                                       x 0 =x ,
+                              Thrust model                                            s.t.
+                                                          (x, ) ≤ 0,                                                    Obtain the optimal
+                                                                                                   ( , )≤0
+                              • Continuous thrust      ℎ x        =0                                  , =0                trajectory set
+                              • Multiple impulse
+
+                                                                                                 NLP Solver
+                              constraint condition
+                              • Fuel                                                                                    Solving for multiple
+                                                         Discretization of the                 • SQR
+                              • Time                                                                                      target directions
+                                                               problem                         • Interior point
+                              • Path
+                                                                                                 method
+                              • Terminal
+                                                        Discretization method
+                               optimizing index        • Collocation Method                                                 Reachable set
+                               • maximum range                                       Initial               Iteration
+                                                       • Multiple Shooting                                              numerical boundary
+                               • Minimum fuel                                        guess               convergence
+                                                          Method                                                        (trajectory/point set)
+                               • minimum time
+
+
+
+                           Figure 4. General computational framework of numerical optimization methods for spatial-scale
+                           reachable domain computation.
+
+                                 In contrast, direct methods discretize the continuous-time optimal control problem
+                           and transform it into a nonlinear programming (NLP) problem, offering greater robust-
+                           ness to initial guesses. Using direct collocation methods, the time horizon is discretized
+                           (e.g., via Gauss pseudospectral or multiple shooting techniques), with the continuous
+                           dynamics approximated as algebraic constraints at the discretization nodes and the cost
+                           function approximated via quadrature. The resulting finite-dimensional NLP is then solved
+                           using standard solvers such as SNOPT or IPOPT. For RD computation, pseudospectral
+                           methods have been effectively employed for lunar landing reachability analysis [71] and
+                           cislunar low-thrust trajectory optimization [72]. The efficiency of these approaches can
+                           be further enhanced by exploiting sparsity in the resulting NLPs [73]. Direct methods are
+                           more robust to initial guesses than indirect methods because they do not require the explicit
+                           derivation of optimality conditions or costate initialization, and they can readily handle
+                           complex constraints (including state and control bounds), path constraints, and terminal
+                           conditions. The trade-off is that solution optimality depends on the discretization resolution:
+                           coarse discretization may miss fine details of the RD boundary, while fine discretization
+                           leads to large NLP problems that are computationally expensive. Nevertheless, direct
+                           methods are widely used in engineering practice due to their flexibility and robustness.
+
+                           3.1.3. Geometric and Sampling Methods
+                               When analytical methods are inapplicable and numerical optimization methods are
+                           computationally prohibitive, sampling methods provide a pragmatic alternative. These
+                           methods treat the RD problem as a set-estimation problem, approximating the RD through
+                           random or uniform sampling of the control space. They make few assumptions about the
+                           model but sacrifice exactness and efficiency.
+                               Figure 5 presents the common workflow. The basic idea is to sample the control
+                           space, propagate the dynamics forward, and extract the RD boundary from the resulting
+                           point cloud.
+                               The Monte Carlo sampling method is the most versatile approach. Control variables
+                           (impulse direction, magnitude, maneuver point, or thrust time history) are randomly or
+
+
+
+                                                                                                      https://doi.org/10.3390/astronautics1030012
+
+===== PDF PAGE 012 =====
+
+Astronautics 2026, 1, 12                                                                                                                                12 of 30
+
+
+
+                           uniformly sampled according to their admissible ranges. The dynamics are propagated
+                           forward from the initial state for each sample, yielding a cloud of terminal-state points.
+                           The RD boundary is then extracted from this point cloud using convex hull algorithms (for
+                           convex domains) or α-shape algorithms (for non-convex domains). Du and Yang [74] used
+                           Monte Carlo simulation to verify the accuracy of their analytical model for single-impulse
+                           RDs. Sampling-based validation has also been employed in other studies to confirm
+                           analytical RD boundaries [9,14,75].
+
+
+                              Start: parameter setting      Monte Carlo/Sampling Loop(for k=1 to N)                 Boundary extraction of the
+                                                                                                                       reachable domain
+                              Number of samplings N       Control variable random/uniform sampling
+                                                                                                           k=N     Geometric algorithm for extracting
+                              Control the range of        • Impulse direction ( , ) or thrust time
+                                                           • Impulse magnitude ∆ ≤ ∆                               the boundary of the RD
+                               variables                                                                           • Convex hull algorithm
+                               • Impulse direction         • Maneuver point
+                                                                                                                   • Concave hull Algorithm
+                               • Maximum impulse                                                                   • Delaunay triangulation
+                               • Maneuver point              Positive integral dynamic equation
+                              Dynamics model and            • Two-body
+                               integration settings          • J2 perturbation                                        Convergence verification
+                                                                                                             Yes
+                                                                                                                     Does increasing the sampling
+                                                            Record the terminal position
+                                                                                                                     points significantly alter the
+                                                                                                                     shape of the boundary?
+                                                         k = i (i<N)
+                                                                                                                                      No
+                                                                                                                            Result output
+                                                                                                                   Output the approximate boundary
+                                                              Increase N, resample                                 of the RD (set of points / grid)
+
+
+
+                           Figure 5. General computational framework of geometric and sampling methods for spatial-scale
+                           RD computation.
+
+                                The main limitation of sampling methods is their slow convergence rate. For Monte
+                                                                                                          √
+                           Carlo sampling, the root mean square error of the estimate decreases as O(1/ N ), where
+                           N is the number of samples. Achieving high precision therefore requires a large number
+                           of samples, which increases computational cost. Moreover, sampling methods provide
+                           no guarantees of covering the true RD—rare but important extremal trajectories may be
+                           missed through random sampling.
+                                Nevertheless, their simplicity and minimal assumptions about the model make them
+                           attractive for validation purposes. Unlike analytical or numerical optimization methods,
+                           sampling methods do not require differentiability, convexity, or closed-form dynamics; they
+                           only require the ability to propagate the state forward for any given control input. This
+                           makes them particularly useful for verifying results obtained by other methods, especially
+                           when the problem involves complex dynamics or uncertainties.
+
+                           3.1.4. Artificial Intelligence for Reachable Domain Computation
+                                 In recent years, artificial intelligence (AI) techniques have emerged as a complementary
+                           paradigm for spacecraft trajectory design and RD computation [76]. Unlike analytical
+                           methods, which rely on closed-form derivations, AI-based approaches learn approximate
+                           mappings from problem parameters to solutions from data, enabling rapid evaluation once
+                           the model is trained. These techniques have been increasingly applied to space mission
+                           planning under uncertain constraints [77], as well as to spacecraft neural guidance and
+                           control [78], demonstrating their potential to complement traditional methods in both
+                           efficiency and adaptability.
+                                 Deep neural networks have been successfully applied to accelerate RD computation in
+                           various mission scenarios. For manned lunar missions, Yang et al. [79] trained classification
+                           and regression neural networks to rapidly solve the RD of free-return trajectories, achieving
+                           over 99% classification accuracy and a mean square error below 0.01° on the test set.
+                           For reentry vehicles, Guo et al. [80] employed BP neural networks to compute the reachable
+                           domain under no-fly-zone constraints, reducing computation time by approximately three
+
+
+                                                                                                      https://doi.org/10.3390/astronautics1030012
+
+===== PDF PAGE 013 =====
+
+Astronautics 2026, 1, 12                                                                                            13 of 30
+
+
+
+                           orders of magnitude compared to traditional methods. In the low-thrust regime, residual
+                           neural networks have been used to construct surrogate models for reachability assessment
+                           of low-thrust trajectories [81].
+                                 Beyond direct computation, AI techniques have also been integrated with game-
+                           theoretic decision-making. Qiao et al. [41] proposed a time-limited RD-guided reinforce-
+                           ment learning framework for spacecraft pursuit-evasion games, where the RD provides
+                           a safety constraint that guides exploration during training. Similarly, physics-informed
+                           neural networks (PINNs) have been extended to solve Hamilton–Jacobi–Isaacs partial
+                           differential equations for orbital pursuit-evasion task assessment [28], offering a mesh-free
+                           alternative to traditional grid-based solvers.
+                                 Despite these promising developments, AI-based RD computation faces several chal-
+                           lenges. The lack of certifiable performance bounds remains a critical barrier for safety-
+                           critical applications, as neural networks are inherently opaque and may produce erro-
+                           neous predictions in regions not covered by the training data. Furthermore, the qual-
+                           ity of AI-based RDs depends heavily on the coverage and fidelity of the training data,
+                           which themselves require extensive simulations or experimental data. Addressing these
+                           limitations—particularly through hybrid architectures that combine analytical guarantees
+                           with learning-based efficiency—represents an active research direction, as discussed further
+                           in Section 5.
+
+                           3.1.5. Comparison and Selection Guide for Spatial-Scale Methods
+                                 The four families of spatial-scale methods presented above differ fundamentally in
+                           their mathematical principles, computational characteristics, and applicability domains.
+                           Analytical methods achieve the highest computational efficiency and provide valuable
+                           geometric insights, though their model flexibility is limited to two-body dynamics and
+                           impulsive thrust. Numerical optimization methods excel in solution accuracy and model
+                           flexibility and are capable of handling complex dynamics and constraints; however, they
+                           incur the highest computational cost and implementation complexity. Sampling methods
+                           are distinguished by their dimension-independent convergence, which makes them well-
+                           suited to high-dimensional problems where other methods struggle with the curse of
+                           dimensionality. Their primary limitation is the slow convergence rate, requiring a large
+                           number of samples to achieve high accuracy. This makes them ideal for validation and
+                           exploratory analysis, though less suitable for high-precision or real-time applications.
+                           AI-based methods constitute a fourth paradigm that complements the three traditional
+                           families. While they offer rapid evaluation once trained, their current lack of certifiable
+                           performance bounds and reliance on training data coverage remain key limitations for
+                           safety-critical applications.
+                                 Based on these characteristics, each method family is suited to specific application
+                           scenarios. Analytical methods are preferred for preliminary mission design and rapid capa-
+                           bility assessment, where computational speed is prioritized over model fidelity. Numerical
+                           optimization methods are suitable for scenarios requiring high accuracy under complex
+                           dynamics, such as J2 perturbation or continuous thrust. Sampling methods serve as valida-
+                           tion tools and are valuable when the problem involves high-dimensional uncertainties or
+                           black-box dynamics that resist analytical treatment.
+                                 To assist practitioners in selecting appropriate methods for more specific applica-
+                           tions, Table 1 summarizes the recommended methods for typical mission scenarios, along
+                           with the rationale for each recommendation. The rationale column integrates key method
+                           characteristics—including assumed dynamics, thrust model, uncertainty treatment, compu-
+                           tational cost, and accuracy—to provide practical guidance for method selection. Detailed
+                           descriptions of each method are provided in the preceding subsections.
+
+
+
+                                                                                 https://doi.org/10.3390/astronautics1030012
+
+===== PDF PAGE 014 =====
+
+Astronautics 2026, 1, 12                                                                                                                     14 of 30
+
+
+
+                                     Table 1. Method selection guidelines for spatial-scale reachable domain computation.
+
+ Application Scenario                  Recommended Method(s)                 Rationale
+ Real-time                             Characteristic ellipse                Millisecond-level computation; sufficient accuracy (97%) for typical
+ onboard computation                   approximation                         conditions; no iterative solvers required.
+ Preliminary mission design/target                                           Rapid feasibility checks with geometric insight; handles large
+                                       Algebraic criterion method
+ screening                                                                   numbers of candidate targets efficiently.
+                                                                             Exact 3D envelope surfaces; suitable for detailed mission planning
+ High-precision offline analysis       Extremum envelope method
+                                                                             where accuracy is prioritized over speed.
+ Complex dynamics                      Numerical optimization (direct        Direct methods handle arbitrary dynamics and constraints without
+ (e.g., J2 , CR3BP)                    methods)                              deriving optimality conditions; robust to initial guesses.
+                                       Indirect methods for linearized       Indirect methods can provide analytical solutions for certain
+ Low-thrust
+                                       dynamics; direct methods for          linearized problems; direct methods handle general nonlinear
+ propulsion systems
+                                       general cases                         dynamics.
+                                                                             Direct handling of arbitrary control sets without convexity
+ Non-convex control constraints        Grid/geometric methods
+                                                                             assumptions.
+                                                                             Sampling provides flexibility for high-dimensional agent states;
+                                       Distributed sampling combined
+ Multi-agent cooperative games                                               analytical approximations accelerate individual agent RD
+                                       with analytical approximations
+                                                                             computation.
+                                                                             Serves as ground truth reference for other methods; convergence rate
+ Validation under uncertainty          Monte Carlo sampling
+                                                                             independent of state dimension.
+                                       Neural network surrogate models;      Millisecond-level evaluation after training; requires careful training
+ AI-based RD computation               hybrid analytical-learning            data coverage and lacks certifiable bounds; suitable for real-time
+                                       architectures                         applications where safety can be verified by other means.
+
+
+
+                                          In practice, these methods can be used in a complementary manner. A potential work-
+                                     flow begins with analytical methods for initial screening to identify promising candidates.
+                                     Numerical optimization can then be applied for precise boundary computation of the
+                                     shortlisted candidates. Finally, sampling methods may be used to validate the results under
+                                     model uncertainties, providing additional confidence for mission planning decisions.
+
+                                     3.2. Methods for Time-Scale Reachable Domain
+                                          While spatial-scale methods focus on the maximum spatial envelope reachable under
+                                     fuel or energy constraints, time-scale reachable domain (TSRD) methods address a more
+                                     constrained and practically relevant problem: the set of positions that a spacecraft can
+                                     reach at a specific time t f or within a specified time window [t1 , t2 ]. Unlike free-time RDs,
+                                     where the spacecraft can exploit arbitrarily long flight times to achieve energy-optimal
+                                     transfers, TSRDs must satisfy both position and temporal constraints simultaneously. This
+                                     coupling arises from Kepler’s equation, which relates transfer time to orbital geometry and
+                                     admits no closed-form solution. Consequently, TSRDs are always proper subsets of their
+                                     free-time counterparts:
+                                                                                                      [
+                                                                R(t f ) ⊆ R∞ ,   R([t1 , t2 ]) =                  R(τ ) ⊆ R∞                     (8)
+                                                                                                   τ ∈[t1 ,t2 ]
+
+
+                                     Despite their importance in time-critical missions such as orbital interception, rendezvous
+                                     at a prescribed epoch, and emergency return within a survivable window, the literature on
+                                     TSRD remains relatively sparse. Most existing studies still rely on free-time approximations
+                                     or linearized models that neglect the nonlinear coupling between time and position. To date,
+                                     only a few dedicated TSRD solution methods have been developed. These methods can
+                                     be classified into three categories according to their mathematical foundations and the
+                                     trade-offs they strike between computational efficiency and model fidelity.
+
+                                     3.2.1. Linearized Ellipsoidal Approximation Method
+                                          For scenarios involving small impulse magnitudes and short propagation times, Ma
+                                     and Zhang [31] proposed an ellipsoidal approximation method based on the linearized state
+                                     transition matrix (STM). The key idea is to linearize the two-body dynamics around a nomi-
+
+
+
+
+                                                                                                        https://doi.org/10.3390/astronautics1030012
+
+===== PDF PAGE 015 =====
+
+Astronautics 2026, 1, 12                                                                                               15 of 30
+
+
+
+                           nal trajectory, which allows the impulsive RD to be approximated as a linear transformation
+                           of the initial maneuver sphere.
+                                 Under this linearization, the deviation vector ∆r f at terminal time t f is related to the
+                           impulse vector ∆v by
+                                                                   ∆r f = Φ12 ∆v                                         (9)
+
+                           where Φ12 ∈ R3×3 is the position-velocity sub-block of the two-body STM. The set of
+                           admissible impulses forms a sphere: ∥∆v∥ ≤ ∆vmax . Under linear mapping, this sphere
+                           becomes an ellipsoid in position space:
+                                                                                              
+                                                                           −1 T          1       −1
+                                                   ∆rTf Λ∆r f = 1,   Λ = (Φ12 )               I Φ12                       (10)
+                                                                                       ∆v2max
+
+                                This ellipsoid serves as an approximate description of the TSRD envelope at time t f .
+                           The method is computationally efficient, requiring only matrix multiplications and a simple
+                           root-finding step, making it suitable for real-time applications such as onboard pursuit
+                           impulse calculation. However, its accuracy is fundamentally limited by the linearization
+                           assumption. The linearized approximation is valid only when the propagation time is
+                           sufficiently short relative to the orbital period.
+
+                           3.2.2. Exact Envelope Determination Method
+                                 To overcome the limitations of linearized approximations, Zhang et al. [29] developed
+                           an exact method for TSRD computation that does not rely on linearization. This method
+                           treats the TSRD envelope as the solution to a constrained extremum problem in the space
+                           of maneuver parameters.
+                                 The approach begins by parameterizing the transfer orbit orientation using two angles:
+                           β (the rotation angle between the initial orbital plane and the transfer plane) and θ (the
+                           variation of true anomaly along the transfer orbit). For a given β, the admissible range of
+                           θ at time t f is determined by solving Kepler’s equation via an unconstrained nonlinear
+                           programming formulation:
+
+                                                     min{∆ f min (α) = ∆ f , ∆ f max (α) = −∆ f }                         (11)
+
+                           where α is the angle describing the direction of the impulse within the transfer plane.
+                           The extremal values of the terminal radius r f for each orientation ( β, θ ) are then ob-
+                           tained by solving the time constraint equation ∆t(α) = t f using numerical root-finding
+                           (e.g., Newton–Raphson iteration). The complete TSRD envelope is constructed by collecting
+                           these extremal points across all feasible orientations.
+                                 The method distinguishes between two subcategories of TSRD: the RD at a given time
+                           R(t f ) and the RD over a duration R([t1 , t2 ]). For the latter, the equality constraint ∆t = t f
+                           is replaced by inequality constraints t1 ≤ ∆t ≤ t2 , and the envelope is obtained by solving
+                           a constrained nonlinear programming problem.
+                                 The exact method achieves high accuracy, with the computed envelope closely match-
+                           ing Monte Carlo simulation results. However, this accuracy comes at a significant compu-
+                           tational cost: solving a single TSRD envelope requires 3–4 s on a modern processor, and the
+                           algorithm involves nested iterations over β, θ, and α. This computational burden limits its
+                           applicability to offline analysis or scenarios where real-time performance is not required.
+
+                           3.2.3. Fast Analytical Approximation via Series Expansion
+                               Recognizing the need for a method that balances accuracy and efficiency, Yang et al. [30]
+                           proposed a fast analytical approximation for TSRD computation. This method leverages the
+
+
+
+
+                                                                                    https://doi.org/10.3390/astronautics1030012
+
+===== PDF PAGE 016 =====
+
+Astronautics 2026, 1, 12                                                                                               16 of 30
+
+
+
+                           universal variable formulation of Lambert’s problem and a second-order series expansion
+                           of Kepler’s equation, thereby avoiding numerical iterations altogether.
+                                The fundamental innovation lies in the analytical treatment of the eccentric anomaly E.
+                           Using the series expansion method valid for orbits with eccentricity e < 0.5, the eccentric
+                           anomaly is expressed as:
+
+                                                    e3                     e2          3e3
+                                                            
+                                          E = M+ e−              sin M +      sin 2M +     sin 3M + O(e4 )                (12)
+                                                    8                      2            8
+
+                           where M = M0 + n∆t is the mean anomaly. Substituting this expansion into the universal
+                           variable formulation yields closed-form expressions for the Lagrange coefficients f and g,
+                           which then allow the terminal position to be computed as:
+
+                                                    r(t f ) = f (t f , ∆v)r0 + g(t f , ∆v)(v0 + ∆v)                       (13)
+
+                                For a given flight time t f and impulse magnitude ∥∆v∥, the terminal position r(t f )
+                           becomes an explicit function of the impulse direction angles (α, β). The TSRD envelope is
+                           then obtained by uniformly sampling the unit sphere of impulse directions, a process that
+                           takes only milliseconds to complete.
+                                The method is particularly well-suited to near-circular orbits and short-to-medium
+                           propagation times. Under these conditions, the position error introduced by the second-
+                           order truncation remains relatively modest, and is generally not the dominant source of
+                           trajectory deviation compared to the effects of orbital perturbations and measurement
+                           uncertainties. Moreover, any residual truncation error can be compensated by a rolling
+                           feedback mechanism when the method is embedded in a closed-loop guidance framework.
+                           For orbits with larger eccentricities, the series expansion can be extended to higher orders
+                           to maintain accuracy, albeit with a moderate increase in computational cost. This tunable
+                           trade-off between accuracy and speed makes the fast analytical approximation method a
+                           practical choice for real-time onboard applications.
+
+                           3.2.4. Comparative Summary of TSRD Methods
+                                 To illustrate the applicability of the linearized ellipsoidal approximation, Figure 6
+                           compares the TSRD envelopes obtained by the STM-based linearized method (Method 1)
+                           and the fast analytical approximation (Method 2) at short and long propagation times,
+                           with Monte Carlo simulation results serving as the ground truth for reference.
+                                 As shown in Figure 6, at short propagation times, both methods yield comparable results.
+                           However, when the propagation time increases, the STM-based method exhibits obvious
+                           deviation, whereas the fast analytical approximation retains its accuracy. This confirms that
+                           the STM-based linearized approximation is suitable only for short-time applications.
+                                 Regarding computational efficiency, the three methods exhibit distinct characteristics.
+                           The linearized ellipsoidal approximation [31] is the most efficient, as it relies solely on
+                           matrix operations and a simple root-finding step. The fast analytical approximation [30] also
+                           achieves low computational cost by avoiding numerical iterations through series expansion,
+                           making it suitable for real-time onboard applications. The exact envelope determination
+                           method [29], while offering the highest accuracy, requires nested numerical iterations and
+                           solving Kepler’s equation, resulting in significantly higher computational expense.
+                                 Given the current scarcity of TSRD literature, these three methods represent the state
+                           of the art. In practical applications, a hybrid strategy can be adopted: the STM-based
+                           method is recommended for short-time scenarios where efficiency is prioritized, while the
+                           fast analytical approximation or the exact envelope determination should be employed for
+                           long-time scenarios where accuracy becomes critical.
+
+
+
+                                                                                    https://doi.org/10.3390/astronautics1030012
+
+===== PDF PAGE 017 =====
+
+Astronautics 2026, 1, 12                                                                                                17 of 30
+
+
+
+
+                                     (a) Short propagation time                         (b) Long propagation time
+
+                           Figure 6. Comparison of TSRD envelopes from different methods with Monte Carlo reference.
+                           (a) Short propagation time: 3D views (a1,a2) and 2D projections (a3,a4). (b) Long propagation time:
+                           3D views (b1,b2) and 2D projections (b3,b4). Method 1 (blue), Method 2 (orange), and Monte Carlo
+                           points (grey) are shown.
+
+                                For time-scale RD computation, the choice of method similarly depends on the appli-
+                           cation requirements. The linearized ellipsoidal approximation is recommended for short
+                           propagation times (less than a few percent of the orbital period) and small maneuvers
+                           where computational speed is paramount, such as onboard pursuit impulse calculation.
+                           The fast analytical approximation via series expansion offers a balanced trade-off for
+                           near-circular orbits and short-to-medium propagation times, making it suitable for on-
+                           board guidance with rolling-horizon implementations. The exact envelope determination
+                           method, while computationally expensive (3–4 s per envelope), is appropriate for offline
+                           mission design where accuracy is the primary concern. In practice, a hybrid strategy can be
+                           adopted: the STM-based method for short-time scenarios where efficiency is prioritized,
+                           and the analytical approximation or exact method for long-time scenarios where accuracy
+                           becomes critical.
+
+                           4. Applications of Reachable Domain in Orbital Games
+                           4.1. Fundamentals of Orbital Games and the Role of Reachable Domain
+                           4.1.1. Typical Scenarios and Classification of Orbital Games
+                                 Orbital games refer to scenarios in which two or more spacecraft engage in competitive or
+                           cooperative interactions through orbital maneuvers, typically involving pursuit, evasion, encir-
+                           clement, or protection. These problems have attracted increasing attention due to the growing
+                           demand for on-orbit servicing, active debris removal, and space situational awareness.
+                                 Depending on the number of participating spacecraft and their interaction patterns,
+                           orbital games can be classified into three typical categories.
+                                 The first category is pursuit-evasion games, which represent the most fundamental
+                           orbital game paradigm. In this setting, a pursuer spacecraft aims to intercept or rendezvous
+                           with an evader, while the evader attempts to escape or avoid capture. This problem
+                           is closely related to interception feasibility, fuel consumption, and time-critical mission
+                           constraints [31,32].
+                                 The second category is cooperative encirclement, where multiple chasing spacecraft
+                           coordinate their maneuvers to surround or capture a non-cooperative target. This scenario
+                           is particularly relevant to multi-agent space missions, such as cooperative inspection,
+                           coordinated interception, and formation-based capture [38,67].
+                                 The third category is threat avoidance and defense, in which an ego spacecraft must
+                           evade potential threats posed by an adversarial or non-cooperative object. The objective is
+
+
+
+                                                                                     https://doi.org/10.3390/astronautics1030012
+
+===== PDF PAGE 018 =====
+
+Astronautics 2026, 1, 12                                                                                               18 of 30
+
+
+
+                           to maintain a safe separation distance or to avoid entering regions where the adversary’s
+                           capture capability is effective [43,68].
+                                 These three categories share a common mathematical core: in each case, the space-
+                           craft’s maneuvering capability is bounded by fuel or thrust constraints, and the interaction
+                           outcome is determined by whether one spacecraft’s RD intersects with another’s trajectory
+                           or its RD. This inherent connection provides a unifying perspective for analyzing orbital
+                           games through the lens of RD theory.
+                                 The three scenarios illustrated in Figure 7 demand different yet interconnected uses
+                           of RD theory. In pursuit-evasion games, the core question is whether the pursuer’s RD
+                           intersects the evader’s RD within the available time and fuel budget. In cooperative
+                           encirclement, the focus shifts to how multiple pursuers’ RDs can collectively cover the
+                           target’s escape routes. In threat avoidance, the emphasis is on keeping the ego spacecraft’s
+                           trajectory disjoint from the adversary’s predictive RD. The following sections will examine,
+                           in turn, how RD methods have been applied to each of these scenarios.
+
+
+
+
+                           Figure 7. Three typical scenarios of orbital games: pursuit-evasion, cooperative-encirclement, and
+                           threat-avoidance. Blue solid arrows denote motion trajectories and acting forces, whereas dashed
+                           lines define reachable envelopes and safety boundaries. Cross (x) and check (✓) markers indicate
+                           unsafe and safe zones, respectively.
+
+                           4.1.2. Dual Role of Reachable Domain in Orbital Games
+                                 As established in Section 2.4, the RD assumes two fundamentally different roles
+                           depending on whose control inputs are being considered: the deterministic RD for known
+                           maneuvers and the predictive RD for unknown but bounded adversarial maneuvers.
+                           In orbital game scenarios, this distinction translates directly into a dual-use framework.
+                                 On one hand, each participating spacecraft can compute its own deterministic RD
+                           to support proactive decision-making. For a pursuer, this domain answers the question:
+                           “Given my fuel budget and thrust capability, what target states can I reach?” For an evader,
+                           it informs: “What escape trajectories are available to me?” This perspective corresponds to
+                           planning under complete information about one’s own control [22,82].
+                                 On the other hand, when confronting a non-cooperative adversary with unknown
+                           maneuver timing or direction, the predictive reachable domain serves as a threat envelope.
+
+
+                                                                                    https://doi.org/10.3390/astronautics1030012
+
+===== PDF PAGE 019 =====
+
+Astronautics 2026, 1, 12                                                                                                  19 of 30
+
+
+
+                           The pursuer can estimate the set of all possible states the evader could reach using only the
+                           bound on its maneuvering capability. This perspective corresponds to threat assessment
+                           under partial information [69,83].
+
+                           4.2. One-on-One Pursuit-Evasion Games
+                                The fundamental problem in one-on-one pursuit-evasion games is determining
+                           whether a pursuer can intercept an evader given their respective maneuvering capabilities.
+                           The RD framework provides an elegant answer: interception is feasible if and only if the
+                           pursuer’s RD intersects the evader’s RD within the mission constraints. This set-theoretic
+                           formulation transforms a dynamic game problem into a geometric condition, enabling
+                           systematic analysis of interception feasibility, fuel requirements, and time constraints. More
+                           specifically, a sufficient condition for the pursuer to guarantee interception is that the
+                           evader’s entire RD is contained within that of the pursuer. Conversely, if the pursuer’s
+                           RD is entirely disjoint from the evader’s RD, successful interception is impossible. These
+                           conditions can be expressed formally as
+
+                                            Guaranteed interception:     R e ( t ) ⊆ R p ( t ),   ∀ t ∈ [ t0 , t f ],
+
+                                          Impossible interception:    R p (t) ∩ Re (t) = ∅,         ∀ t ∈ [ t0 , t f ],
+
+                           where R p (t) and Re (t) denote the RDs of the pursuer and evader at time t, respectively.
+                           Between these two extremes lies the regime of probabilistic or conditional interception,
+                           where the outcome depends on the specific maneuvers chosen by the evader.
+                                For free-time interception where no time constraint is imposed, the condition reduces
+                           to whether the union of the pursuer’s RDs over all future times overlaps with that of
+                           the evader. Ma and Zhang [31] quantified this condition through RD coverage analysis:
+                           the minimum Delta-V required for interception is determined by the geometric overlap
+                           between two ellipsoidal RDs under the Clohessy-Wiltshire framework. Wang et al. [34]
+                           extended this line of research by developing a feasibility analysis method for orbital pursuit-
+                           evasion missions based on single-impulse RDs, providing practical criteria for mission
+                           planning. For continuous-thrust scenarios, Gong et al. [32] established that interception is
+                           guaranteed if the pursuer’s RD eventually encloses the evader’s entire trajectory, which
+                           is a dynamic extension of the set containment condition stated above. Bowerfind and
+                           Taheri [23] developed rapid approximation methods for low-thrust RDs using indirect multi-
+                           stage algorithms, achieving near-real-time computation suitable for onboard interception
+                           feasibility assessment.
+                                When interception must occur at a specific time or within a time window, the fixed-
+                           time RD becomes essential, and the containment condition must be evaluated at the
+                           prescribed terminal time rather than over all future times. Zhang et al. [29] systematically
+                           distinguished two subproblems: interception at a prescribed time t f and interception
+                           within a window [t1 , t2 ]. For the former, the condition reduces to a membership test
+                           of the evader’s predicted position in R p (t f ). For the latter, one must evaluate whether
+                           Re (τ ) ⊆ R p (τ ) for some τ ∈ [t1 , t2 ], which is computationally more demanding as it
+                           requires analyzing the union of RDs over a continuous interval. The authors developed an
+                           exact envelope determination method that solves Kepler’s equation numerically, providing
+                           high accuracy for offline analysis. For scenarios requiring real-time decision-making,
+                           Zhang et al. [36] proposed an analytical impulse-thrust strategy for spacecraft pursuit-
+                           evasion games that accounts for mass variation and perception frequency. Their method
+                           leverages the RD to compute optimal impulse timing and direction without iterative
+                           numerical optimization. From a learning perspective, Qiao et al. [41] introduced a time-
+                           limited RD-guided learning method for spacecraft game decision-making. This approach
+
+
+
+                                                                                      https://doi.org/10.3390/astronautics1030012
+
+===== PDF PAGE 020 =====
+
+Astronautics 2026, 1, 12                                                                                                        20 of 30
+
+
+
+                           integrates RD computations with deep reinforcement learning: the RD provides a safety
+                           certificate that guides exploration during training, while the neural network approximates
+                           the optimal policy for real-time execution. The time-limited RD is particularly well-suited
+                           to this purpose because it respects mission time constraints, which are often critical in
+                           orbital pursuit-evasion scenarios.
+                                 Beyond the basic interception problem, the RD framework also supports the anal-
+                           ysis of equilibrium strategies in pursuit-evasion games. Li et al. [84] developed a Nash
+                           equilibrium solution method based on the relative motion RD. Their key contribution
+                           is transforming the pursuit-evasion game into a set-based optimization problem where
+                           equilibrium corresponds to mutual RD conditions. Xu et al. [85] extended this approach
+                           to continuous-thrust scenarios, proposing numerical methods for Nash equilibrium using
+                           RD analysis. The non-convexity of continuous-thrust RDs requires global optimization
+                           techniques, making the problem more computationally demanding but also more realistic
+                           for high-fidelity mission analysis. A critical engineering decision in any such analysis is
+                           the choice between impulsive- and continuous-thrust models. Impulsive models, such as
+                           those analyzed by Ma and Zhang [31] and Wang et al. [34], assume instantaneous velocity
+                           changes and produce convex RDs, enabling efficient interception condition checks includ-
+                           ing the containment test Re ⊆ R p . Continuous-thrust models, as studied by Gong et al. [32]
+                           and Bowerfind and Taheri [23], yield non-convex RDs but capture the realistic evolution of
+                           thrust over time. For practical mission design, the recommended strategy is to use impul-
+                           sive models for preliminary feasibility assessment and real-time guidance, while reserving
+                           continuous thrust models for high-fidelity offline analysis where accuracy is paramount.
+
+                           4.3. Multi-Agent Cooperative Games
+                                In contrast to one-on-one pursuit-evasion scenarios, multi-agent cooperative games
+                           involve multiple spacecraft working together to achieve a common objective, such
+                           as surrounding a non-cooperative target or coordinating interception from multiple
+                           directions [86–88]. The RD framework extends naturally to these settings by considering
+                           the collective coverage of multiple pursuers’ RDs. A fundamental condition for success-
+                           ful cooperative encirclement is that the target’s entire RD is covered by the union of all
+                           chasers’ RDs:
+                                                                    n
+                                                                    [
+                                                         Rt (t) ⊆          R i ( t ),   ∀ t ∈ [ t0 , t f ],
+                                                                    i =1
+
+                           where Rt (t) is the target’s RD and Ri (t) is the RD of the i-th chaser. When this condition
+                           holds, the target has no escape opportunity regardless of its maneuver choices, represent-
+                           ing a cooperative analog of the guaranteed interception condition in one-on-one games.
+                           Conversely, if a gap exists in the coverage, the target may exploit that gap to evade capture.
+                                 The design of cooperative-encirclement configurations has been investigated by sev-
+                           eral researchers. Li et al. [37] studied cooperative encirclement of non-cooperative targets
+                           using spacecraft swarms, proposing a semi-analytical solution for the cooperative RD. Their
+                           analysis revealed that three chasers forming an equilateral triangular configuration provide
+                           optimal coverage for planar encirclement scenarios, as this arrangement minimizes the un-
+                           covered region while using the minimum number of chasers. The coverage condition can be
+                           verified by checking whether the target’s reachable ellipsoid is completely contained within
+                           the Minkowski sum of the chasers’ reachable ellipsoids. For scenarios requiring higher
+                           reliability, additional chasers can be deployed to create overlapping coverage regions,
+                           providing redundancy against individual chaser failures or unexpected target maneuvers.
+                                 When the target is not stationary but actively maneuvering, the encirclement problem
+                           becomes more challenging because the coverage condition must hold over an extended
+                           time horizon. Li and Zhang [38] extended the analysis to relative RDs in target-centered
+
+
+
+                                                                                             https://doi.org/10.3390/astronautics1030012
+
+===== PDF PAGE 021 =====
+
+Astronautics 2026, 1, 12                                                                                             21 of 30
+
+
+
+                           reference frames, computing, for a given target orbital state, the set of relative positions
+                           from which a chaser can intercept any potential escape trajectory. This “capture region”
+                           serves as a guidance map for positioning chasers to maximize encirclement effectiveness.
+                           The authors demonstrated that by maintaining each chaser’s position within its respective
+                           capture region, the coalition can guarantee that the target remains encircled despite its
+                           maneuvering attempts. Lin and Zhang [25] further extended this analysis to elliptical
+                           reference orbits using continuous-thrust RDs for linear relative motion described by the
+                           Tschauner–Hempel equations, providing more accurate encirclement guidance for missions
+                           in highly elliptical orbits where the circular-orbit approximation is inadequate.
+                                Beyond encirclement, the RD framework also supports cooperative interception where
+                           multiple interceptors are tasked with capturing one or more targets. Qing and Zhang [39]
+                           studied multi-to-multi spacecraft impulsive cooperative interception based on RD coverage.
+                           Their task allocation formulation treats each target as covered if at least one interceptor’s
+                           RD intersects the target’s RD within the mission time window. The overall mission success
+                           probability can be estimated from individual interception probabilities:
+
+                                                                            n
+                                                             Psuccess = 1 − ∏(1 − pi ),
+                                                                           i =1
+
+                           where pi is the interception probability of the i-th interceptor, estimated from the volumetric
+                           overlap between the interceptor’s RD and the target’s RD. This formulation assumes inde-
+                           pendence of interception attempts, which is a reasonable approximation when interceptors
+                           operate from distinct initial positions and the target’s maneuver strategy is unknown.
+                           For scenarios with a single highly maneuverable target, Wang and Zhang [40] developed
+                           an impulsive maneuver strategy that uses RD predictions to guide interceptor positioning
+                           without requiring explicit target maneuver models, achieving robust performance under
+                           sparse reward conditions through a concept they term “RD compression.”
+                                For multi-pursuer/one-evader scenarios, Li et al. [89] proposed a geometric method
+                           based on RD theory. Their approach transforms the Nash equilibrium condition into a
+                           RD equivalence representation, where the equilibrium terminal time is determined by
+                           checking the geometric relationship between the pursuers’ RDs and the evader’s reachable
+                           set. Using grid-point search to compute RD boundaries and solid angle calculation to
+                           quantify coverage, the method reduces computational time from over two hours required
+                           by traditional differential game methods to approximately twelve minutes, demonstrating
+                           the practical advantage of RD-based approaches.
+                                A critical consideration in multi-agent cooperative games is the coordination mecha-
+                           nism used to achieve collective coverage. Centralized coordination, where a single agent
+                           computes the optimal coverage configuration and assigns positions to all chasers, is concep-
+                           tually straightforward and can achieve global optimality [37,39]. However, it suffers from
+                           single-point-of-failure vulnerability and requires reliable communication links. Decentral-
+                           ized coordination, where each spacecraft computes its own RD and negotiates coverage
+                           through local information exchange, offers greater robustness and scalability at the cost
+                           of optimality guarantees [40]. Hybrid approaches that combine offline centralized plan-
+                           ning with online decentralized adjustment have also been explored, offering a pragmatic
+                           trade-off between optimality and robustness for practical mission design.
+
+                           4.4. Threat-Avoidance and Defense Games
+                                 While Sections 4.2 and 4.3 focus on the pursuer’s perspective of intercepting or en-
+                           circling a target, this section addresses the dual problem from the evader’s or defender’s
+                           perspective: how to avoid capture, evade threats, or protect high-value assets from ad-
+                           versarial approach. The earliest work recognizing that reachable domains can serve as a
+
+
+
+                                                                                  https://doi.org/10.3390/astronautics1030012
+
+===== PDF PAGE 022 =====
+
+Astronautics 2026, 1, 12                                                                                                 22 of 30
+
+
+
+                           tool for safety analysis dates back to the early 2010s [42], establishing the foundation for
+                           subsequent threat-avoidance studies. Threat-avoidance and defense games are particu-
+                           larly relevant for space asset protection, on-orbit servicing safety, autonomous collision
+                           avoidance, and spacecraft operation in debris-populated environments. The fundamental
+                           condition for safe operation is that the ego spacecraft’s trajectory remains disjoint from
+                           the adversary’s RD, augmented by a safety buffer to account for navigation errors and
+                           control uncertainties:
+
+                                                    xego (t) ∈
+                                                             / Radv (t) ⊕ Bsafety ,    ∀ t ∈ [ t0 , t f ],
+
+                           where Radv (t) is the adversary’s predictive RD and Bsafety is a safety buffer zone
+                           (e.g., a sphere of radius rsafe ). Conversely, an adversary is considered successfully de-
+                           terred if its predictive RD has no intersection with the asset’s RD: Radv (t) ∩ Rasset (t) = ∅.
+                           Between these two extremes lies a gray zone where the outcome depends on maneuver
+                           timing, information asymmetry, or relative fuel budgets.
+                                 The core idea of using RDs for threat avoidance is to treat the adversary’s maneuvering
+                           capability as a threat envelope that the ego spacecraft must avoid. Zhang et al. [35]
+                           proposed a threat-avoidance strategy for spacecraft maneuvering based on orbital RD
+                           analysis, demonstrating that a safe approach trajectory can be incrementally constructed by
+                           ensuring the ego spacecraft remains outside the target’s predictive RD at all times. This
+                           predictive reachable domain is computed based on the target’s maximum maneuvering
+                           capability, which is typically the only available information in non-cooperative settings.
+                           The method produces safer trajectories than traditional potential field methods, particularly
+                           when the target’s maneuver timing is uncertain. Building on this work, Zhang et al. [43]
+                           extended the analysis to orbital threat assessment, providing methods to compute the
+                           minimum safe distance and identify safe time windows during which the threat level
+                           is acceptably low. These safe windows are particularly useful for mission planning in
+                           cluttered or adversarial environments, as they allow the spacecraft to schedule critical
+                           operations during periods of reduced risk.
+                                 The first extension considers passive threats, where the adversary is not actively ma-
+                           neuvering but poses a collision risk due to its uncontrolled motion. Wen and Gurfil [44]
+                           applied the RD method to model the early-to-medium-term evolution of debris clouds
+                           following spacecraft breakups. By treating each debris fragment’s RD as an expanding
+                           set, they demonstrated that the overall debris cloud’s spatial distribution could be effi-
+                           ciently approximated without propagating individual trajectories. This approach enables
+                           spacecraft operators to assess collision risk from debris clouds and plan avoidance maneu-
+                           vers accordingly. Xu et al. [45] proposed a zonotope-based method for computing RDs
+                           of spacecraft relative motion, achieving a balance between computational efficiency and
+                           geometric accuracy. Zonotopes preserve convexity while capturing more geometric detail
+                           than ellipsoidal approximations, enabling real-time collision checking for proximity opera-
+                           tions where safety margins are measured in meters rather than kilometers. For collision
+                           avoidance against debris objects, Li and Zhang [46,47] proposed both continuous-thrust
+                           and impulsive optimal avoidance maneuvers based on RD analysis. Their key result is
+                           that the minimum required Delta-V for collision avoidance can be computed by solving
+                           for the shortest distance between the ego spacecraft’s RD and the threat object’s predicted
+                           trajectory. This formulation unifies collision avoidance with interception analysis: intercep-
+                           tion seeks to reduce the distance between RDs to zero, while avoidance seeks to maximize
+                           that distance.
+                                 The second extension addresses active threats, where the adversary maneuvers in-
+                           telligently to pursue or intercept the ego spacecraft. From the evader’s perspective, this
+                           becomes a pursuit-evasion game where the goal is to maximize the distance from the
+
+
+                                                                                      https://doi.org/10.3390/astronautics1030012
+
+===== PDF PAGE 023 =====
+
+Astronautics 2026, 1, 12                                                                                             23 of 30
+
+
+
+                           pursuer’s RD. Zhang et al. [48] developed an escape-zone-based optimal evasion guidance
+                           strategy against multiple orbital pursuers. Their key contribution is the concept of the
+                           “escape zone”—the set of states from which the evader can successfully avoid capture
+                           regardless of the pursuers’ strategies. By computing the boundary of this escape zone using
+                           RD analysis, the evader can identify safe regions in the state space and plan trajectories
+                           that maximize the minimum distance to the pursuers’ RDs.
+                                 The third extension considers cooperative defense, where a single spacecraft’s avoid-
+                           ance capability is insufficient and multiple guardians must coordinate to protect a high-
+                           value asset. Zhang et al. [49] proposed a cooperative guard strategy based on RD coverage.
+                           The guardians maintain a defense perimeter by positioning themselves such that the union
+                           of their RDs completely covers the asset’s vulnerable directions. The required number of
+                           guardians scales linearly with the angular span of the asset’s vulnerable directions, and the
+                           authors derived conditions for minimal guardian configuration. When the adversary’s
+                           predictive RD can be estimated, the protection condition becomes Radv (t) ∩ Rasset (t) = ∅,
+                           which can be maintained by the guardians through continuous adjustment of their po-
+                           sitions to close emerging coverage gaps. This cooperative defense paradigm is particu-
+                           larly relevant for protecting space stations, critical communication spacecraft, or on-orbit
+                           servicing facilities.
+                                 The fourth extension incorporates real-world dynamical effects that alter the shape
+                           and orientation of threat envelopes. Gao et al. [90] addressed threat region assessment
+                           under J2 perturbation, comparing the RD distribution under the two-body model and the
+                           J2 -perturbed model. Their analysis revealed that Earth’s oblateness significantly affects
+                           the spatial distribution of the RD, altering both its size and orientation. Based on this
+                           finding, they further investigated the spatial rendezvous characteristics between a non-
+                           cooperative target’s RD and the orbits of potential threats, enabling quantitative threat
+                           region assessment. To comprehensively evaluate medium-to-long-term collision risks, they
+                           constructed an assessment index system that includes Effective Coverage Rate, Distribution
+                           Concentration, and Distribution Skewness. This framework provides quantitative support
+                           for space situational awareness and orbit protection decision-making in low Earth orbit
+                           where J2 effects cannot be neglected [91].
+                                 The methods reviewed in this section cover passive threats, active evasion, cooperative
+                           defense, and perturbation effects. Together, they provide a set of practical approaches for
+                           designing safe spacecraft operations in adversarial or uncertain environments. Combined
+                           with the pursuit and encirclement methods from Sections 4.2 and 4.3, these approaches
+                           complete a unified RD framework for orbital game analysis from both offensive and
+                           defensive perspectives.
+
+                           5. Challenges and Future Directions
+                           5.1. Limitations of Existing Approaches
+                                Despite significant progress in RD modeling, computation, and applications, several
+                           limitations persist that constrain the applicability of existing methods to real-world orbital
+                           game scenarios. These limitations span three interconnected aspects: modeling fidelity,
+                           computational efficiency, and scalability under uncertainty.
+                                The first limitation concerns the modeling fidelity of existing RD methods. The vast
+                           majority of studies assume two-body dynamics or linearized relative motion, with only
+                           preliminary extensions to the J2 perturbation [70] and the circular restricted three-body prob-
+                           lem [56]. Most methods further assume impulsive-thrust [8,14] or simplified continuous-
+                           thrust models [32], neglecting the practical constraints of finite specific impulse, thrust
+                           magnitude limits, and attitude control coupling. These modeling simplifications, while
+                           enabling analytical tractability, limit the applicability of RD methods to real-world or-
+
+
+
+                                                                                  https://doi.org/10.3390/astronautics1030012
+
+===== PDF PAGE 024 =====
+
+Astronautics 2026, 1, 12                                                                                             24 of 30
+
+
+
+                           bital scenarios where perturbations, nonlinearities, and operational constraints cannot
+                           be ignored.
+                                 The second limitation is the persistent trade-off between computational efficiency and
+                           solution accuracy. High-fidelity numerical optimization methods can handle complex dy-
+                           namics and constraints but require substantial computation, rendering them unsuitable for
+                           onboard real-time applications. Fast analytical approximations, such as the characteristic
+                           ellipse method [15] and linearized ellipsoidal approximations, achieve millisecond-level
+                           computation, but their accuracy degrades under long propagation times, large maneu-
+                           vers, or highly nonlinear dynamics. Sampling methods, while flexible and dimension-
+                           independent, suffer from slow convergence and provide no guarantees of covering extremal
+                           trajectories. This trade-off remains particularly acute for time-critical orbital games, where
+                           both accuracy and speed are essential.
+                                 The third limitation concerns the scalability of RD methods to multi-agent settings
+                           and their ability to handle comprehensive uncertainties. Existing studies on cooperative
+                           encirclement and interception are largely restricted to small teams of three to five space-
+                           craft [37,39], with limited investigation of large-scale swarms or distributed coordination.
+                           Furthermore, current approaches handle initial-state uncertainty [16], unknown adversarial
+                           maneuvers [69], and dynamical perturbations [70] separately or under restrictive assump-
+                           tions. A unified framework that simultaneously accounts for these multiple sources of
+                           uncertainty is lacking, limiting the practical deployment of RD methods for robust orbital
+                           game analysis under realistic operating conditions.
+                                 Beyond these theoretical and computational limitations, several operational constraints
+                           further restrict the practical application of RD methods in real-world space missions. First,
+                           RD computation typically assumes full observability of the relevant state variables, yet
+                           in practice spacecraft rely on intermittent and noisy measurements from ground-based or
+                           onboard sensors. This introduces estimation errors that propagate through the RD compu-
+                           tation and may lead to optimistic assessments of reachability. Second, maneuver execution
+                           errors—arising from thruster misalignment, thrust magnitude uncertainties, and attitude
+                           control inaccuracies—are rarely accounted for in RD models, which generally assume per-
+                           fect impulse execution. These errors can cause significant deviations between the predicted
+                           and actual trajectory, particularly for small-magnitude maneuvers or long-duration trans-
+                           fers. Third, sensor delays and communication latencies introduce temporal mismatches
+                           between the state estimate used for RD computation and the actual spacecraft state at
+                           the time of execution, which is especially critical for time-sensitive operations such as
+                           close-proximity interception. Fourth, onboard computation limits constrain the complexity
+                           of RD algorithms that can be executed in flight, as many high-fidelity methods require com-
+                           putational resources beyond what is available on typical flight-qualified processors. Finally,
+                           adversarial uncertainty remains a fundamental challenge. The target’s true maneuvering
+                           capability or intent may be unknown or even deceptive. Current RD approaches address
+                           this only through conservative bounding. Such bounds may be either overly optimistic
+                           or excessively pessimistic. Addressing these operational limitations will require tighter
+                           integration of RD theory with state estimation, guidance, and control systems, as well as
+                           the development of computationally efficient algorithms that are robust to sensor noise,
+                           execution errors, and adversarial uncertainty.
+
+                           5.2. Future Research Directions
+                                To address the limitations outlined above, several research directions warrant further
+                           investigation. For practical relevance, we distinguish between near-term research directions,
+                           where progress can be built on existing foundations, and long-term challenges, which
+                           require more fundamental breakthroughs or depend on external factors:
+
+
+
+                                                                                  https://doi.org/10.3390/astronautics1030012
+
+===== PDF PAGE 025 =====
+
+Astronautics 2026, 1, 12                                                                                           25 of 30
+
+
+
+                           •   Near-term research directions:
+                               –   Complex dynamical environments: Extending RD methods to complex dynamical
+                                   environments remains a pressing need. Building upon recent efforts [56], future
+                                   work should develop computational frameworks for RDs in the circular restricted
+                                   three-body problem. The invariant manifolds associated with Lagrangian points
+                                   offer a natural structure for characterizing RDs in cislunar space, with potential
+                                   applications to low-energy transfer design, orbit protection, and threat assessment
+                                   near the Earth–Moon L1 and L2 points. Beyond CR3BP, other perturbation
+                                   regimes, such as high-fidelity ephemeris models and solar radiation pressure,
+                                   also deserve attention.
+                               –   Onboard autonomy integration: Integrating RD computation with onboard au-
+                                   tonomy systems presents a related challenge. Future spacecraft will increasingly
+                                   rely on autonomous decision-making for time-critical operations such as colli-
+                                   sion avoidance, target interception, and debris evasion. In these scenarios, RD
+                                   computation must not only be fast but also robust to imperfect information and
+                                   capable of continuous replanning as new measurements arrive. Key challenges
+                                   include (i) developing computationally efficient RD algorithms that respect the
+                                   strict power, memory, and processor constraints of flight-qualified hardware;
+                                   (ii) designing closed-loop guidance architectures in which RDs are updated at the
+                                   measurement cadence of onboard sensors; and (iii) enabling onboard verification
+                                   that a planned trajectory remains within the vehicle’s true maneuvering capability
+                                   despite actuator imperfections and navigation errors.
+                               –   Uncertainty handling: Handling uncertainties in RD computation requires a uni-
+                                   fied framework. Current approaches treat initial-state uncertainty [16], unknown
+                                   adversarial maneuvers [69], and dynamical perturbations [70] separately or un-
+                                   der restrictive assumptions. A unified framework that integrates these multiple
+                                   sources of uncertainty within a single probabilistic or set-theoretic formulation is
+                                   needed. Robust RD methods that provide guaranteed performance bounds under
+                                   worst-case uncertainties would be particularly valuable for safety-critical appli-
+                                   cations such as collision avoidance and asset protection. Stochastic RDs, which
+                                   characterize the probability distribution of terminal states rather than just the
+                                   set of possible states, offer a natural framework for risk-aware decision-making.
+                                   Extensions to non-parametric uncertainty models and adversarial uncertainty
+                                   representations, where the evader’s strategy is intentionally deceptive, represent
+                                   challenging but important directions.
+                           •   Long-term challenges:
+                               –   Learning-based approximations with safety guarantees: Artificial intelligence
+                                   plays an increasingly important role in RD computation, particularly in acceler-
+                                   ating online evaluation and enabling real-time decision-making. As discussed
+                                   in Section 3.1.5, neural network surrogate models can reduce computation time
+                                   by orders of magnitude compared to traditional methods. However, the inher-
+                                   ent opacity of learned models poses a fundamental challenge for safety-critical
+                                   space applications, where certifiable performance bounds are essential. Future
+                                   research should explore hybrid architectures where analytical RD solutions pro-
+                                   vide provable upper and lower bounds, while learning-based modules refine
+                                   these estimates for specific scenarios without compromising safety guarantees.
+                                   Physics-informed neural networks offer a promising direction for embedding
+                                   known dynamical constraints into the learning process, and reachable domains
+                                   themselves can serve as verification tools for learning-based decision-making
+
+
+
+                                                                                https://doi.org/10.3390/astronautics1030012
+
+===== PDF PAGE 026 =====
+
+Astronautics 2026, 1, 12                                                                                            26 of 30
+
+
+
+                                    by providing safety envelopes that constrain the action space of reinforcement
+                                    learning agents.
+                                –   Multi-agent scalability: Scaling RD methods to multi-agent settings remains
+                                    a critical challenge. Distributed RD computation and consensus algorithms
+                                    that scale to large spacecraft swarms require further development, as existing
+                                    centralized coordination mechanisms become computationally prohibitive when
+                                    the number of agents grows. A specific problem within this broader scalability
+                                    challenge is the initial configuration optimization for pursuit spacecraft based on
+                                    RD coverage. Existing studies [37,39] have demonstrated that three chasers in
+                                    triangular formation can achieve effective coverage, but systematic methods for
+                                    optimizing the number, initial positions, and relative geometry of pursuers given
+                                    an arbitrary target RD have not been established. This inverse problem has direct
+                                    implications for cooperative encirclement, constellation deployment, defensive
+                                    formation design, and multi-target interception. Future research could formulate
+                                    this as a constrained optimization problem, with objective functions such as
+                                    maximizing covered volume, minimizing the number of pursuers, or achieving
+                                    uniform coverage subject to fuel and communication constraints.
+                                –   Experimental validation: Experimental validation is essential for transitioning
+                                    RD methods from theory to practice. Hardware-in-the-loop demonstrations
+                                    and on-orbit experiments are needed to validate RD computations under realistic
+                                    conditions, including sensor noise, communication delays, actuator imperfections,
+                                    and model errors. Such validation would accelerate the transition of reachable
+                                    domain methods from academic research to operational space systems.
+
+                           6. Conclusions
+                                 This paper has presented a comprehensive review of the spacecraft reachable do-
+                           main, encompassing its unified modeling framework, solution methods, and applications
+                           in orbital games. A three-dimensional classification is established through spatial, tem-
+                           poral, and informational attributes, distinguishing absolute from relative RDs, free-time
+                           from fixed-time RDs, and deterministic from predictive RDs. This taxonomy provides
+                           a systematic framework for selecting appropriate modeling approaches across diverse
+                           mission scenarios.
+                                 Solution methods are organized according to this classification. For spatial-scale RDs,
+                           analytical and semi-analytical methods offer high efficiency for preliminary design, numeri-
+                           cal optimization methods provide flexibility for complex dynamics, and sampling methods
+                           serve as validation tools. For time-scale RDs, the linearized ellipsoidal approximation suits
+                           short propagation times, the fast analytical approximation balances accuracy and speed for
+                           near-circular orbits, and the exact envelope determination method supports high-accuracy
+                           offline analysis. In orbital game applications, RDs enable set-based reasoning for pursuit-
+                           evasion, cooperative encirclement, and threat avoidance, where interception, coverage,
+                           and safety conditions are expressed through set containment or disjointness.
+                                 Despite significant progress, several key limitations remain, including modeling fi-
+                           delity, computational efficiency, and scalability under uncertainty. These limitations point
+                           to multiple future research directions. Promising avenues include complex dynamical
+                           environments, onboard autonomy integration, learning-based approximations with safety
+                           guarantees, multi-agent scalability, unified uncertainty handling, and experimental valida-
+                           tion. Together, the framework and methods reviewed here establish a solid foundation for
+                           advancing space situational awareness, autonomous rendezvous, and orbital security.
+
+
+
+
+                                                                                 https://doi.org/10.3390/astronautics1030012
+
+===== PDF PAGE 027 =====
+
+Astronautics 2026, 1, 12                                                                                                             27 of 30
+
+
+
+                                   Author Contributions: Conceptualization, Y.Y. and F.Y.; methodology, Y.Y.; formal analysis, Y.Y.;
+                                   investigation, Y.Y.; resources, F.Y.; writing—original draft preparation, Y.Y.; writing—review and
+                                   editing, F.Y.; visualization, J.L.; supervision, F.Y. All authors have read and agreed to the published
+                                   version of the manuscript.
+
+                                   Funding: This research received no external funding.
+
+                                   Data Availability Statement: No new data were created or analyzed in this study.
+
+                                   Conflicts of Interest: The authors declare that they have no known competing financial interests or
+                                   personal relationships that could have appeared to influence the work reported in this paper.
+
+References
+1.    Surovik, D.A.; Scheeres, D.J. Heuristic Search and Receding-Horizon Planning in Complex Spacecraft Orbit Domains. In Proceed-
+      ings of the Twenty-Fifth International Conference on Automated Planning and Scheduling, Jerusalem, Israel, 7–11 June 2015;
+      pp. 291–295.
+2.    Sun, W.; Wang, H.; Quan, S.; Chao, T. Constellation Design of Prompt Global Arrival System. In Proceedings of the 2021 China
+      Automation Congress (CAC), Beijing, China, 22–24 October 2021; pp. 258–263.
+3.    Holzinger, M.J.; Scheeres, D.J.; Erwin, R.S. On-Orbit Operational Range Computation Using Gauss’s Variational Equations with
+      J2 Perturbations. J. Guid. Control Dyn. 2014, 37, 608–622.
+4.    Aguilar Marsillach, D. Abort-Safe Spacecraft Motion: Reachability Theory and Predictive Control. Ph.D. Thesis, Stanford
+      University, Stanford, CA, USA, 2021.
+5.    Mote, M.L. Optimization-Based Approaches to Safety-Critical Control with Applications to Space Systems. Ph.D. Thesis,
+      University of Michigan, Ann Arbor, MI, USA, 2021.
+6.    Yamaguchi, S.; Hiraiwa, N.; Bando, M.; Hokamoto, S.; Henry, D.B.; Scheeres, D.J. Trajectory Design for Awaiting Comets on
+      Invariant Manifolds with Optimal Control. Astrodynamics 2025, 9, 565–581. [CrossRef]
+7.    Xue, D.; Li, J.F.; Baoyin, H.X.; Jiang, F.H. Reachable Domain for Spacecraft with a Single Impulse. J. Guid. Control Dyn. 2010, 33,
+      934–942. [CrossRef]
+8.    Wen, C.; Zhao, Y.; Shi, P.; Hao, Z. Orbital Accessibility Problem for Spacecraft with a Single Impulse. J. Guid. Control Dyn. 2014,
+      37, 1260–1271. [CrossRef]
+9.    Wen, C.; Zhao, Y.; Shi, P. Exact Solution of Reachable Domain for Single-Impulse Spacecraft Maneuver. J. Guid. Control Dyn. 2014,
+      37, 1178–1189.
+10.   Wei, G.-D.; Li, S.-L. Absolute Reachable Domain of Spacecraft under Continuous Finite Thrust. J. Harbin Inst. Technol. 2013, 45, 27–33.
+11.   Betts, J.T. Survey of Numerical Methods for Trajectory Optimization. J. Guid. Control Dyn. 1998, 21, 193–207. [CrossRef]
+12.   Conway, B.A. A Survey of Methods Available for the Numerical Optimization of Spacecraft Trajectories. In Proceedings of the
+      4th International Conference on Astrodynamics Tools and Techniques, Madrid, Spain, 3–6 May 2010.
+13.   Xia, C.; Zhang, G.; Geng, Y. Reachable Domain with a Single Coplanar Impulse Considering the Target-Visit Constraint. Adv.
+      Space Res. 2022, 69, 3847–3855. [CrossRef]
+14.   Wen, C.; Xu, Z.; Zhao, Y.; Shi, P. Precise Determination of Reachable Domain for Spacecraft with a Single Impulse. J. Guid. Control
+      Dyn. 2015, 38, 1767–1779.
+15.   Duan, X.; Tang, G.J.; Zhu, R.Z. Simple Method to Determine Reachable Domain of Spacecraft with a Single Impulse. J. Guid.
+      Control Dyn. 2019, 42, 168–174. [CrossRef]
+16.   Wen, C.; Gurfil, P. Relative Reachable Domain for Spacecraft with Initial State Uncertainties. J. Guid. Control Dyn. 2016, 39,
+      462–473. [CrossRef]
+17.   Zagaris, C.; Hess, J.A. Rapid Reachability Analysis of Single Impulse Spacecraft Relative Motion Maneuvers. In Proceedings of
+      the 31st AAS/AIAA Space Flight Mechanics Meeting, Charlotte, NC, USA, 31 January–4 February 2021.
+18.   Zhang, J.; Chen, J.; Li, W.; Masdemont, J.; Shi, M. Jet Transport-Based Analysis of Absolute Reachable Domain Under a Single
+      Impulse. In Proceedings of the 74th International Astronautical Congress, Baku, Azerbaijan, 2–6 October 2023; pp. 1–10.
+19.   Bowerfind, S.; Taheri, E. Rapid Approximation of Low-Thrust Spacecraft Reachable Sets within Complex Two-Body and Cislunar
+      Dynamics. Aerospace 2024, 11, 380.
+20.   Zhou, X.; Armellin, R.; Qiao, D.; Li, X. Single-Impulse Reachable Set in Arbitrary Dynamics Using Polynomials. arXiv 2025,
+      arXiv:2502.11280.
+21.   Wang, Z.; E, Z.; Cheng, L.; Jiang, F. Analytical Optimal Solution of Reachable Domain for Low-Thrust Trajectories Based
+      on Minimum Principle. In Proceedings of the 70th International Astronautical Congress (IAC-19), Washington, DC, USA,
+      21–25 October 2019.
+
+
+
+
+                                                                                                 https://doi.org/10.3390/astronautics1030012
+
+===== PDF PAGE 028 =====
+
+Astronautics 2026, 1, 12                                                                                                         28 of 30
+
+
+
+22.   Wang, Z.; Jiang, F. Analytical Optimal Solution for the Reachable Domain of Low-Thrust Spacecraft. J. Spacecr. Rocket. 2024, 61,
+      274–284. [CrossRef]
+23.   Bowerfind, S.R.; Taheri, E. Application of Indirect Multi-Stage Reachable Set Determination Algorithm for Low-Thrust Spacecraft
+      Trajectory Optimization. In Proceedings of the AIAA SCITECH 2024 Forum, Orlando, FL, USA, 8–12 January 2024.
+24.   Pang, B.; Wen, C. Reachable Set of Spacecraft With Finite Thrust Based on Grid Method. IEEE Trans. Aerosp. Electron. Syst. 2022,
+      58, 2720–2731.
+25.   Lin, X.; Zhang, G. Continuous-Thrust Reachable Set for Linear Relative Motion Near Elliptical Orbits. IEEE Trans. Aerosp. Electron.
+      Syst. 2023, 59, 9117–9127. [CrossRef]
+26.   Venigalla, C.; Bando, M.; Yamaguchi, S.; Scheeres, D.J. Delta-V-Based Analysis of Spacecraft Pursuit–Evasion Games. J. Guid.
+      Control Dyn. 2021, 44, 1961–1973. [CrossRef]
+27.   Aguilar-Marsillach, D.; Holzinger, M.J.; Scheeres, D.J. Passively Safe Spacecraft Motion Using Reachable Sets and Orbital Element
+      Differences. J. Spacecr. Rocket. 2023, 60, 1597–1612. [CrossRef]
+28.   Yang, L.Y.; Li, H.Y.; Zhang, J.; Zhu, Y.H. A Physics-Informed Deep Learning Framework for Spacecraft Pursuit-Evasion Task
+      Assessment. Chin. J. Aeronaut. 2024, 37, 363–374.
+29.   Zhang, S.; Yang, Z.; Luo, Y.-Z. Time-Dependent Reachable Domain and Its Application to Impulsive Orbital Pursuit-Evasion
+      Analysis. J. Spacecr. Rocket. 2025, 62, 631–642.
+30.   Yang, Y.; Yu, F.; Liu, J.; Yang, N. Fuel Optimal Orbit Interception via Reachable Domain Rolling Optimization Under Disturbance.
+      J. Spacecr. Rocket. 2026, 63, 1–24. [CrossRef]
+31.   Ma, H.; Zhang, G. Delta-V Analysis for Impulsive Orbital Pursuit-Evasion Based on Reachable Domain Coverage. Aerosp. Sci.
+      Technol. 2024, 150, 109243.
+32.   Gong, H.; Gong, S.; Li, J. Pursuit–Evasion Game for Satellites Based on Continuous Thrust Reachable Domain. IEEE Trans. Aerosp.
+      Electron. Syst. 2020, 56, 4626–4637. [CrossRef]
+33.   Han, H.; Dang, Z. Optimal delta-V-based strategies in orbital pursuit-evasion games. Adv. Space Res. 2023, 72, 243–256.
+34.   Wang, Z.; Cheng, Y.; Luo, Z.; Chen, J.; Chen, G. Feasibility Analysis for Orbital Pursuit-Evasion Mission Based on the Reachable
+      Domain with a Single Impulse. In Proceedings of the 4th International Conference on Autonomous Unmanned Systems
+      (ICAUS 2024), Shenyang, China, 19–21 September 2024; pp. 511–520.
+35.   Zhang, S.; Yang, Z.; Du, X.; Luo, Y. Threat avoidance strategy of spacecraft maneuvering approach based on orbital reachable
+      domain. Acta Aeronaut. Astronaut. Sin. 2024, 45, 328778.
+36.   Zhang, C.; Zhu, Y.; Yang, L. An Analytical Impulse Thrust Strategy in Spacecraft Pursuit-Evasion Games with Mass Variation and
+      Perception Frequency. In Proceedings of the 2024 China Automation Congress (CAC), Qingdao, China, 1–3 November 2024.
+37.   Li, R.; Sun, C.; Wang, Z.; Fang, Q.; Zhang, X. Capture configuration design for space non-cooperative target based on reachable
+      domain. Chin. Space Sci. Technol. 2024, 44, 83–94.
+38.   Li, X.-H.; Zhang, L. Research on Relative Reachable Domain in Target Orbit for Maneuvering Spacecraft. Aircr. Eng. Aerosp.
+      Technol. 2024, 96, 798–807. [CrossRef]
+39.   Qing, C.; Zhang, G. Multi-to-multi spacecraft impulsive cooperative interception based on reachable domain coverage. Acta
+      Astronaut. 2026, 241, 234–244.
+40.   Wang, H.; Zhang, Y. Impulsive maneuver strategy for multi-agent orbital pursuit-evasion game under sparse rewards. Aerosp.
+      Sci. Technol. 2024, 155, 109618.
+41.   Qiao, B.; Liu, X.; Qian, H.; Xu, J.; Xiao, B. A time-limited reachable domain-guided learning method for spacecraft game
+      decision-making. Control Decis. 2025, 40, 3678–3688.
+42.   Zhang, G.; Cao, X.; Ma, G. Reachable Domain of Spacecraft with a Single Tangent Impulse Considering Trajectory Safety. Acta
+      Astronaut. 2013, 91, 228–236. [CrossRef]
+43.   Zhang, S.; Yang, Z.; Luo, Y. Spacecraft Orbital Threat Assessment Based on Reachable Domain. Aerosp. Sci. Technol. 2026,
+      175, 112029. [CrossRef]
+44.   Wen, C.; Gurfil, P. Modeling Early Medium-Term Evolution of Debris Clouds Using the Reachable Domain Method. J. Guid.
+      Control Dyn. 2016, 39, 2649–2660. [CrossRef]
+45.   Xu, Z.; Chen, X.; Huang, Y.; Bai, Y.; Chen, Q. Collision Prediction and Avoidance for Satellite Ultra-Close Relative Motion with
+      Zonotope-Based Reachable Sets. Proc. Inst. Mech. Eng. Part G J. Aerosp. Eng. 2019, 233, 3920–3937.
+46.   Li, J.; Zhang, G. Optimal Continuous-Thrust Collision Avoidance Maneuvers Based on Uncertain Reachable Domain. J. Guid.
+      Control Dyn. 2026, 49, 894–905. [CrossRef]
+47.   Li, J.; Zhang, G. Fast Optimal Impulsive Methods for Collision Avoidance Maneuver Based on Reachable Domain. Adv. Space Res.
+      2026, 77, 2043–2060.
+48.   Zhang, K.; Zhang, Y.; Shi, H.; Huang, H.; Bi, S.; Ye, J.; Wang, H. Escape-Zone-Based Optimal Evasion Guidance Against Multiple
+      Orbital Pursuers. IEEE Trans. Aerosp. Electron. Syst. 2023, 59, 7698–7714.
+
+
+
+
+                                                                                              https://doi.org/10.3390/astronautics1030012
+
+===== PDF PAGE 029 =====
+
+Astronautics 2026, 1, 12                                                                                                           29 of 30
+
+
+
+49.   Zhang, R.; Cai, W.; Yang, L.; Zhu, Y. Multi-Spacecraft Cooperative Guard Strategy Based on Reachable Domain Coverage. J. Natl.
+      Univ. Def. Technol. 2024, 46, 12–20.
+50.   Zhao, Y.; Yang, H.; Hu, J. The Fast Generation of the Reachable Domain for Collision-Free Asteroid Landing. Mathematics 2022,
+      10, 3763. [CrossRef]
+51.   Wen, T.; Zeng, X.; Circi, C.; Gao, Y. Hop Reachable Domain on Irregularly Shaped Asteroids. J. Guid. Control Dyn. 2020, 43,
+      1269–1283. [CrossRef]
+52.   Zeng, X.; Wen, T.; Yu, Y.; Circi, C. Potential Hop Reachable Domain over Surfaces of Small Bodies. Aerosp. Sci. Technol. 2021,
+      112, 106600. [CrossRef]
+53.   Zhang, H.; Zhang, G. Reachable Domain of Ground Track With a Single Impulse. IEEE Trans. Aerosp. Electron. Syst. 2021, 57,
+      1105–1122. [CrossRef]
+54.   Liu, K.; Zhang, J.; Guo, X. Reentry Flight Capability Assessment Based on Dynamics-Informed Neural Network and Piecewise
+      Guidance. Aerospace 2022, 9, 790.
+55.   Han, H.; Dang, Z. Blocking Geosynchronous Orbits: Analysis of Deployment and Mission Capability. Space Sci. Technol. 2025,
+      5, 221. [CrossRef]
+56.   Jing, H.; Du, Z.; Li, H.; Wang, H.; He, J.; Huo, C. Study on the Reachable Domain of Earth-Moon Transfer Orbits with Terminal
+      Constraints in the CR3BP. Acta Astronaut. 2026, 245, 1081–1094.
+57.   He, B.; Wu, S.; Li, H. Reachable Set Analysis of Practical Trans-Lunar Orbit via a Retrograde Semi-Analytic Model. Earth Planets
+      Space 2023, 75, 34.
+58.   Lu, L.; Li, H.; Zhou, W.; Liu, J. Design and Analysis of a Direct Transfer Trajectory from a Near Rectilinear Halo Orbit to a Low
+      Lunar Orbit. Adv. Space Res. 2021, 67, 1143–1154. [CrossRef]
+59.   Feng, Z.; Zhang, Y.; Guo, J. The progress and prospects of space vehicles reachability analysis research. Aerosp. Technol. 2024, 5,
+      14–32.
+60.   Cao, X.; Ning, X.; Liu, S.; Lian, X.; Wang, H.; Zhang, G.; Chen, F.; Zhang, J.; Liu, B.; Chen, Z. Spacecraft Intelligent Orbital Game
+      Technology: A Review. Chin. J. Aeronaut. 2025, 38, 103480. [CrossRef]
+61.   Zhang, J.; Yuan, J.; Wang, W.; Wang, J. Reachable Domain of Spacecraft with a Single Normal Impulse. Aircr. Eng. Aerosp. Technol.
+      2019, 91, 977–986. [CrossRef]
+62.   Zhang, S.; Yang, Z.; Luo, Y.-Z. Spacecraft Single-Impulse Relative Reachable Domain in Earth-Centered, Earth-Fixed Coordinates.
+      J. Guid. Control Dyn. 2024, 47, 1991–2000.
+63.   Liang, Y.; Wang, W. Research on Mission Assignment of On-Orbit Servicing Spacecraft. J. Natl. Univ. Def. Technol. 2013, 35, 26–30.
+64.   Wang, J.; Shen, S.; Nie, T.; Zhang, J.; Chang, J. Effectiveness Evaluation of Spacecraft Orbit Maneuver Based on Fuzzy Comprehen-
+      sive Evaluation Method. In Advances in Guidance, Navigation and Control: Proceedings of 2022 International Conference on Guidance,
+      Navigation and Control; Yan, L., Duan, H., Deng, Y., Eds.; Springer: Singapore, 2023; Volume 845, pp. 2003–2013.
+65.   Sun, H.; Li, J.F. Analysis on Reachable Set for Spacecraft Relative Motion under Low-Thrust. Automatica 2020, 115, 108864.
+      [CrossRef]
+66.   Clohessy, W.H.; Wiltshire, R.S. Terminal Guidance System for Satellite Rendezvous. J. Aerosp. Sci. 1960, 27, 653–658. [CrossRef]
+67.   Zhang, R.; Cai, W.; Yang, L.; Zhu, Y. Cooperative Protection Using Threat Reachable Domain. J. Space Saf. Eng. 2024, 11, 45–58.
+68.   Zhang, S.; Yang, Z.; Luo, Y.Z. Spacecraft Multi-Impulse Reachable Domain. Chin. J. Aeronaut. 2025. [CrossRef]
+69.   Hall, Z.; Schwab, D.; Eapen, R.; Singla, P. Reachability-Based Approach for Search and Detection of Maneuvering Cislunar Objects.
+      In Proceedings of the AIAA Science and Technology Forum and Exposition (AIAA SciTech Forum 2022), San Diego, CA, USA,
+      3–7 January 2022.
+70.   Wen, C.; Sun, Y.; Peng, C.; Qiao, D. Reachable Domain Under J2 Perturbation for Satellites with a Single Impulse. J. Guid. Control
+      Dyn. 2023, 46, 64–79. [CrossRef]
+71.   Arslantaş, Y.E.; Oehlschlägel, T.; Sagliano, M. Safe Landing Area Determination for a Moon Lander by Reachability Analysis.
+      Acta Astronaut. 2016, 128, 607–615. [CrossRef]
+72.   Jones, R.; Curtis, D.; Zagaris, C. Reachable Set Approximation in Cislunar Space with Pseudospectral Method and Homotopy.
+      In Proceedings of the 2023 IEEE Aerospace Conference, Big Sky, MT, USA, 4–11 March 2023; pp. 1–7.
+73.   Patterson, M.A.; Rao, A.V. Exploiting Sparsity in Direct Collocation Pseudospectral Methods for Solving Optimal Control
+      Problems. J. Spacecr. Rocket. 2013, 50, 994–1006.
+74.   Du, X.N.; Yang, Z. Reachable Domain Analysis of Single-Impulse Spacecraft Maneuver Based on Perifocal Coordinate System.
+      J. Astronaut. 2020, 41, 55–64.
+75.   Chen, Q.; Qiao, D.; Shang, H.; Liu, X. A New Method for Solving Reachable Domain of Spacecraft with a Single Impulse. Acta
+      Astronaut. 2018, 145, 153–164. [CrossRef]
+76.   Wang, Z.; He, R.; Xie, Y.; Liao, Y.; Zhang, H.; Tang, G. A rapid reachable domain generation method based on deep reinforcement
+      learning. Eng. Appl. Artif. Intell. 2026, 179, 115092. [CrossRef]
+
+
+
+
+                                                                                                https://doi.org/10.3390/astronautics1030012
+
+===== PDF PAGE 030 =====
+
+Astronautics 2026, 1, 12                                                                                                           30 of 30
+
+
+
+77.   Chen, L.; Jiang, Z.; Cheng, L.; Knoll, A.C.; Zhou, M. Deep reinforcement learning based trajectory planning under uncertain
+      constraints. Front. Neurorobot. 2022, 16, 883562. [CrossRef] [PubMed]
+78.   Izzo, D.; Blazquez, E.; Ferede, R.; Origer, S.; De Wagter, C.; de Croon, G.C.H.E. Optimality principles in spacecraft neural guidance
+      and control. Sci. Robot. 2024, 9, eadi6421. [CrossRef] [PubMed]
+79.   Yang, L.; Li, H.; Zhang, J.; Zhu, Y. Fast solution to the free return orbit’s reachable domain of the manned lunar mission by deep
+      neural network. J. Syst. Eng. Electron. 2024, 35, 495–508.
+80.   Guo, X.; Huang, Y.; Li, T.; Zhang, J.; Liu, K. Intelligent calculation of reachable domain under No-fly zone influence based on
+      tangent flight trajectories. Eng. Appl. Artif. Intell. 2024, 137, 109146. [CrossRef]
+81.   Zhang, Z.; Topputo, F. Neural Approximators for Low-Thrust Trajectory Transfer Cost and Reachability. arXiv 2025,
+      arXiv:2508.02911.
+82.   Chernick, M.; D’Amico, S. Closed-Form Optimal Impulsive Control of Spacecraft Formations Using Reachable Set Theory. J. Guid.
+      Control Dyn. 2021, 44, 25–44. [CrossRef]
+83.   Schwab, D.; Eapen, R.; Singla, P. Reachability Analysis to Track Non-cooperative Satellite in Cislunar Regime. In Proceedings of
+      the Dynamic Data Driven Applications Systems (DDDAS 2022), Cambridge, MA, USA, 6–10 October 2022.
+84.   Li, J.; Jiang, Z.; Shi, P.; Li, W. Nash equilibrium solution method of spacecraft game based on the relative motion reachable set.
+      Flight Dyn. 2024, 42, 34–41.
+85.   Xu, W.; Liu, X.; Lu, Z.; Hua, B.; Wu, Y. Numerical method for Nash equilibrium strategies of spacecraft orbit pursuit-evasion
+      game based on continuous thrust reachable domain analysis. Sci. China Technol. Sci. 2026, 69, 1420602. [CrossRef]
+86.   Zhao, L.; Sun, Q.; Dang, Z. Intelligent strategy resolution methods and mechanism analysis in two-on-one impulsive orbital
+      pursuit–evasion games. Astrodynamics 2025, 9, 727–751.
+87.   Di, P.; Lin, Z.; Yao, Y.; Yin, Z. Multi-agent spacecraft long-distance pursuit–evasion game based on deep reinforcement learning
+      and transformer. Int. J. Aeronaut. Space Sci. 2026, 1–17.. [CrossRef]
+88.   Zhang, C.; Zhu, Y.; Chen, Y.; Yang, L. A learning and communication-based coordination framework for multi-spacecraft orbital
+      games with impulsive maneuvers. Aerosp. Sci. Technol. 2025, 111528.
+89.   Li, Z.H.; Wen, C.X.; Qiao, D.; Pang, B. Geometrical Solution of Multi-Pursuer/One-Evader Orbital Pursuit-Evasion Game Based
+      on Reachable Set Theory. Acta Aeronaut. Astronaut. Sin. 2024, 45, 730803.
+90.   Gao, A.; Wang, Y.; Wang, J.; Chen, C. Spacecraft Maneuver Reachable Domain Solving and Threat Region Assessment Method
+      Under J2 Perturbation. In Proceedings of the 23rd IFAC Symposium on Automatic Control in Aerospace (ACA), Harbin, China,
+      2–6 August 2025.
+91.   Lin, Z.; Wu, B. Anti-Observation Reorientation Control of Spacecraft Based on Reachable Domain. J. Guid. Control Dyn. 2026,
+      49, 1–11. [CrossRef]
+
+Disclaimer/Publisher’s Note: The statements, opinions and data contained in all publications are solely those of the individual
+author(s) and contributor(s) and not of MDPI and/or the editor(s). MDPI and/or the editor(s) disclaim responsibility for any injury to
+people or property resulting from any ideas, methods, instructions or products referred to in the content.
+
+
+
+
+                                                                                                https://doi.org/10.3390/astronautics1030012
+

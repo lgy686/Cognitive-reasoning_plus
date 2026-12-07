@@ -1,0 +1,824 @@
+===== PDF PAGE 001 =====
+
+                                                                     Computer Networks 290 (2026) 112840
+
+
+                                                                   Contents lists available at ScienceDirect
+
+
+                                                                      Computer Networks
+                                                         journal homepage: www.elsevier.com/locate/comnet
+
+
+
+
+Conformal prediction for byte-level CPS traffic classification under
+adversarial attacksI
+Venkat Sai Suman Lamba Karanam a                               ,∗, Byrav Ramamurthy b
+a
+    Department of Computer Science, Bowling Green State University, Bowling Green, OH, USA
+b
+    School of Computing, University of Nebraska-Lincoln, Lincoln, NE, USA
+
+
+
+ARTICLE                 INFO                              ABSTRACT
+
+Dataset link: https://github.com/saisumanv/co             AI-driven traffic classification is increasingly used in networked cyber–physical systems (CPS) (e.g., smart grids)
+nformal-for-byte-level-adversarial-classification         to enable monitoring from packet-byte representations, without relying on protocol-specific parsing. However,
+                                                          recent work shows that learning-based traffic classifiers can be vulnerable to adaptive adversarial manipulation
+Keywords:                                                 of observed packet bytes, leading to severe degradation and brittle decisioning at runtime. In this paper,
+AI for cybersecurity                                      we propose a security-oriented traffic classification framework that integrates adversarial robustness with
+Networked cyber–physical systems                          calibrated uncertainty quantification for CPS networks. Our approach employs a byte-level representation that
+Byte-level traffic classification                         requires no protocol-specific feature engineering, evaluates robustness under adaptive Carlini–Wagner attacks,
+Adversarial machine learning                              and incorporates conformal prediction to provide statistical risk control on predictions during inference.
+Uncertainty quantification                                Across multiple CPS traffic datasets, we show that adversarial perturbations substantially reduce classification
+Conformal prediction
+                                                          performance, while adversarial retraining improves robustness. Further, conformal prediction exposes low-
+Smart grids
+Carlini–Wagner
+                                                          confidence regimes and supports reliable operational handling of suspicious or adversarial traffic via selective
+                                                          prediction (accept/reject) with coverage guarantees.
+
+
+
+1. Introduction
+                                                                                             actions (blocking, isolation, failover) that propagate into physical con-
+                                                                                             sequences. The practical question is When the model is being fooled, can
+    Recent innovations in Machine Learning (ML) and Artificial Intel-
+                                                                                             the system know it is being fooled, and can it handle that case in a controlled
+ligence (AI), while producing advanced security mechanisms for net-
+                                                                                             way?
+worked cyber–physical systems (CPS), have also enabled more stealthy
+and adaptive adversarial attacks [1]. This tension is especially vis-                        What we do (and what we do not do). We do not revisit the question
+ible in networked CPS settings such as smart-grid (SG) substation                            of whether encrypted payload bytes contain device-specific signal; we
+networks, where monitoring and threat detection must operate under                           assume such signal exists as is common in deployed monitoring sys-
+tight latency constraints and heterogeneous protocol stacks. In practice,                    tems. Instead, our focus is security-oriented: we stress-test a byte-level
+many deployments increasingly rely on AI-driven traffic classification                       traffic classifier under an adaptive attacker, and we add a calibrated
+to infer device identity, application intent, or anomalous behavior                          uncertainty layer that turns raw model confidence into a principled
+without decrypting payloads. This is appealing for operational reasons,                      risk-control knob at inference time.
+but it introduces a fragile dependency: if the learned traffic model fails
+under shift or manipulation, the security monitor can make incorrect                         Scope: general networked CPS vs. smart grids, and offline evaluation.
+high-confidence decisions exactly when it matters most.                                      Our framework targets networked CPS broadly. We use SG substa-
+    Motivated by this, we focus on a concrete but widely representative                      tion communication as a representative and thoroughly instrumented
+setting: byte-level traffic classification in SG-like CPS networks under                     case because of its strong regularity and operational stakes, and Sec-
+an adaptive packet-byte adversary. Prior work (including in IoT/NIDS                         tion 2.1 states this scope precisely. We conduct all experiments in this
+settings) has shown that learning-based traffic classifiers can be evaded                    paper offline, i.e., training, calibration, and adversarial-sample genera-
+by small perturbations to features or bytes, leading to severe degra-                        tion operate on previously captured traffic segments rather than in a
+dation and brittle runtime behavior [2]. In CPS, this brittleness is                         live, streaming deployment. We return in Section 7 to the additional
+operationally dangerous: a wrong confident label can trigger automated
+
+
+    I This article is part of a Special issue entitled: ‘Artificial Intelligence for Security in Networked CPS’ published in Computer Networks.
+    ∗ Corresponding author.
+       E-mail address: vlambak@bgsu.edu (V.S.S.L. Karanam).
+
+https://doi.org/10.1016/j.comnet.2026.112840
+Received 31 January 2026; Received in revised form 3 September 2026; Accepted 2 October 2026
+Available online 14 October 2026
+1389-1286/© 2026 The Authors. Published by Elsevier B.V. This is an open access article under the CC BY license (http://creativecommons.org/licenses/by/4.0/).
+
+===== PDF PAGE 002 =====
+
+V.S.S.L. Karanam and B. Ramamurthy                                                                                           Computer Networks 290 (2026) 112840
+
+
+
+
+Fig. 1. Workflow of our approach: (1) Packet preprocessor (Section 3.2) transforms observed packet bytes into a protocol-agnostic representation. (2) A
+lightweight traffic classifier (Classifier C) learns device/traffic signatures directly from bytes (Section 3). (3) A CW-based adversarial attack model trains
+against Classifier C under a grey-box view to generate byte-level evasive samples (Section 4). (4) A conformal layer converts softmax outputs into calibrated
+prediction sets and provides an operational accept/abstain signal with statistical coverage guarantees (Section 5).
+
+
+considerations that online operation would raise, namely, calibration                 • RQ3. Does adversarial retraining recover robustness, and at what
+drift, concept drift, and rate-limited decision policies.                               cost to benign classification performance as the adversarial train-
+                                                                                        ing fraction increases?
+Why conformal prediction belongs in CPS security. Most traffic classifiers
+                                                                                      • RQ4. Does conformal prediction coverage provide a reliable,
+expose only softmax scores, which are notoriously miscalibrated un-
+                                                                                        interpretable signal that the classifier has left its trusted operating
+der distribution shift. In CPS monitoring, the correct behavior under
+                                                                                        regime under attack, and does this signal track the robustness
+uncertainty is often to abstain and escalate (e.g., higher-cost analysis,               gains from adversarial retraining?
+rate limiting, human review), not to force an unreliable label. Con-
+formal prediction (CP) provides a simple and auditable mechanism to                  Hereafter, we organize the paper as follows. Section 2 presents
+do this as follows. It produces prediction sets with explicit coverage            the threat model and limitations in current studies. Section 3 presents
+guarantees, yielding interpretable operational signals (coverage, ab-             the packet preprocessor and Classifier C. Section 4 presents the CW-
+stention rates, thresholds) rather than opaque post-hoc explanations,             based adversarial attack generator. Section 5 presents the conformal
+emphasizing interpretable and trustworthy AI for CPS security.                    prediction component. Section 6 presents the evaluation setup and
+                                                                                  results. Section 7 concludes the work.
+Contributions and approach. Our approach is summarized in Fig. 1. The
+main contributions are:
+                                                                                  2. Technical background
+    • Security-oriented byte-level traffic learning for networked
+      CPS. We present a protocol-agnostic, byte-level pipeline that                   In this section, we describe the adversarial setting considered in
+      avoids protocol-specific feature engineering and supports super-            this work and highlight key limitations in existing approaches. We first
+      vised device/traffic discrimination directly from observed packet           present the threat model assumed throughout the paper (Section 2.1),
+      bytes.                                                                      followed by a discussion of gaps in prior studies on CPS and smart-grid
+    • Adaptive adversarial threat modeling at the packet-byte                     security (Section 2.2). Fig. 2 shows the threat model.
+      level. We instantiate a grey-box adversary and implement a
+      CW-based attack generator tailored to the multi-class CPS set-              2.1. Threat model
+      ting, showing that subtle byte perturbations can reliably induce
+      misclassification and degrade monitoring.                                   Scope. This work does not assume that payloads are encrypted in all
+    • Mitigation with calibrated uncertainty for operational han-                 datasets. Instead, we model a realistic monitoring setting in which a
+      dling. We combine adversarial retraining with conformal pre-                defender observes packet bytes available at a network tap and trains
+      diction to obtain calibrated selective prediction (accept/reject),          a traffic classifier for device/source attribution. Our focus is security-
+      enabling risk-aware handling of suspicious traffic with explicit            oriented: we stress-test byte-level traffic classifiers under adaptive per-
+      coverage guarantees.                                                        turbations of the observed packet-byte representation and quantify re-
+    • Evaluation across CPS/smart-grid datasets with cross-dataset                liability via calibrated uncertainty. We explicitly exclude trivial identi-
+      analysis. We evaluate on multiple publicly available CPS/SG                 fiers (e.g., explicit IP/MAC addresses if used as labels) from the feature
+      datasets and show robustness gains and a practical detection                representation. Although SG substation communication is our primary
+      signal from uncertainty under attack.                                       and most thoroughly instrumented case, neither the Packet Prepro-
+    • Interpretability by design via CP outputs. We emphasize that                cessor (Section 3.2) nor Classifier C (Section 3.3) impose SG-specific
+      our uncertainty outputs are operationally interpretable: cover-             structural assumptions; accordingly, Table 1 includes both general
+      age/abstention rates and conformal thresholds provide an au-                industrial-control traffic (4SICS) and SG-specific protocols (IEC 60870,
+      ditable signal for when the model is reliable, something that               IEC 61850, IEC 104). We therefore expect the approach to extend to
+      is often more useful in CPS operations than post-hoc feature                other networked CPS domains that exhibit similar byte-level regular-
+      attributions on observed packet bytes.                                      ities, namely, building automation and process-control networks. We
+                                                                                  leave a systematic evaluation of that generalization to future work.
+Research questions. Concretely, we design the experiments in Section 6                SG substation communication is predominantly continuous and fol-
+to answer four questions.                                                         lows a request–response pattern. Master devices initiate communication
+                                                                                  with field devices such as Intelligent Electronic Devices (IEDs) or
+    • RQ1. Can a shallow, protocol-agnostic byte-level classifier                 Remote Terminal Units (RTUs), which respond with status, control,
+      achieve high device/source identification accuracy on networked             or sensor data. In addition, field devices may transmit unsolicited
+      CPS traffic without protocol-specific feature engineering?                  messages such as periodic updates or safety alerts. This communica-
+    • RQ2. How much does an adaptive, grey-box CW attack degrade                  tion exhibits strong regularity and tight latency constraints, properties
+      this classifier’s performance, and does the degree of degradation           that have been widely exploited by timing- and flow-based intrusion
+      vary across CPS/SG datasets?                                                detection methods.
+
+                                                                              2
+
+===== PDF PAGE 003 =====
+
+V.S.S.L. Karanam and B. Ramamurthy                                                                                               Computer Networks 290 (2026) 112840
+
+
+
+
+Fig. 2. Grey-box threat model. The attacker has access to network traffic and to the input–output behavior of the traffic classification model. Adversarial samples
+are generated by learning perturbations on packet bytes that preserve validity while inducing misclassification.
+
+
+    However, adversaries that understand these patterns can remain                   ensemble framework, and FATRAF [8] explores federated learning over
+stealthy by preserving timing characteristics while manipulating packet              distributed time-series data. Other approaches focus on measurement-
+contents. Our threat model therefore assumes that an attacker has                    based detection using sensor readings [9]. While effective in their re-
+gained access to the SG substation network and can observe encrypted                 spective settings, these methods are generally vulnerable to adversarial
+traffic, inject packets, and adapt to the behavior of the deployed                   manipulation and often assume benign operating conditions.
+classifier. Consistent with prior work on adversarial ML in CPS and                      Recent work has begun to address adversarial robustness in CPS,
+networked systems [2–5], we adopt a grey-box assumption where the                    but most efforts are limited to power-state estimation or sensor-level
+attacker has partial knowledge of the model and access to its inputs                 attacks rather than network communication [10–13]. At the network
+and outputs, but not full internal parameters.                                       level, adversarial attacks on traffic classifiers and IDSs have been
+                                                                                     studied extensively in IoT and enterprise networks [2,14,15], but rel-
+Adversarial objective. The attacker’s goal is not necessarily to disrupt
+                                                                                     atively little work targets SG substation communication, especially for
+communication overtly, but to induce confident misclassification by the
+                                                                                     byte-level encrypted traffic.
+traffic classifier while maintaining packet validity. In CPS environ-
+                                                                                         More importantly, existing defenses often focus solely on improving
+ments, such misclassification can lead to incorrect automated responses
+                                                                                     accuracy or robustness, without providing a mechanism to quantify
+or delayed detection, both of which carry physical risk. We therefore
+                                                                                     uncertainty or control risk at runtime. In CPS deployments, a classi-
+model attacks that introduce small perturbations at the packet-byte
+                                                                                     fier that produces an incorrect high-confidence decision can be more
+level, sufficient to shift the classifier’s decision while remaining within
+                                                                                     harmful than one that abstains. This motivates our focus on combin-
+plausible operational bounds.
+                                                                                     ing adversarial robustness with calibrated uncertainty quantification,
+Attacker capability. The adversary in our threat model can craft packet-             enabling risk-aware decisioning rather than blind thresholding.
+byte representations that are presented to the classifier (e.g., by control-
+ling a compromised endpoint or by injecting their crafted traffic) rather            3. A shallow supervised byte-level traffic classifier using NLP-
+than claiming cryptographic ciphertext malleability. For this reason,                inspired byte modeling
+our adversarial attack operates on the observed byte input used by the
+model.                                                                                   We now describe the byte-level traffic classification component
+                                                                                     of our framework. We first discuss properties inherent to SG packet
+Two evaluation views: identification vs. security handling. We explicitly
+                                                                                     communication that motivate our design choices (Section 3.1). We then
+separate two perspectives in our evaluation: (i) device identification per-
+                                                                                     present the Packet Preprocessor (Section 3.2) and the lightweight super-
+formance, measured via multi-class classification metrics under benign
+                                                                                     vised traffic classification model, referred to as Classifier C (Section 3.3),
+and adversarial conditions, and (ii) security handling signals, derived
+                                                                                     which learns device/traffic signatures directly from observed packet
+from conformal prediction, which indicate when the classifier is op-
+                                                                                     bytes without protocol-specific feature engineering.
+erating outside a reliable regime. The latter is used as an operational
+trigger for escalation rather than as a new binary attack detector.
+                                                                                     3.1. Learning correlations from packet communication
+
+2.2. Limitations in current studies
+                                                                                        We begin by identifying the types of correlations present in SG
+                                                                                     substation communication and how they manifest at the packet-byte
+    Much of the existing CPS and smart-grid security literature focuses
+                                                                                     level.
+on the wireless or sensing layers of the infrastructure, where rich
+physical-layer signals are available. In contrast, SG substation net-                Intra-packet correlations. A single packet encodes multiple context-
+works rely largely on wired communication and administrative traffic,                sensitive components dictated by the protocol stack, including headers,
+where physical-layer features are not observable and payloads are                    control fields, and payload structure. Even when encrypted, this lay-
+often encrypted. As a result, many deployed security mechanisms de-                  ered encapsulation induces intra-packet correlations: raw bytes within
+pend on protocol-specific parsing, timing statistics, or application-level           a packet are not independent, but reflect structured transformations
+semantics.                                                                           of underlying protocol semantics. In the byte representation, this im-
+    Several ML-based intrusion and anomaly detection systems have                    plies that individual bytes may be statistically related to other bytes
+been proposed for SG and ICS environments. MARLA-SG [6] employs                      within the same packet, despite the apparent randomness introduced
+multi-agent deep reinforcement learning, MADICS [7] uses a deep                      by encryption.
+
+                                                                                 3
+
+===== PDF PAGE 004 =====
+
+V.S.S.L. Karanam and B. Ramamurthy                                                                                              Computer Networks 290 (2026) 112840
+
+
+
+
+Fig. 3. The Packet Preprocessor. The output consists of fixed-size binary vectors fed to Classifier C. The packet preprocessor operates on observed packet bytes at
+a network tap and does not enforce encryption-only filtering. The output may include payloads, headers, and framing/padding depending on dataset visibility.
+
+
+Temporal and cross-flow correlations. Packets also exhibit temporal cor-             coarse scale. In our setting, this raises a key question: what invariances
+relations when they occur as part of a communication sequence. In SG                 exist in encrypted packet bytes, and how can a CNN exploit them?
+networks, communication typically follows a chained request–response                     Direct application of CNNs to raw packet bytes is challenging be-
+pattern that may span a single flow or multiple interacting flows (re-               cause encrypted bytes lack strong local spatial consistency, and because
+ferred to here as nested flows). For example, a master device may initiate           relevant correlations may span multiple packets and flows. To address
+communication with a field device, receive an immediate response,                    this, we adopt two design principles. First, we strategically increase the
+and subsequently trigger further exchanges across intermediate com-                  input breadth by batching packets, allowing the model to observe a
+ponents. Such interactions introduce spatio-temporal cross-correlations              wider contextual window. Second, we transform temporal dependen-
+that extend beyond individual packets.                                               cies into a form that can be learned as spatial structure via embedding
+                                                                                     and convolution, without imposing strict positional assumptions.
+Concept drift. Packet sequences further exhibit concept drift due to                     Rather than using Temporal Convolutional Networks (TCNs), which
+variability in packet types, protocol states, routing paths, and ordering            rely on causal ordering and dilation (both problematic for observed
+of events. Concept drift may occur within a single flow (e.g., different             packet bytes), we employ a learned embedding layer as the first stage of
+stages of a control exchange) or across multiple flows (e.g., different              the model. The embedding assigns contextual meaning to each binary
+device types communicating with a shared server). From a security                    input vector and enables the network to learn correlations among
+perspective, this variability complicates the use of rigid protocol- or              packets despite obfuscation and positional variation.
+timing-based features and motivates a protocol-agnostic modeling ap-                     The resulting model architecture, shown in Fig. 4, consists of an
+proach that can accommodate heterogeneous standards and network                      embedding layer, a single 1D convolutional layer with ReLU activation,
+upgrades.                                                                            a global max-pooling layer, and a final dense layer with softmax
+Impact of protocol structure and partial obfuscation. Packet-byte repre-             activation. The output dimension corresponds to the number of known
+sentations in CPS networks often reflect a mixture of protocol structure             devices, with an additional class reserved for unidentified or anomalous
+(headers, control fields, framing) and application content. Depending                traffic. The use of global pooling allows the model to remain insensitive
+on the dataset and deployment, payloads may be plaintext, partially                  to positional variance and reduces the need for deeper fully connected
+                                                                                     layers.
+encoded, or encrypted at higher layers. Consequently, individual byte
+                                                                                         Overall, Classifier C is designed to balance expressiveness and ef-
+positions can carry stable protocol artifacts that a classifier may exploit.
+                                                                                     ficiency. It captures intra-packet and cross-packet correlations while
+This motivates our emphasis on robustness and calibrated uncertainty:
+                                                                                     remaining shallow enough to be practical for CPS monitoring environ-
+models that appear highly accurate under benign conditions may fail
+                                                                                     ments with tight computational and latency constraints.
+sharply under adaptive manipulation or distribution shift.
+
+                                                                                     4. Adversarial attack generation
+3.2. Packet preprocessor
+                                                                                         To evaluate robustness beyond benign conditions, we explicitly
+    The Packet Preprocessor, shown in Fig. 3, is inspired by NLP tech-               model adaptive adversarial manipulation of encrypted traffic. Adver-
+niques applied to binary inputs, as previously explored in domains such              sarial attacks aim to induce misclassification by introducing small,
+as malware analysis [16]. Its design serves two primary goals: (i) en-               carefully crafted perturbations to the input samples while preserving
+abling the learning model to capture high-level representations of cor-              validity and plausibility. In the context of networked CPS, such attacks
+relations, cross-correlations, and concept drift directly from observed              are particularly dangerous because they can remain stealthy, evade
+bytes, and (ii) offloading as much structural processing as possible                 monitoring, and trigger incorrect automated responses.
+from the ML model itself, allowing for a shallow and computationally                     We adopt the Carlini–Wagner (CW) attack [17] as our adversarial
+efficient architecture.                                                              generation mechanism and integrate it into the grey-box threat model
+    The preprocessor operates as follows. Raw packets are read from                  described in Section 2.1. CW is a strong optimization-based attack
+pcap captures, and payload bytes are extracted while source identifiers              that has been shown to reliably bypass defenses across a range of ML
+(e.g., IP addresses) are retained as labels. Packets are grouped into                models, making it suitable as a stress test for CPS traffic classifiers.
+randomized batches of length 𝑀, which increases the effective input
+breadth and exposes temporal structure to the model. Each batch is                   4.1. Attack generation algorithm
+then string-encoded and converted into a binary corpus representation.
+Finally, vectors are padded to a uniform length, yielding fixed-size                     Consistent with our threat model, we assume a grey-box adver-
+binary inputs suitable for neural processing.                                        sary. The attacker has access to network traffic, observes the input–
+                                                                                     output behavior of the classification model, and can adapt perturba-
+3.3. Traffic classification model                                                    tions accordingly, but does not require direct access to internal model
+                                                                                     parameters.
+    Convolutional Neural Networks (CNNs) are well known for cap-                         Let 𝑆 = {𝑆1 , 𝑆2 , … , 𝑆𝑛 } denote the set of input samples fed to the
+turing high-level patterns when some degree of invariance exists at a                traffic classification model 𝐶. The model 𝐶 is a multi-class classifier
+
+                                                                                 4
+
+===== PDF PAGE 005 =====
+
+V.S.S.L. Karanam and B. Ramamurthy                                                                                             Computer Networks 290 (2026) 112840
+
+
+
+
+Fig. 4. Architecture of the lightweight CNN-based traffic classifier, Classifier C. An embedding layer followed by a single 1D convolutional layer and global max
+pooling enables learning from observed byte representations with minimal depth.
+
+
+over device labels  = {1, … , 𝑚} and produces a softmax probability                Role in the overall framework. The CW-based attack model serves two
+vector 𝒑(𝑥)
+       ̂    ∈ [0, 1]𝑚 , with predicted label 𝑦(𝑥)
+                                             ̂    = arg max𝑦∈ 𝑝̂𝑦 (𝑥).             purposes in our framework. First, it provides a principled and strong
+   The goal of the adversary is to generate, for each benign sample 𝑆𝑖 , a          adversarial baseline for evaluating the fragility of byte-level traffic clas-
+corresponding adversarial sample 𝑆𝑖′ such that 𝐶(𝑆𝑖′ ) yields an incorrect          sifiers in CPS environments. Second, it generates adversarial samples
+prediction, while 𝑆𝑖′ remains close to 𝑆𝑖 under a chosen distance metric.           that are later used for adversarial retraining (Section 6.3), enabling the
+This constraint ensures that adversarial samples remain valid packet-               classifier to learn from realistic perturbations. Importantly, adversarial
+byte representations and do not introduce overt anomalies detectable                success is not treated as a binary outcome; instead, the uncertainty
+by simple sanity checks.                                                            induced by these attacks is explicitly quantified and operationalized via
+   Formally, the perturbation must satisfy:                                         conformal prediction in the subsequent section.
+
+𝐷(𝑆𝑖 , 𝑆𝑖′ ) ≤ 𝜖,                                                         (1)       5. Conformal prediction for calibrated selective inference
+
+where 𝐷(⋅, ⋅) is a distance metric (e.g., 𝐿2 ) and 𝜖 controls the perturba-
+                                                                                        The traffic classifier described in Section 3 outputs a softmax proba-
+tion magnitude.
+                                                                                    bility vector for each input sample. While these probabilities are useful
+     The CW attack formulates adversarial generation as the following               for ranking candidate device labels, they do not provide a reliable
+optimization problem:                                                               measure of uncertainty under distribution shift or adversarial manip-
+      (                              )
+min     𝐿2 (𝑆𝑖 , 𝑆𝑖′ ) + 𝑐 ⋅ 𝑓 (𝑆𝑖′ ) ,                                 (2)         ulation. In CPS settings, acting on such uncalibrated confidence scores
+   ′
+ 𝑆𝑖                                                                                 can be risky. We therefore apply conformal prediction (CP) as a post-
+                                                                                    hoc calibration step to convert classifier outputs into prediction sets
+where 𝑐 > 0 is a user-defined constant that balances distortion against
+                                                                                    with formal coverage guarantees.
+attack success, and 𝑓 (⋅) is a loss function that enforces misclassification.
+                                                                                        Conformal prediction is distribution-free and requires only an ex-
+    The loss function is defined as [17,18]:
+              (                             )                                       changeability assumption between calibration and test samples. This
+𝑓 (𝑆𝑖′ ) = max max 𝑍𝑗 (𝑆𝑖′ ) − 𝑍𝑡 (𝑆𝑖′ ), −𝑘 ,                            (3)       makes it well suited for networked CPS environments, where modeling
+                    𝑗≠𝑡
+                                                                                    the full data-generating process is often infeasible.
+where 𝑍(⋅) denotes the logits output by classifier 𝐶, 𝑡 is the target class
+                                                                                    Classifier outputs. Let 𝐶 denote the trained multi-class classifier over
+(or any class different from the true label in the untargeted setting),
+                                                                                    device labels  = {1, … , 𝑚}. For an input sample 𝑥, the classifier
+and 𝑘 controls the confidence margin of the misclassification.                                                                         ∑
+                                                                                    outputs a probability vector 𝒑(𝑥)
+                                                                                                                 ̂    ∈ [0, 1]𝑚 , where 𝑦∈ 𝑝̂𝑦 (𝑥) = 1.
+    To enforce valid input bounds, CW employs a box-constrained
+optimization via a change-of-variables formulation. Specifically, we                Calibration set and nonconformity scores. Let cal = {(𝑥𝑖 , 𝑦𝑖 )}𝑛𝑖=1 be a
+introduce an auxiliary variable 𝑤𝑖 such that:                                       held-out calibration dataset that is disjoint from the training and test
+                                                                                    sets. For each calibration sample, we compute a nonconformity score
+𝑆𝑖′ = 12 (tanh(𝑤𝑖 ) + 1),
+                                                                                    based on the classifier’s confidence in the true label:
+which ensures that adversarial samples remain within the allowed input              𝑠𝑖 = 1 − 𝑝̂𝑦𝑖 (𝑥𝑖 ).                                                      (6)
+range. Under this transformation, the 𝐿2 distance term becomes:
+                 ‖                         ‖                                        Lower scores correspond to confident correct predictions, while higher
+𝐿2 (𝑆𝑖 , 𝑆𝑖′ ) = ‖ 12 (tanh(𝑤𝑖 ) + 1) − 𝑆𝑖 ‖ .                            (4)       scores indicate uncertainty or error.
+                 ‖                         ‖2
+   We solve the resulting optimization using gradient descent with the              Quantile threshold. Fix a target miscoverage level 𝛼 ∈ (0, 1). We com-
+Adam optimizer. Each update step is given by:                                       pute the conformal threshold 𝑞𝛼 as the empirical (1 − 𝛼) quantile of the
+ ′        ′                                                                         calibration scores, using the standard finite-sample correction:
+𝑆𝑖,new = 𝑆𝑖,old − 𝛼 ⋅ Adam(cost),                                         (5)                     (                                    )
+                                                                                    𝑞𝛼 = Quantile {𝑠𝑖 }𝑛𝑖=1 , ⌈(𝑛 + 1)(1 − 𝛼)⌉ ∕(𝑛 + 1) .                (7)
+where 𝛼 is the learning rate and cost = 𝐿2 (𝑆𝑖 , 𝑆𝑖′ ) + 𝑐 ⋅ 𝑓 (𝑆𝑖′ ).
+
+CW under bytes only setting (discrete-byte realization). Although CW                Prediction sets. For a new test sample 𝑥, the conformal prediction set
+optimization is performed in a continuous relaxation (𝑡𝑎𝑛ℎ bounds),                 is defined as:
+we project each resulting adversarial sample back to a valid byte-
+                                                                                    𝛤𝛼 (𝑥) = {𝑦 ∈  ∶ 1 − 𝑝̂𝑦 (𝑥) ≤ 𝑞𝛼 }.                                     (8)
+domain representation. To do this, we clip [0, 1] (or [0, 255) depending
+on normalization) and quantize (discrete to continuous) it to the nearest           Intuitively, 𝛤𝛼 (𝑥) contains all labels that are sufficiently compatible
+representable byte value before evaluation.                                         with the classifier’s output under the calibrated threshold.
+
+                                                                                5
+
+===== PDF PAGE 006 =====
+
+V.S.S.L. Karanam and B. Ramamurthy                                                                                                     Computer Networks 290 (2026) 112840
+
+
+                                     Table 1
+                                     Datasets used in evaluation. We use benign traffic segments for training and evaluation
+                                     of device/source identification, and then generate adversarial variants of those samples
+                                     for robustness testing.
+                                      Dataset                 Description
+                                      4SICS [19]              Industrial control network traffic collected from ICS equipment and
+                                                              controllers. We use subdatasets containing device-to-device
+                                                              communications representative of CPS monitoring settings.
+                                      IEC60870-IEC IDS [20]   Substation-network traffic generated using an intrusion injection
+                                                              framework over IEC 60870-style communication. We use the benign
+                                                              portions for the adversarial stress test and treat device/source
+                                                              identity as the multi-class label.
+                                      IEC-61850-GOOSE [21]    Synthetic IEC-61850 substation traffic including normal and
+                                                              disturbance scenarios. We use benign segments for training and
+                                                              generate adversarial samples to study model fragility.
+                                      RICSel21-IEC104 [22]    Emulated power-grid network traffic with multiple scenarios over
+                                                              IEC-104. We use benign traffic to train and then apply byte-level
+                                                              adversarial perturbations to evaluate robustness under a grey-box
+                                                              attacker.
+
+
+
+Coverage guarantee. Under the exchangeability assumption between                     Table 2
+calibration and test data, conformal prediction guarantees:                          Training and validation results for Classifier C.
+  (           )                                                                       Dataset               Train. Loss    Val. Loss    AUC      Accuracy    Max. Epoch
+Pr 𝑌 ∈ 𝛤𝛼 (𝑋) ≥ 1 − 𝛼.                                       (9)                                            0.0028         0.0005       0.996    0.999       2
+                                                                                      4SICS                 0.04           0.024        0.999    0.994       2
+We refer to 𝛼 as the conformal risk level.
+                                                                                                            0.02           0.011        0.999    0.997       25
+
+Selective prediction for CPS monitoring. We use the conformal prediction              IEC60870-IEC IDS      0.026          0.023        0.999    0.995       5
+set to implement a simple selective prediction policy:                                                      0.0588         0.071        0.999    0.9762      500
+                                                                                      IEC-61850-GOOSE       0.0349         0.1102       0.999    0.977       500
+    • If 𝛤𝛼 (𝑥) is empty, the classifier abstains and the sample is flagged                                 0.047          0.1507       0.998    0.952       500
+      for further inspection.                                                         IEC61850-IEC MS       0.0199         0.0166       1.00     0.997       125
+    • If 𝛤𝛼 (𝑥) is non-empty, the prediction is accepted. In more con-                RICSel21-IEC104       0.0036         0.002        0.99     0.999       1
+      servative settings, automated actions may be taken only when
+      |𝛤𝛼 (𝑥)| = 1.
+                                                                                     datasets that include labeled intrusions, we restrict training and cal-
+    This approach converts raw softmax outputs into calibrated decision              ibration to benign segments only. This avoids mixing conventional
+logic with an explicit and interpretable risk parameter. Rather than                 intrusions with adversarial examples and keeps the stress test focused
+forcing a potentially incorrect label under adversarial conditions, the              on the adaptive byte-level attacker defined in Section 4.
+system can defer decisions when uncertainty is high, which is often
+preferable in CPS security pipelines.                                                6.2. Traffic classification results
+
+6. Experimental evaluation and results                                                   We split each dataset into 80% training and 10% held-out data using
+                                                                                     stratified random sampling over device/source labels; classes with two
+     This section describes the experimental setup and evaluation results            or fewer samples are removed before splitting, since they cannot be
+for the three components in Fig. 1: (i) the byte-level traffic classi-               stratified. The classifier is trained to minimize categorical cross-entropy
+fier (Classifier C), (ii) the CW-based adversarial attack generator, and             using Adam (learning rate 10−5 ) with a training mini-batch size of 32.
+                                                                                     Each dataset is trained for a fixed epoch budget, reported in the last
+(iii) conformal prediction for calibrated selective inference. We report
+                                                                                     column of Table 2. Unless stated otherwise, all remaining hyperpa-
+results across multiple CPS/smart-grid network datasets to assess (a)
+                                                                                     rameters are held fixed across datasets. Appendix gives the complete
+benign device identification performance, (b) robustness degradation
+                                                                                     architecture, hyperparameter, and split configuration required to repro-
+under attack, (c) robustness recovery via adversarial retraining, and
+                                                                                     duce these results. For subclasses that have very few samples in one or
+(d) whether CP provides a stable operational signal under adversarial
+                                                                                     more classes, we report the macro averages (marked with a †) since the
+manipulation.
+                                                                                     support-weighted averages for those datasets is dominated by a single
+                                                                                     large class and thus hides the behavior of rare classes.
+6.1. Datasets
+                                                                                     Training and validation behavior. Table 2 reports training/validation
+                                                                                     loss and accuracy for Classifier C. Most datasets converge quickly, while
+    Although our motivation includes encrypted monitoring settings,
+                                                                                     some (e.g., the IEC-61850-GOOSE scenarios) require more epochs due
+several evaluated CPS datasets contain predominantly plaintext or
+                                                                                     to scenario variability and label imbalance.
+structured protocol payloads. Due to this reason, we frame our inputs
+as observed packet-byte traffic rather than assuming ciphertext-only                 Benign test performance. Table 3 reports device/source identification
+payloads.                                                                            performance on the benign test set. We report weighted-averaged met-
+    We evaluate on publicly available datasets representative of net-                rics as the primary summary due to extreme label imbalance and rare
+worked CPS and smart-grid communication (Table 1). Each dataset                      device classes in several datasets. Macro-averaged metrics are therefore
+contains one or more scenarios/subdatasets. We retain subdatasets that               omitted from the main tables (see Fig. 5).
+have sufficient volume and stable labeling for supervised device/source
+identification.                                                                      6.3. Adversarial attack on traffic classification
+
+Benign-only training split. Our adversarial evaluation is performed by                  We next evaluate the CW-based adversarial attack (Section 4)
+generating adversarial samples from benign traffic. Therefore, for                   against Classifier C. For each benign test sample, we generate an
+
+                                                                                 6
+
+===== PDF PAGE 007 =====
+
+V.S.S.L. Karanam and B. Ramamurthy                                                                                                  Computer Networks 290 (2026) 112840
+
+
+                                       Table 3
+                                       Benign device/source identification performance of Classifier C on held-out test sets (no
+                                       adversarial perturbations).
+                                        Dataset              Accuracy     Weighted-F1      Weighted-Recall    Weighted-Precision
+                                                             1.0          1.0              1.0                1.0
+                                        4SICS                0.998        0.99             0.99               0.99
+                                                             0.999        0.999            0.93†              0.94
+                                        IEC60870-IEC IDS     0.9996       0.9945           0.9996             0.99
+                                                             0.99         0.986            0.94†              0.99
+                                        IEC-61850-GOOSE      1.0          1.0              1.0                1.0
+                                                             1.0          1.0              1.0                1.0
+                                        IEC61850-IEC MS      1.0          1.0              1.0                1.0
+                                        RICSel21-IEC104      0.999        0.999            0.999              0.999
+
+
+
+
+                         (a)                                    (b)                                  (c)                                  (d)
+
+
+
+
+                        (e)                                    (f)                                  (g)                                   (h)
+
+
+                                     Fig. 5. Training dynamics (accuracy, loss, AUC) for representative datasets and subdatasets.
+
+
+                                       Table 4
+                                       Performance of Classifier C under CW-based adversarial attack.
+                                        Dataset              Accuracy     Weighted-F1      Weighted-Recall    Weighted-Precision
+                                                             0.60         0.54             0.60               0.60
+                                        4SICS                0.29         0.18             0.29               0.13
+                                                             0.10         0.09             0.10               0.14
+                                        IEC60870-IEC IDS     0.23         0.09             0.23               0.05
+                                                             0.00         0.00             0.00               0.00
+                                        IEC-61850-GOOSE      0.02         0.00             0.02               0.01
+                                                             0.02         0.00             0.25†              0.01
+                                        IEC61850-IEC MS      0.01         0.00             0.12†              0.00
+                                        RICSel21-IEC104      0.70         0.61             0.76†              0.58
+
+
+
+adversarial variant under the same model configuration and report                       accuracy/F1. In some cases, larger adversarial fractions can slightly
+post-attack device/source-identification performance. The goal of this                  reduce benign discrimination, which is consistent with the known
+experiment is to measure the fragility of byte-level traffic classification             robustness vs. accuracy tradeoff in adversarial learning.
+under an adaptive attacker.
+   Table 4 shows that adversarial perturbations substantially degrade                   6.4. Conformal prediction on the adversarial attack
+performance across datasets, often collapsing both accuracy and F1.
+This demonstrates that even when benign performance is near-perfect,                        We apply conformal prediction (Section 5) to quantify when the
+the classifier can be driven into unreliable regimes by small, targeted                 classifier is operating in a reliable regime. We use a held-out calibration
+input manipulations.                                                                    set drawn from benign traffic and compute prediction-set coverage
+Adversarial retraining. We mitigate the above degradation using ad-                     under three conditions: (i) benign test samples, (ii) adversarially per-
+versarial retraining, i.e., we retrain Classifier C with a mixture of                   turbed test samples, and (iii) adversarially retrained models evaluated
+benign samples and CW-generated adversarial samples. We vary the                        on adversarial samples.
+adversarial fraction in the training set (30%, 40%, 50%) to expose the                      We set the conformal risk level to 𝛼 = 0.05 (target coverage 0.95).
+robustness–utility tradeoff.                                                            The results in Table 6 show that overall coverage is near the target
+   Table 5 shows that adversarial retraining improves robustness sub-                   in benign conditions, collapses under CW attack, and recovers after
+stantially across datasets, with some scenarios recovering to high                      adversarial retraining. In our setting, this drop serves as a practical
+
+                                                                                   7
+
+===== PDF PAGE 008 =====
+
+V.S.S.L. Karanam and B. Ramamurthy                                                                                                        Computer Networks 290 (2026) 112840
+
+
+                            Table 5
+                            Robustness after adversarial retraining for varying adversarial fractions.
+                                Dataset                 Adversarial fraction of training set
+                                                        30%                              40%                            50%
+                                                        Acc.      W-F1       M-F1        Acc.        W-F1     M-F1      Acc.    W-F1      M-F1
+                                                        1.00      1.00       0.87        1.00        1.00     0.86      0.98    0.98      0.72
+                                4SICS                   0.90      0.90       0.80        0.99        0.99     0.80      0.96    0.95      0.70
+                                                        0.88      0.86       0.14        0.84        0.81     0.12      0.88    0.84      0.12
+                                IEC60870-IEC IDS        0.88      0.87       0.31        0.82        0.81     0.30      0.74    0.72      0.23
+                                                        0.85      0.77       0.11        0.85        0.77     0.11      0.85    0.77      0.11
+                                IEC-61850-GOOSE         0.96      0.95       0.25        0.96        0.95     0.25      0.96    0.95      0.25
+                                                        0.95      0.93       0.24        0.95        0.93     0.24      0.95    0.93      0.24
+                                IEC61850-IEC MS         0.91      0.87       0.12        0.91        0.82     0.17      0.91    0.87      0.12
+                                RICSel21-IEC104         0.99      0.978      0.902       0.942       0.87     0.84      0.91    0.826     0.73
+
+
+Table 6                                                                                             We emphasize that the purpose of CP here is not to create a
+Overall conformal coverage at 𝛼 = 0.05 (target 0.95) under benign, adversarial,                 new learned attack detector. Instead, CP provides a calibrated ac-
+and adversarially retrained conditions.                                                         cept/abstain mechanism that makes failure modes visible and supports
+ Dataset                Overall coverage                                                        risk-aware handling in CPS monitoring pipelines.
+                        Benign            Under CW attack       After adv. retraining
+                        0.949             0.537                 0.954                           6.5. Computational cost and deployment feasibility
+ 4SICS                  0.949             0.300                 0.950
+                        0.935             0.441                 0.835                              Because the intended use case is on-the-fly monitoring, we report
+ IEC60870-IEC IDS       0.948             0.540                 0.946                           the computational profile of the pipeline in addition to its classification
+                        0.916             0.043                 0.916                           behavior.
+ IEC-61850-GOOSE        0.929             0.025                 0.894
+                        0.937             0.013                 0.920                           Evaluation platform. We executed all experiments on a single commod-
+ IEC61850-IEC MS        0.949             0.084                 0.936                           ity workstation, namely, an HP laptop running Windows with an AMD
+                                                                                                Ryzen 5000-series CPU, 64 GB of RAM, and integrated AMD Radeon
+ RICSel21-IEC104        0.942             0.112                 0.931
+                                                                                                graphics. We used no discrete GPU and no CUDA acceleration, and
+                                                                                                we ran training, adversarial-sample generation, and inference on the
+                                                                                                CPU. We collected the runtime measurements below on this host under
+                                                                                                WSL2. This platform establishes an upper bound on the resources the
+                                                                                                approach requires, i.e., the pipeline does not depend on accelerator
+                                                                                                hardware that a substation monitoring appliance is unlikely to have.
+
+                                                                                                Model complexity. We designed Classifier C to be shallow. We fix its
+                                                                                                configuration across datasets, namely, an input length of 𝐿 = 1000
+                                                                                                bytes, a byte vocabulary of 256, an embedding width of 8, a single
+                                                                                                1D convolution with 128 filters of kernel size and stride 500, and a
+                                                                                                128-unit dense layer. Under this configuration the model has 534,945
+                                                                                                trainable parameters for the 33-class 4SICS subdataset. Parameter count
+                                                                                                varies across datasets only in the final layer (128𝑚 + 𝑚 for 𝑚 device
+                                                                                                classes), so the model size is approximately constant at roughly 0.53 M
+                                                                                                parameters. A single forward pass requires about 1.04 × 106 multiply–
+                                                                                                accumulate operations (≈ 2.1 MFLOPs), dominated by the convolution.
+Fig. 6. Example per-device coverage using class-balanced conformal predic-                      For comparison, this is between two and three orders of magnitude
+tion for 4SICS (Subdataset 2).                                                                  smaller than the deep byte-level models that malware and traffic anal-
+                                                                                                ysis typically use. We attribute this reduction to offloading structural
+                                                                                                processing into the Packet Preprocessor (Section 3.2).
+signal that the classifier’s outputs should not be trusted blindly and that                     Measured cost. We report a representative measurement on IEC60870-
+the system should abstain/escalate more aggressively.                                           IEC IDS, the largest of the evaluated captures, with 151,173 training
+    Since CW perturbations break exchangeability between the benign                             samples. Training Classifier C for two epochs required 98.4 s, i.e., ap-
+calibration set and attacked samples, we must note that the CP cov-                             proximately 49 s per epoch; training cost scales with the sample count
+erage guarantee need not hold under attack. In this paper, we inter-                            and with the per-dataset epoch budget listed in Table 2. At inference,
+pret coverage/abstention shifts as a diagnostic rather than a violated                          the mean latency of a forward pass was 0.069 ms per sample, giving
+guarantee.                                                                                      a sustained throughput of 14,459 samples/s. These inference figures
+                                                                                                cover the model forward pass only. The Packet Preprocessor performs
+Per-device coverage. We also compute class-wise (per-device) coverage                           pcap parsing and byte encoding once and offline, and we exclude both
+using class-balanced conformal prediction. Fig. 6 shows an example                              from the measurement. Conformal prediction adds negligible cost at
+result for 4SICS (Subdataset 2). Per-device coverage can be informative                         inference. It requires one comparison of the softmax vector against a
+when each class has sufficient calibration support. However, in datasets                        precomputed per-class threshold, i.e., 𝑂(𝑚) work per sample with no
+with rare devices or highly imbalanced class support, per-class CP can                          additional forward passes. We perform the calibration step once and
+become unstable due to insufficient calibration samples for one or                              offline, and it reduces to a quantile computation over the calibration
+more devices. For these cases, overall coverage remains the more stable                         scores. We did not instrument power draw, and we therefore make no
+operational signal.                                                                             claim regarding energy cost.
+
+                                                                                         8
+
+===== PDF PAGE 009 =====
+
+V.S.S.L. Karanam and B. Ramamurthy                                                                                        Computer Networks 290 (2026) 112840
+
+
+Cost of the adversarial components. The CW attack is by far the most             Declaration of competing interest
+expensive component, since it runs 100 optimization steps per sample
+(Appendix). The attacker bears this cost, not the defender, and our                  The authors declare the following financial interests/personal rela-
+evaluation incurs it offline when generating the adversarial corpora             tionships which may be considered as potential competing interests:
+used for retraining. Adversarial retraining costs approximately the same         Byrav Ramamurthy reports a relationship with National Science Foun-
+as ordinary training per epoch, since the mixed training set is the same         dation that includes: funding grants. If there are other authors, they
+size as the original.                                                            declare that they have no known competing financial interests or
+                                                                                 personal relationships that could have appeared to influence the work
+Feasibility remark. Three observations follow. First, the parameter
+                                                                                 reported in this paper.
+count and the per-sample operation count are small. Second, the
+pipeline requires no accelerator. Third, the conformal layer adds no
+                                                                                 Acknowledgments
+forward passes. These three observations suggest that the classification
+and conformal layers suit on-the-fly monitoring at substation traffic
+                                                                                     This work was supported in part by internal research funding from
+rates. We note, however, that our experiments are offline (Section 1),
+                                                                                 the Nebraska Center for Energy Sciences Research (NCESR) in collabo-
+i.e., the numbers above characterize computational cost and not end-
+                                                                                 ration with the Nebraska Public Power District (NPPD), and in part by
+to-end behavior in a live capture pipeline, where packet acquisition,
+                                                                                 the University of Nebraska–Lincoln.
+buffering, and preprocessing throughput would also bind. We identify
+this online characterization as future work (Section 7).
+                                                                                 Appendix. Hyperparameters and reproduction details
+
+7. Conclusion and future work
+                                                                                     This appendix specifies the input representation, model configura-
+                                                                                 tion, training procedure, attack parameters, and conformal prediction
+Conclusion. This paper studied adversarial fragility and calibrated han-         settings used to produce all reported results.
+dling for encrypted traffic classification in networked CPS, with smart-
+grid substation settings as the main motivating case. We presented
+                                                                                 A.1. Input representation and input-space dimension
+three connected components: (i) a lightweight supervised byte-level
+classifier that learns device/source signatures directly from observed
+                                                                                     Packets are read from the public pcap captures with scapy. The
+packet bytes without protocol-specific feature engineering (Section 3);
+                                                                                 preprocessing proceeds in three steps, namely, byte extraction, encod-
+(ii) an adaptive CW-based adversarial attack model that induces mis-
+                                                                                 ing, and length normalization. First, for each packet carrying a payload,
+classification via small byte-level perturbations under a grey-box setting
+                                                                                 we extract the payload bytes and retain the source IP address as the
+(Section 4); and (iii) a conformal prediction layer that converts softmax
+                                                                                 class label. We never present the address itself to the model as a
+outputs into prediction sets with coverage guarantees, enabling selec-
+                                                                                 feature. Second, we convert each payload to a decimal-encoded byte
+tive prediction (accept/abstain) for risk-aware monitoring (Section 5).
+                                                                                 sequence. Third, we pad or truncate the sequence at the tail to a fixed
+Across multiple CPS datasets, we observed that near-perfect benign
+                                                                                 length 𝐿 = 1000. The input space presented to Classifier C is therefore
+identification can collapse under adaptive attack, that adversarial re-
+                                                                                 {0, … , 255}1000 , i.e., a 1000-dimensional integer vector per sample over
+training recovers substantial robustness, and that conformal coverage
+                                                                                 a byte vocabulary of size 𝑉 = 256. We group samples into mini-batches
+provides a clear signal of when the model is operating outside a reliable
+                                                                                 of 32 during training and 64 during inference.
+regime.
+
+Limitations. Our evaluation focuses on byte-level perturbation attacks           A.2. Classifier architecture
+and a grey-box adversary that adapts to the deployed classifier’s behav-
+ior. This does not cover the full space of CPS threats, including replay,           Table A.7 gives the layer-by-layer configuration and the resulting
+protocol-aware semantic manipulations, coordinated multi-stage cam-              tensor shapes. Note that with a kernel size and stride both equal to
+paigns, or attackers constrained by strict protocol validity and timing.         𝑊 = 500 over an input of length 𝐿 = 1000, the convolution produces
+In addition, conformal guarantees rely on exchangeability between cal-           two output positions, and the global max pool operates over these two
+ibration and deployment data; under strong and sustained distribution            positions.
+shift, prediction sets can become less informative even if coverage is
+maintained via increased abstention.                                             A.3. Training configuration
+
+Future work. There are several directions that follow naturally. First,
+                                                                                     • Loss: categorical cross-entropy. Optimizer: Adam, learning rate
+we will evaluate additional adversarial families beyond CW, including
+                                                                                       10−5 .
+protocol-constrained and sequence-level manipulations that preserve
+                                                                                     • Monitored metrics: categorical accuracy and AUC.
+higher-level semantics. Second, we will study online deployment con-
+                                                                                     • Training mini-batch size 32; inference batch size 64.
+straints, including calibration drift, concept drift, and rate-limited de-
+                                                                                     • Epoch budget: fixed per dataset, as listed in the final column of
+cision policies for abstention and escalation. Third, we will integrate
+                                                                                       Table 2.
+the framework into a realistic testbed setting and quantify end-to-
+                                                                                     • Splits: stratified sampling over device/source labels with a train-
+end operational effects (e.g., abstention rates, operator workload, and
+                                                                                       ing fraction of 0.8 and a held-out fraction of 0.1, using a fixed
+response latency) under attack.
+                                                                                       random_state of 4. The remaining 10% of each dataset is not
+                                                                                       used by this draw. We drop classes with two or fewer samples
+CRediT authorship contribution statement                                               before splitting, since they cannot be stratified. For this reason,
+                                                                                       some datasets report fewer device classes than are nominally
+   Venkat Sai Suman Lamba Karanam: Writing – review & edit-                            present in the capture.
+ing, Writing – original draft, Visualization, Validation, Supervision,               • Random seeds: NumPy 2 and TensorFlow 2 for weight initializa-
+Software, Resources, Methodology, Investigation, Formal analysis, Data                 tion and background operations; 4 for the split and for generator
+curation, Conceptualization. Byrav Ramamurthy: Writing – review &                      shuffling, so that predictions can be aligned with ground-truth
+editing, Supervision, Investigation, Funding acquisition.                              labels after batching.
+
+                                                                             9
+
+===== PDF PAGE 010 =====
+
+V.S.S.L. Karanam and B. Ramamurthy                                                                                                            Computer Networks 290 (2026) 112840
+
+
+                                 Table A.7
+                                 Layer configuration of Classifier C. Only the final layer varies across datasets, with 𝑚 the number
+                                 of device/source classes.
+                                     Layer                    Configuration                                    Output shape         Params
+                                     Input                    𝐿 = 1000                                         (1000)               0
+                                     Embedding                𝑉 = 256, width 8                                 (1000, 8)            2048
+                                     Conv1D                   128 filters, kernel 500, stride 500, same        (2, 128)             512,128
+                                     Activation               ReLU                                             (2, 128)             0
+                                     GlobalMaxPool1D          –                                                (128)                0
+                                     Dense                    128 units, linear                                (128)                16,512
+                                     Dense                    𝑚 units, softmax                                 (𝑚)                  128𝑚 + 𝑚
+                                     Total (for 𝑚 = 33, 4SICS subdataset 2)                                                         534,945
+
+
+
+A.4. Adversarial attack configuration                                                        [3] I. Corona, G. Giacinto, F. Roli, Adversarial attacks against intrusion detection
+                                                                                                 systems: Taxonomy, solutions and open issues, Inform. Sci. 239 (2013) 201–225,
+                                                                                                 URL https://www.sciencedirect.com/science/article/pii/S0020025513002119.
+   We instantiate the CW attack (Section 4) with a trade-off constant                        [4] Y. Jia, J. Wang, C.M. Poskitt, S. Chattopadhyay, J. Sun, Y. Chen, Adversarial
+𝑐 = 1, confidence margin 𝑘 = 0, 100 optimization steps, and an                                   attacks and mitigation for anomaly detectors of cyber-physical systems, Int. J.
+optimizer learning rate of 0.01, in the untargeted setting. We clip each                         Crit. Infrastruct. Prot. 34 (2021) 100452, URL https://www.sciencedirect.com/
+resulting sample to the valid range and quantize it to the nearest rep-                          science/article/pii/S1874548221000445.
+                                                                                             [5] P. Freitas de Araujo-Filho, G. Kaddoum, D.R. Campelo, A. Gondim Santos, D.
+resentable byte value before evaluation. Adversarial retraining mixes
+                                                                                                 Macêdo, C. Zanchettin, Intrusion detection for cyber–physical systems using
+CW-generated samples with benign samples at fractions of 0.3, 0.4, and                           generative adversarial networks in fog environment, IEEE Internet Things J. 8
+0.5 of the training set, as reported in Table 5.                                                 (8) (2021) 6247–6256, http://dx.doi.org/10.1109/JIOT.2020.3024800.
+                                                                                             [6] S. Aladdin, S. El-Tantawy, M.M. Fouda, A.S. Tag Eldien, MARLA-SG: Multi-agent
+                                                                                                 reinforcement learning algorithm for efficient demand response in smart grid,
+A.5. Conformal prediction configuration                                                          IEEE Access 8 (2020) 210626–210639, http://dx.doi.org/10.1109/ACCESS.2020.
+                                                                                                 3038863.
+    The conformal risk level is 𝛼 = 0.05, giving a target coverage of                        [7] Á.L. Perales Gómez, L. Fernández Maimó, A. Huertas Celdrán, F.J. Gar-
+0.95. Nonconformity scores are 𝑠𝑖 = 1 − 𝑝̂𝑦𝑖 (𝑥𝑖 ) as in Eq. (6). For the                        cía Clemente, MADICS: A Methodology for Anomaly Detection in Industrial
+                                                                                                 Control Systems, Symmetry 12 (10) (2020) URL https://www.mdpi.com/2073-
+class-balanced variant, we compute a separate threshold 𝑞𝛼 per device                            8994/12/10/1583.
+class from that class’s calibration scores. We clip the quantile level at 1                  [8] H.T. Truong, B.P. Ta, Q.A. Le, D.M. Nguyen, C.T. Le, H.X. Nguyen, H.T. Do,
+when a class has too few calibration samples to reach the finite-sample                          H.T. Nguyen, K.P. Tran, Light-weight federated learning-based anomaly detection
+corrected level. This clipping is the mechanism behind the per-class                             for time-series data in industrial control systems, Comput. Ind. 140 (2022)
+                                                                                                 103692, http://dx.doi.org/10.1016/j.compind.2022.103692, URL https://www.
+instability discussed in Section 6.4. For the clustered class-conditional
+                                                                                                 sciencedirect.com/science/article/pii/S0166361522000896.
+variant, we use an average of 500 calibration examples per class.                            [9] S. Mokhtari, A. Abbaspour, K.K. Yen, A. Sargolzaei, A machine learning approach
+                                                                                                 for anomaly detection in industrial control systems based on measurement data,
+A.6. Software environment                                                                        Electronics 10 (4) (2021) http://dx.doi.org/10.3390/electronics10040407, URL
+                                                                                                 https://www.mdpi.com/2079-9292/10/4/407.
+                                                                                            [10] M.S. Munir, S. Proddatoori, M. Muralidhara, W. Saad, Z. Han, S. Shetty, A zero
+    We implement the pipeline in Python using three libraries, namely,                           trust framework for realization and defense against generative AI attacks in
+TensorFlow/Keras for the classifier, scikit-learn for splitting and                              power grid, 2024, arXiv preprint arXiv:2403.06388.
+                                                                                            [11] J. Tian, B. Wang, J. Li, C. Konstantinou, Adversarial attack and defense methods
+metrics, and scapy for pcap parsing. We pin exact package versions
+                                                                                                 for neural network based state estimation in smart grid, IET Renew. Power Gener.
+in the archived artifact.                                                                        16 (16) (2022) 3507–3518.
+                                                                                            [12] J. Li, Y. Yang, J.S. Sun, K. Tomsovic, H. Qi, Towards adversarial-resilient deep
+Data availability                                                                                neural networks for false data injection attack detection in power grids, in: 2023
+                                                                                                 32nd International Conference on Computer Communications and Networks,
+                                                                                                 ICCCN, IEEE, 2023, pp. 1–10.
+    To support reproduction, we release the source code for the Packet                      [13] A. Sayghe, J. Zhao, C. Konstantinou, Evasion attacks with adversarial deep
+Preprocessor, Classifier C, the CW attack generator, the adversarial                             learning against power system state estimation, in: 2020 IEEE Power & Energy
+retraining procedure, and the conformal prediction layer, together with                          Society General Meeting, PESGM, 2020, pp. 1–5, http://dx.doi.org/10.1109/
+                                                                                                 PESGM41954.2020.9281719.
+the preprocessing scripts that convert the public pcap captures into
+                                                                                            [14] Z. Lin, Y. Shi, Z. Xue, Idsgan: Generative adversarial networks for attack
+the byte-level CSV inputs. The repository is available at https://github.                        generation against intrusion detection, in: Pacific-Asia Conference on Knowledge
+com/saisumanv/conformal-for-byte-level-adversarial-classification,                               Discovery and Data Mining, Springer, 2022, pp. 79–91.
+and we tag the version used for the reported results as v1.0.0. All                         [15] K. He, D.D. Kim, M.R. Asghar, Adversarial machine learning for network intru-
+                                                                                                 sion detection systems: A comprehensive survey, IEEE Commun. Surv. & Tutorials
+four evaluation datasets (Table 1) are already public, and we cite them
+                                                                                                 25 (1) (2023) 538–566, http://dx.doi.org/10.1109/COMST.2022.3233793.
+in place. We redistribute only our preprocessing and experiment scripts                     [16] L. Yang, J. Liu, TuningMalconv: Malware detection with not just raw bytes,
+and not the captures themselves. Appendix lists the exact hyperparame-                           IEEE Access 8 (2020) 140915–140922, http://dx.doi.org/10.1109/ACCESS.2020.
+ters, random seeds, and split configuration used to produce the reported                         3014245.
+results.                                                                                    [17] N. Carlini, D. Wagner, Towards evaluating the robustness of neural networks,
+                                                                                                 in: 2017 IEEE Symposium on Security and Privacy, SP, 2017, pp. 39–57, http:
+                                                                                                 //dx.doi.org/10.1109/SP.2017.49.
+                                                                                            [18] R. Yumlembam, B. Issac, S.M. Jacob, L. Yang, Comprehensive botnet detection by
+References                                                                                       mitigating adversarial attacks, navigating the subtleties of perturbation distances
+                                                                                                 and fortifying predictions with conformal layers, Inf. Fusion (2024) 102529,
+ [1] D. Zügner, A. Akbarnejad, S. Günnemann, Adversarial attacks on neural net-                  http://dx.doi.org/10.1016/j.inffus.2024.102529, URL https://www.sciencedirect.
+     works for graph data, in: Proceedings of the 24th ACM SIGKDD International                  com/science/article/pii/S1566253524003075.
+     Conference on Knowledge Discovery & Data Mining, KDD ’18, Association for              [19] Capture Files from 4SICS Geek Lounge, Industrial cyber security conference
+     Computing Machinery, New York, NY, USA, 2018, pp. 2847–2856, URL https:                     4SICS, (Accessed 22 August 2023). https://www.netresec.com/index.ashx?page=
+     //doi.org/10.1145/3219819.3220078.                                                          PCAP4SICS.
+ [2] I. Rosenberg, A. Shabtai, Y. Elovici, L. Rokach, Adversarial machine learning          [20] P. Maynard, K. McLaughlin, S. Sezer, An open framework for deploying experi-
+     attacks and defense methods in the cyber security domain, ACM Comput. Surv.                 mental scada testbed networks, in: 5th International Symposium for ICS & SCADA
+     54 (5) (2021) URL https://doi.org/10.1145/3453158.                                          Cyber Security Research 2018, BCS Learning & Development, 2018.
+
+
+                                                                                       10
+
+===== PDF PAGE 011 =====
+
+V.S.S.L. Karanam and B. Ramamurthy                                                                                                        Computer Networks 290 (2026) 112840
+
+
+[21] P.P. Biswas, H.C. Tan, Q. Zhu, Y. Li, D. Mashima, B. Chen, A synthesized dataset        [22] C.-Y. Lin, A. Fundin, E. Westring, T. Gustafsson, S. Nadjm-Tehrani, RICSel21
+     for cybersecurity study of IEC 61850 based substation, in: 2019 IEEE Inter-                  data collection: Attacks in a virtual power network, in: 2021 IEEE Interna-
+     national Conference on Communications, Control, and Computing Technologies                   tional Conference on Communications, Control, and Computing Technologies for
+     for Smart Grids (SmartGridComm), 2019, pp. 1–7, http://dx.doi.org/10.1109/                   Smart Grids (SmartGridComm), 2021, pp. 201–206, http://dx.doi.org/10.1109/
+     SmartGridComm.2019.8909783.                                                                  SmartGridComm51999.2021.9632328.
+
+
+
+
+                                                                                        11
+

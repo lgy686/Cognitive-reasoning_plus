@@ -1,0 +1,1005 @@
+===== PDF PAGE 001 =====
+
+                                                       Aerospace Science and Technology 171 (2026) 111672
+
+
+                                                             Contents lists available at ScienceDirect
+
+
+                                                Aerospace Science and Technology
+                                                     journal homepage: www.elsevier.com/locate/aescte
+
+
+
+
+Cooperative encirclement hunting for space non-cooperative targets based
+on real-time reachable area prediction
+Hao Liang             , Zeyang Yin       ∗, Caisheng Wei              , Yongfang Xie             , Xiaofang Chen
+Central South University, China
+
+
+
+
+a r t i c l e           i n f o                      a b s t r a c t
+
+Chaoyong Li                                          This paper investigates the encirclement hunting problem of a non-cooperative target by multiple pursuit space-
+                                                     craft. An encirclement hunting strategy is proposed to capture the non-cooperative target based on predicting
+Keywords:
+                                                     its reachable area under maneuver uncertainty. First, a dynamic model of the non-cooperative target is devel-
+Non-cooperative target
+                                                     oped, in which the uncertainty in its maneuver is considered and modeled. Then, the reachable area of the
+Maneuver uncertainty
+Reachable area prediction                            non-cooperative target is predicted by analyzing the uncertainty propagation and computing the covariance ma-
+APF-SMC                                              trix of the target’s deviation based on the state transition tensor method. To continue, the dynamic encirclement
+                                                     conﬁguration of the multiple pursuit spacecraft is designed based on the virtual structure method. A hybrid
+                                                     control strategy combining artiﬁcial potential ﬁeld and sliding mode control (APF-SMC) is developed, ensuring
+                                                     the ﬂight safety of the pursuit spacecraft while eﬀectively executing the encirclement hunting tasks. Finally, the
+                                                     comparison experiment results show that the proposed method can acquire the same reachable area with only
+                                                     a single-round calculation as the Monte Carlo methods with 1500-round simulations, thereby reducing compu-
+                                                     tational costs and improving hunting eﬀectiveness. Meanwhile, the designed APF-SMC controller ensures fast
+                                                     convergence in ﬁnite time, enabling the multiple pursuit spacecraft to safely and rapidly form the encirclement
+                                                     conﬁguration.
+
+
+
+1. Introduction                                                                       developing methods for predicting the future trajectories of the non-
+                                                                                      cooperative target [13]. Cavalieri investigated a non-cooperative target
+    With the development of space technology, the number of spacecraft                interception problem based on second-order dynamics, treating miss-
+in orbit is rapidly increasing [1–3], especially in high-value orbital ar-            ing information as extended states. Through the design of an observer,
+eas such as low Earth orbit (LEO) and geostationary orbit (GEO) [4,5].                they estimated this information to predict the target’s future motion
+Among the large number of in-orbit spacecraft, non-cooperative space-                 states [14]. Vittaldev et al. proposed a combined approach of polyno-
+craft, for example, the space debris or failed spacecraft, may take un-               mial chaos expansion and Gaussian mixture model to solve uncertainty
+known maneuvers, posing a threat to our spacecraft’s safety and poten-                propagation equations in target dynamics with high-dimensional uncer-
+tially causing critical payload malfunctions or anomalies in orbital pa-              tainties, aiming to estimate the future orbital position of the spacecraft
+rameters [6–8]. Approaching and capturing the non-cooperative space-                  [15]. Besides employing polynomial ﬁtting methods to estimate the con-
+craft is important to mitigate the threats posed by the non-cooperative               trol inputs of a non-cooperative target, some scholars have integrated
+target. The traditional strategy drives a single spacecraft to capture                spacecraft orbital game theory with ﬁltering-based estimation to predict
+the target, while it sometimes struggles to eﬀectively track the non-                 the target’s behavior. For example, Li et al. [16] predicted the target’s
+cooperative target due to incomplete observation and signiﬁcant uncer-                optimal evasion strategy based on its current state estimation. Ref[17].
+tainty in target maneuvering information [9,10]. Therefore, cooperative               established a multi-strategy adaptive switching algorithm based on a
+encirclement hunting for the non-cooperative target by multiple pursuit               parallel Kalman ﬁlter approach. The method eﬀectively estimates in-
+spacecraft has become a crucial strategy [11].                                        formation about the target by incorporating a mode-matching smooth
+    In multi-spacecraft cooperative encirclement missions [12], it is cru-            variable sliding ﬁlter. The aforementioned methods can achieve trajec-
+cial to design an encirclement conﬁguration that accounts for the tar-                tory prediction for a non-cooperative target. However, the reachable
+get’s predicted trajectory, thereby ensuring successful interception of               position of a non-cooperative target is actually an area instead of a cer-
+the non-cooperative target. Therefore, several studies have focused on                tain trajectory due to the high maneuverability and uncertainty in the
+
+
+  ∗ Corresponding author.
+
+    E-mail address: yinzeyang@csu.edu.cn (Z. Yin).
+
+https://doi.org/10.1016/j.ast.2026.111672
+Received 21 August 2025; Received in revised form 18 December 2025; Accepted 8 January 2026
+Available online 11 January 2026
+1270-9638/© 2026 Elsevier Masson SAS. All rights are reserved, including those for text and data mining, AI training, and similar technologies.
+
+===== PDF PAGE 002 =====
+
+H. Liang, Z. Yin, C. Wei et al.                                                                                       Aerospace Science and Technology 171 (2026) 111672
+
+
+control inputs. Predicting only a single trajectory may lead to the failure        reachable area to determine the desired state of each spacecraft. Finally,
+of the cooperative encirclement mission.                                           the novel hybrid controller is implemented to drive the pursuit space-
+     In order to realize the cooperative encirclement, the reachable area          craft to their encirclement positions, thereby accomplishing the encir-
+of the target should be obtained. A similar concept in the previous stud-          clement hunting of the non-cooperative target. Compared with the exist-
+ies to the “reachable area” is the “reachable domain”, which means                 ing methods, the prominent contributions of the proposed encirclement
+the orbit domain that the target can reach in a long-term orbit period             hunting strategy are threefold:
+[18–20]. Ref[21]. deﬁned the spacecraft reachable domain, which refers
+to the set of all positions that a spacecraft can potentially reach with its         - First, for the non-cooperative target with maneuver uncertainty, a
+maneuverability. Based on this, Xue et al. [22] were the ﬁrst to apply                 novel reachable area prediction method based on STTM is proposed.
+the reachable domain theory to spacecraft tasks, focusing on the space-                Compared with the non-cooperative target capture method proposed
+craft reachable domain with a single ﬁxed assigned pulse. Furthermore,                 in Ref[31]., which has limited predictive capability, the proposed
+based on the assumption that the maximum maneuvering speed of the                      method can accurately and eﬃciently predict the reachable area in
+capture unit is known, Liu et al. [23] proposed a method to determine                  the future several seconds, making it more suitable for encirclement
+the capture region of space debris using the reachable domain analy-                   hunting missions.
+sis. Ref[24]. derived the analytical expression of the spacecraft reach-             - Second, a dynamic encirclement conﬁguration based on the virtual
+able domain based on the Clohessy-Wiltshire (CW) equation and suc-                     structure approach is proposed, which enables real-time adaptation
+cessfully applied it to space pursuit-evasion game tasks. To improve the               to the target’s reachable area. In contrast to the encirclement strat-
+tracking precision of spacecraft in monitoring a non-cooperative tar-                  egy based on Apollonius circles presented in Ref[32]., the proposed
+get, Ref[25]. proposed a reachable domain-based search strategy that                   method considers not only the instantaneous orbital position of the
+provides more reliable prediction information. It can be seen from the                 target, but also its future motion tendency and associated uncertainty
+above studies that a major advantage of reachable domain analysis is                   as reﬂected by the reachable area, which enhances performance and
+that the reachable domain reﬂects the maneuvering uncertainty of the                   robustness to the encirclement hunting of the maneuvering target.
+non-cooperative target through its variation in size and shape. Neverthe-            - Last, the dynamic encirclement conﬁguration has been realized by a
+less, it should be noted that the aforementioned works have some limita-               cooperative encirclement hunting control method based on the ar-
+tions: (i) Most existing reachable-domain analyses focus on oﬄine eval-                tiﬁcial potential ﬁeld (APF) and sliding mode control (SMC) tech-
+uation of long-term global reachability. However, real-time cooperative                niques. In contrast to Refs[33,34]. with asymptotic error conver-
+encirclement requires short-term predictive capability to cope with the                gence, a novel terminal sliding manifold is reconstructed, steering
+rapid maneuvers of non-cooperative targets. (ii) The uncertainty of the                the ﬁnite-time error convergence, which ensures the eﬀective and
+non-cooperative target analyzed in these studies primarily arises from                 safe encirclement hunting of the non-cooperative target.
+multi-source perturbations. However, the uncertainty associated with                   The remainder of this paper is organized as follows: Section 2
+the target’s control inputs is often neglected, leading to an underestima-         presents the dynamics model of the non-cooperative target. Section 3
+tion of the uncertainty of the non-cooperative target. (iii) Utilizing the         presents an analysis of the reachable area of the non-cooperative tar-
+linearized CW equation [26] guarantees high predictive accuracy when               get, upon which a dynamic encirclement conﬁguration for the pursuit
+the non-cooperative target performs circular Keplerian motion around               spacecraft is developed. The APF-SMC controller design and stability
+the Earth. Nevertheless, the approach is diﬃcult to apply to scenarios             analysis are given in Section 4. The simulation results are presented in
+where the non-cooperative target executes orbital maneuvers and es-                Section 5 to demonstrate the eﬀectiveness and advantages of the pro-
+capes along elliptical orbits [27].                                                posed method. Finally, Section 6 concludes the study.
+     The state transition tensor method (STTM) is an uncertainty propaga-
+tion method that maps initial-state uncertainty to its future distribution         2. Dynamics analysis of the non-cooperative target
+through nonlinear dynamics. It considers not only the temporal ampli-
+ﬁcation of initial errors but also the geometric evolution of uncertainty.         2.1. Coordinate system establishment
+In aerospace scenarios, Boone et al. [28] explored the application of
+the higher-order state transition tensor method in spacecraft trajectory               To predict the reachable area of the non-cooperative target, the mo-
+guidance. Their work aimed to derive multi-order tensor mappings that              tion states of the pursuit spacecraft and the target will be described
+describe the relationship between control inputs and state variations,             within the same coordinate system. Considering the applicability of
+thereby addressing the challenges of maneuver planning and control                 coordinate systems in diﬀerent orbits, a local-vertical local-horizontal
+accuracy in highly nonlinear orbital environments. Jin et al. [29] pro-            (LVLH) coordinate system of a virtual spacecraft is introduced. The vir-
+posed a nonlinear covariance analysis method based on the state transi-            tual spacecraft moves along a Keplerian orbit around Earth based on the
+tion tensor to model the propagation of uncertainties, including environ-          initial state of the non-cooperative target, as shown in Fig. 1.
+mental parameter variations, actuator errors, sensor noise, navigation                 It is noted that the coordinate system is centered at the virtual space-
+errors, and initial state dispersion in a closed-loop GN&C system. Dong            craft’s center of mass. The trajectory of the virtual spacecraft is assumed
+et al. [30] proposed the radial-tangential-directional state transition ten-       to coincide with that of the target in the absence of any control inputs ap-
+sor method to model the propagation of conﬁguration uncertainties in               plied to the target. Axis 𝑥 is aligned with the radial vector of the virtual
+spacecraft constellations, alleviating the geometric risks caused by or-           spacecraft, and axis 𝑧 is perpendicular to the orbital plane and points in
+bit insertion uncertainties in space-based gravitational-wave detectors.           the direction of the angular momentum vector, axis 𝑦 accomplishes the
+It is noteworthy that the unknown non-cooperative maneuver is also a               right-hand convention.
+kind of uncertainty. Therefore, it is possible to use the STTM method to
+analyze the reachable area of the target in the short-term time horizon.           2.2. Dynamics modeling of the pursuit spacecraft
+     To address the problem of encirclement hunting by multiple space-
+craft, this paper proposes a reachable area prediction method for a                   In the LVLH coordinate system of the virtual spacecraft, the relative
+non-cooperative target based on the STTM, together with a hybrid                   dynamics of the pursuit spacecraft can be expressed as:
+control method to realize eﬀective encirclement hunting of the tar-
+get and its reachable area. First, the predicted reachable area is con-
+                                                                                   𝑟̈ 𝑃𝑘 = 𝑓 (𝑟 𝑃𝑘 , 𝑟̇ 𝑃𝑘 ) + 𝑢 𝑃𝑘                                                 (1)
+structed through the STTM based on the orbital information of the non-
+cooperative target at the current time. Then, the encirclement conﬁg-              where 𝑟 𝑃𝑘 (𝑘 = 1, 2, 3, ⋯ , 𝑁) denotes the relative position of the 𝑘-th pur-
+uration of the pursuit spacecraft is dynamically adjusted based on the             suit spacecraft. 𝑢𝑃𝑘 is the vector of control inputs. 𝑥𝑃𝑘 = [𝑟𝑟𝑃𝑘 , 𝑟̇ 𝑃𝑘 ]T =
+
+                                                                               2
+
+===== PDF PAGE 003 =====
+
+H. Liang, Z. Yin, C. Wei et al.                                                                                          Aerospace Science and Technology 171 (2026) 111672
+
+
+                                                                                       maneuver input can be considered as a speciﬁc result of the random
+                                                                                       process in the short prediction time horizon.
+
+                                                                                       3. Reachable area prediction and encirclement conﬁguration
+                                                                                       design
+
+                                                                                       3.1. Reachable area prediction of non-cooperative target
+
+                                                                                           The orbit propagator is employed to preliminarily predict the non-
+                                                                                       cooperative target’s motion trend based on its current state, thereby en-
+                                                                                       hancing the accuracy of reachable area prediction. Further, the refer-
+                                                                                       ence trajectory 𝑥̄ 𝐸 = [̄𝑟 𝐸 , 𝑣̄ 𝐸 ]T of the target can be obtained from the
+                                                                                       predicted trajectory during the prediction time interval. Therefore, the
+                                                                                       linearized dynamics [37] of the non-cooperative target can be given as
+
+
+             Fig. 1. LVLH coordinate system of the virtual spacecraft.                 𝛿𝑥̇ 𝐸 = 𝐹 𝑥 𝛿𝑥 𝐸 + 𝐺𝜂                                                           (5)
+                                                                                       where 𝛿𝑥 𝐸 = 𝑥 𝐸 − 𝑥̄ 𝐸 is the true state deviation, while 𝑥 𝐸 = [𝑟 𝐸 , 𝑟̇ 𝐸   ]T =
+[𝑟 𝑃𝑘 , 𝑣 𝑃𝑘 ]T is deﬁned to represent the state of the 𝑘-th pursuit spacecraft.       [𝑟 𝐸 , 𝑣 𝐸 ]T denotes the true state of the non-cooperative target. 𝐹 𝑥 indi-
+In addition, the nonlinear dynamic function 𝑓 is explicitly formulated                 cates the partial derivative of the target dynamics (3) with respect to the
+                                                                                                                                                                   |
+[35,36] as:                                                                            state variable 𝑥 𝐸 along the reference trajectory (e.g., 𝐹 𝑥 = 𝜕𝑓 ∕𝜕𝑥 𝐸 | ).
+                                                                                                                                                                   |𝑥̄
+                                                                                            Since E(𝜂 ) = 0 3×1 and E(𝑥̄ 𝐸 ) = 0 6×1 , the true state 𝑥 𝐸 and true state
+                                       𝜇(‖𝑟 ‖+𝑥)
+                        ̈ + 2𝜃̇ 𝑦̇ + 𝜇 −                                               deviation 𝛿𝑥 𝐸 have zero means. Therefore, the covariance of the true
+              ⎡𝜃̇ 2 𝑥 + 𝜃𝑦            ‖𝑟 𝑡 ‖2
+                                                   𝑡
+                                                ‖𝑟 𝑐 ‖3
+                                                        ⎤
+              ⎢                               𝜇𝑦        ⎥                              state deviation of the non-cooperative target, 𝐶 𝐴 = E(𝛿𝑥 𝐸 𝛿𝑥 T𝐸 ), is ob-
+𝑓 (𝑟 , 𝑟̇ ) = ⎢         ̈    ̇ 2        ̇
+                      −𝜃𝑥 + 𝜃 𝑦 − 2𝜃 𝑥̇ − ‖𝑟 ‖3         ⎥                  (2)
+                                              𝑐                                        tained from the following covariance propagation equation:
+              ⎢                 − ‖𝑟𝜇𝑧‖3                ⎥
+              ⎣                     𝑐
+                                                        ⎦
+                      √
+where ‖𝑟 𝑐 ‖ = (‖𝑟 𝑡 ‖ + 𝑥) + 𝑦2 + 𝑧2 , ‖𝑟 𝑡 ‖ is the position vector of the
+                                    2                                                  𝐶̇ 𝐴 = 𝐹 𝑥𝐶 𝐴 + 𝐶 𝐴𝐹 T𝑥 + 𝐺̂𝑆 𝜂 𝐺̂ T                                            (6)
+virtual spacecraft in the ECI coordinate system, while 𝑟 = [𝑥, 𝑦, 𝑧]T de-              where 𝑆 𝜂 is the covariance matrix of the random variable, and the
+notes the relative position of the spacecraft in the LVLH coordinate sys-              weight matrix
+tem. 𝜇 symbolizes the gravitational constant of the Earth. 𝜃, 𝜃,  ̇ 𝜃̈ are the
+true anomaly, angular velocity, and angular acceleration of the virtual                       [           ]
+                                                                                                  0 3×3
+spacecraft, respectively.                                                              𝐺̂ =                                                                            (7)
+                                                                                                   𝐺
+
+2.3. Dynamics modeling of the non-cooperative target                                        The covariance matrix of the non-cooperative target within the pre-
+                                                                                       diction time interval can be obtained from Eq. (6), and the covariance
+    The control input of the non-cooperative target is inherently un-                  𝜎1 , 𝜎2 , 𝜎3 of the true state deviation on each of the three axes direc-
+known, distinguishing it from the pursuit spacecraft (1). Without loss                 tions of the coordinate system can be known. Therefore, the reachable
+of generality, the maneuver of the non-cooperative target is modeled as                area of the non-cooperative target can be represented as an ellipse at the
+a random process by introducing a random variable 𝜂 . Then the non-                    prediction time 𝑡𝑞 . The ellipse’s center is located at the reference trajec-
+cooperative target’s relative dynamics are modeled as:                                 tory [𝑥(𝑡
+                                                                                               ̄ 𝑞 ), 𝑦(𝑡    ̄ 𝑞 )]T , with semi-axes lengths (3𝜎1 + 𝑑), (3𝜎2 + 𝑑), and
+                                                                                                      ̄ 𝑞 ), 𝑧(𝑡
+                                                                                       (3𝜎3 + 𝑑), where 𝑑 is the maximum radius of the target.
+                                                                                            Based on the aforementioned analysis, the reachable area of the non-
+𝑟̈ 𝐸 = 𝑓 (𝑟 𝐸 , 𝑟̇ 𝐸 ) + 𝐺𝜂                                                 (3)        cooperative target, within the prediction time domain 𝑡 ∈ [𝑡𝑝 , 𝑡𝑝 + 𝑇 Δ𝑡],
+where 𝑟 𝐸 is the relative position of the non-cooperative target. 𝐺 ∈ ℝ3×3             can be deﬁned by the target state at the current moment and the ellip-
+is the weight matrix of the uncertainty factors. The random variable                   soidal area at time (𝑡𝑝 + 𝑇 Δ𝑡). With the prediction time step Δ𝑡 ﬁxed,
+𝜂 ∼  (0 3×1 , 𝜎 2𝜂 ) has Gaussian noise properties                                    Fig. 2 illustrates the variation of the reachable area with the num-
+                                                                                       ber of prediction steps 𝑇 . Constructing the reachable area of the non-
+                                                                                       cooperative target enables more accurate prediction of its future motion
+⎧E(𝜂 (𝑡)) = 0
+⎪                                                                                      range, providing crucial information for subsequent spacecraft hunting
+⎨ (          ) 2𝜎 𝜂 ⊙ 𝜎 𝜂                                                   (4)        operations.
+⎪E 𝜂 ⊙ 𝜂 (𝑡) =            δ(𝑡 − 𝑡′ )
+⎩                  𝜏                                                                        When implementing the reachable area prediction method, the
+                                                                                       length of the prediction horizon should be considered relative to the re-
+where 𝜎 𝜂 and 𝜏 are the standard deviation and time constant of the
+                                                                                       quirements of the speciﬁc mission scenario (including, but not limited
+uncertainty factors, respectively. δ(⋅) is the Kronecker function. Here, the
+                                                                                       to, the non-cooperative target’s orbital parameters and maneuverabil-
+upper bound of the maneuvering uncertainty (3𝜎) is set as the control
+                                                                                       ity). It would be better to carry out the simulation to select the pre-
+limit, that is, the control saturation value of the target. At each time step,
+                                                                                       diction horizon, to ensure rapid computation and timely updates of the
+the target can impose any control input within its control limit, and the
+                                                                                       target’s predicted positions, enabling the pursuit spacecraft to maintain
+orbital position will be updated based on the dynamics in Eq. (3).
+                                                                                       eﬀective encirclement conﬁguration.
+Remark 1. In this work, the maneuver of the non-cooperative target is
+modeled as a random process, wherein the upper bound of the maneu-                     3.2. Design and analysis of a dynamic encirclement conﬁguration
+vering uncertainty (3𝜎) is set as the control limit. Actually, the model
+is a typical representative of most maneuvering scenarios. Though in                      During the encirclement process, the non-cooperative target may
+complex situations, such as when the target imposes the maximum ma-                    adopt various maneuvering strategies to evade surveillance and inter-
+neuver or a strongly time-varying maneuver, the motion of the target                   ception, further increasing the diﬃculty of hunting. To address this, the
+will be complex. However, no matter how the target maneuvers, the                      motion characteristics of the non-cooperative target need to be consid-
+maneuver input must be within the control limit. As a result, the actual               ered in the design of the pursuit spacecraft conﬁguration.
+
+                                                                                   3
+
+===== PDF PAGE 004 =====
+
+H. Liang, Z. Yin, C. Wei et al.                                                                                                  Aerospace Science and Technology 171 (2026) 111672
+
+
+
+
+                                                                                                          ∑
+                                                                                                          𝑁 ∑
+                                                                                                            𝑁
+                                                                                       minimize 𝐽 =                    𝑎𝑘𝑚 𝑏𝑘𝑚
+                                                                                                          𝑘=1 𝑚=1
+
+                                                                                                 ⎧∑ 𝑁
+                                                                                                 ⎪     𝑏𝑘𝑚 = 1
+                                                                                                 ⎪ 𝑘=1                                                                         (9)
+                                                                                                 ⎪ 𝑁
+                                                                                       subject to⎨ ∑
+                                                                                                 ⎪     𝑏𝑘𝑚 = 1
+                                                                                                 ⎪ 𝑚=1
+                                                                                                 ⎪
+                                                                                                 ⎩𝑏𝑘𝑚 = 0 or 1
+
+                                                                                       where 𝑎𝑘𝑚 denotes the elements of the beneﬁt matrix, it denotes the
+                                                                                       relative distance between the 𝑘-th pursuit spacecraft and the 𝑚-th encir-
+                                                                                       clement position. 𝑏𝑘𝑚 = 1 represents the assignment of the 𝑚-th position
+Fig. 2. Schematic diagram of the reachable area of the non-cooperative target.         to the 𝑘-th pursuit spacecraft. Furthermore, the Hungarian method can
+                                                                                       be introduced to solve the optimal assignment problem [38,39].
+
+                                                                                       Remark 2. It is noteworthy that the optimal assignment of conﬁgu-
+    Based on the aforementioned analysis, the reachable area reﬂects                   ration points is not the main focus of this paper. Therefore, we use a
+the motion characteristics of the non-cooperative target in real time.                 simple Hungarian algorithm to determine the optimal pairing between
+Therefore, the encirclement conﬁguration of the pursuit spacecraft is                  pursuers and encirclement positions. The optimal assignment of conﬁg-
+designed using the virtual structure method, with the reachable area                   uration points is an interesting problem that can be further studied.
+serving as the center, to improve the hunting success rate. By analyzing
+the reachable area based on geometric coverage, one can determine that
+                                                                                       3.3. The artiﬁcial potential function construction
+completing the eﬀective encirclement requires at least 4 pursuit space-
+craft to form a tetrahedron. Increasing the number of pursuit spacecraft
+                                                                                           To avoid collisions between the pursuit spacecraft and the non-
+𝑁 will enhance the encirclement performance. In this work, we present
+                                                                                       cooperative target during the encirclement process, the APF method is
+the design method for the encirclement conﬁguration when the number
+                                                                                       introduced to prevent entry into the target’s reachable area. This strat-
+of pursuit spacecraft 𝑁 = 6, as shown in Fig. 3 (The position of the sixth
+                                                                                       egy is widely adopted in spacecraft cluster path planning and control
+pursuit spacecraft is opposite to that of the ﬁfth spacecraft and is not
+                                                                                       [40–42]. It combines attractive potentials to drive convergence with re-
+marked in the ﬁgure). The encirclement conﬁguration design with the
+                                                                                       pulsive potentials to ensure collision avoidance and safe separation. A
+other number of pursuit spacecraft can also beneﬁt from this work.
+                                                                                       quadratic function is used for the attractive potential, which guarantees
+    An auxiliary coordinate system 𝑂2 𝑥𝑟 𝑦𝑟 𝑧𝑟 is introduced to facilitate
+                                                                                       that the pursuit spacecraft reaches the desired position.
+the description of the desired conﬁguration positions of the pursuit
+spacecraft. In this system, axis 𝑥𝑟 is directed from the center of the spher-
+                                                                                                    (            )T
+ical area 𝑂1 to the center of the ellipsoidal area 𝑂2 . Axis 𝑦𝑟 is deﬁned as                      1
+                                                                                       𝜙𝑎,𝑘 =        𝑟𝑃𝑘 − 𝑟𝑑𝑃      𝑀 (𝑟𝑟𝑃𝑘 − 𝑟𝑑𝑃 )                                          (10)
+a unit vector perpendicular to 𝑥𝑟 within the horizontal plane, and axis                           2            𝑘                 𝑘
+
+𝑧𝑟 is determined according to the right-hand convention.                               where 𝑟 𝑑𝑃 is the desired position of the 𝑘-th pursuit spacecraft, and 𝑀
+                                                                                                 𝑘
+    As shown in Fig. 3, the desired encirclement positions of the six pur-             is a positive semi-deﬁnite matrix.
+suit spacecraft can be calculated by Eq. (8) according to the encirclement                 To ensure the safety of the pursuit spacecraft, the repulsive potential
+conﬁguration.                                                                          is always enormous when approaching obstacles, and it is very small or
+                                                                                       close to zero when moving away from obstacles. Therefore, a Gaussian
+                                                                                       function is used for the repulsive potential as follows
+⎧𝑃 1 = 𝑟 𝑂1 − 𝑘𝑐1 𝑑 ⋅ 𝑒 1
+⎪                                                                                                         [                                ]
+⎪𝑃 2 = 𝑟 𝑂2 + 𝑘𝑐2 𝑑max ⋅ 𝑒 1                                                                      1         (𝑟 𝑃 − 𝑟 𝑖 )T𝑁 𝑖 (𝑟 𝑃𝑘 − 𝑟 𝑖 )
+⎪                                                                                      𝜙𝑟𝑖 ,𝑘 =     𝜓𝑖 exp − 𝑘                                                               (11)
+                                                                                                  2                      𝜔𝑖
+⎪𝑃 3 = 𝑟 𝑂2 + 𝑘𝑐2 𝑑max ⋅ 𝑒 2
+⎨                                                                           (8)
+⎪𝑃 4 = 𝑟 𝑂2 − 𝑘𝑐2 𝑑max ⋅ 𝑒 2                                                           where 𝑟 𝑖 is the position on the 𝑖-th obstacle surface nearest to the
+⎪                                                                                      spacecraft, and the obstacles include the reachable area of the non-
+⎪𝑃 5 = 𝑟 𝑂2 + 𝑘𝑐2 𝑑max ⋅ 𝑒 3
+⎪                                                                                      cooperative target (composed of the spherical area, ellipsoidal area, and
+⎩𝑃 6 = 𝑟 𝑂 − 𝑘𝑐2 𝑑max ⋅ 𝑒 3                                                            the region connecting the two areas), as well as other pursuit spacecraft.
+          2
+                                                                                       The parameters 𝜓𝑖 and 𝜔𝑖 determine the overall height and width of the
+                                                                                       repulsive potential. The matrix 𝑁 𝑖 is a positive deﬁnite matrix whose
+where 𝑃 𝑚 (𝑚 = 1, 2, ⋯ , 6) denote the relative positions in the LVLH co-
+                                                                                       entries determine the oblateness and orientation of the Gaussian func-
+ordinate system that form the desired conﬁguration. 𝑟 𝑂1 , 𝑟 𝑂2 are the cen-
+                                                                                       tion.
+ter position of the spherical area and the ellipsoidal area in the virtual
+                                                                                           The mixing potential ﬁeld 𝜙𝑘 of the 𝑘-th pursuit spacecraft is ob-
+spacecraft LVLH coordinate system. 𝑘𝑐1 and 𝑘𝑐2 are the gains of the con-
+                                                                                       tained according to Eqs. (10) and (11).
+ﬁguration, which are used to adjust its size and can be customized ac-
+cording to mission requirements. 𝑑max is the maximum radius of the
+ellipsoidal area. 𝑒 1 , 𝑒 2 and 𝑒 3 are the directional vectors of the auxiliary                       ∑
+                                                                                                       𝑁+2
+
+coordinate axes in the LVLH coordinate system, respectively.                           𝜙𝑘 = 𝜙𝑎,𝑘 +            𝜙𝑟𝑖 ,𝑘                                                         (12)
+                                                                                                        𝑖=1
+    In the mission, the pursuit spacecraft are always required to reach
+their desired positions as simultaneously as possible to reduce the re-                    However, the pursuit spacecraft may oscillate near the desired posi-
+action time of the non-cooperative target. Therefore, the optimal as-                  tion due to the Gaussian function is always positive. To solve this prob-
+signment problem for the encirclement positions can be formulated as                   lem, the repulsive potential is innovative modiﬁed and the mixing po-
+follows:                                                                               tential ﬁeld is rewritten as follows
+
+                                                                                   4
+
+===== PDF PAGE 005 =====
+
+H. Liang, Z. Yin, C. Wei et al.                                                                                                         Aerospace Science and Technology 171 (2026) 111672
+
+
+
+
+                                                                       Fig. 3. Schematic diagram of the encirclement conﬁguration.
+
+
+
+
+                    ∑
+                    𝑁+2
+𝜙𝑘 = 𝜙𝑎,𝑘 +                𝜙𝑟𝑖 ,𝑘
+                     𝑖=1
+        1                                  1
+    =     (𝑟 − 𝑟 𝑑𝑃 )T𝑀 (𝑟 𝑃𝑘 − 𝑟 𝑑𝑃 ) + (𝑟 𝑃𝑘 − 𝑟 𝑑𝑃 )T𝑄 (𝑟 𝑃𝑘 − 𝑟 𝑑𝑃 ) ⋅                   (13)
+        2 𝑃𝑘       𝑘                𝑘      2            𝑘             𝑘
+                    [                                 ]
+         ∑
+        𝑁+2                        T
+                       (𝑟 𝑃 − 𝑟 𝑖 ) 𝑁 𝑖 (𝑟 𝑃𝑘 − 𝑟 𝑖 )
+             𝜓𝑖 exp − 𝑘
+         𝑖=1
+                                    𝜔𝑖
+
+where 𝑄 is a positive deﬁnite matrix.
+
+3.4. Determining the nearest point between the reachable area and the
+pursuit spacecraft
+
+    For eﬀective collision avoidance via the APF method, it is necessary
+to calculate the nearest point 𝑟 𝑖 on the surface of the reachable area rel-
+                                                                                                                           Fig. 4. Diagram of the ellipsoidal area.
+ative to the pursuit spacecraft. Correspondingly, the reachable area is
+divided into a spherical area, an ellipsoidal area, and an intermediate
+region connecting them (hereinafter referred to as the connecting area).                                where Θ is a suﬃciently large value, which acts as a penalty to enforce
+It is easy to prove that the nearest points from the pursuit spacecraft                                 that the iterated point satisﬁes the geometric relationship in Eq. (14). In
+to the spherical and connecting area can be quickly obtained through                                    addition, 𝑟 𝑃𝑘 ,𝜁 = 𝑟 𝑃𝑘 − 𝑟 𝑂2 is relative position of the 𝑘-th pursuit space-
+a geometric method. However, the nearest point on the ellipsoidal area                                  craft in the coordinate system 𝑂2 𝑥𝜁 𝑦𝜁 𝑧𝜁 .
+cannot be expressed in an analytical solution, although it can be geo-                                     The gradient and Hessian matrix of the unconstrained optimization
+metrically formulated. Therefore, Newton’s method is employed to solve                                  problem presented in Eq. (15) can be easily computed, which makes it
+the nearest-point problem between the ellipsoidal surface and the pur-                                  possible to employ the eﬃcient Newton’s method for iterative solving
+suit spacecraft.                                                                                        [43]. The detailed solution steps are as follows:
+    To simplify the calculation, a coordinate system 𝑂2 𝑥𝜁 𝑦𝜁 𝑧𝜁 is estab-
+lished with the center of the ellipsoidal area as the origin, which can be
+                                                                                                        Algorithm 1 Newton’s method.
+obtained by translating the virtual spacecraft LVLH coordinate system,
+as shown in Fig. 4.                                                                                     Require: Initial guess 𝑟 guess and error tolerance 𝑒𝜖 .
+    In the coordinate system 𝑂2 𝑥𝜁 𝑦𝜁 𝑧𝜁 , the points on the ellipsoidal area                           Ensure: the nearest point on the ellipsoidal area to the pursuit space-
+satisfy the following geometric relationship.                                                               craft 𝑟 ∗ellip
+                                                                                                         1: 𝑟 step−1 = 𝑟 guess ,
+                                                                                                         2: 𝑟 step = 𝑟 step−1 − [∇2 𝐿1 ]−1 ⋅ ∇𝐿1 ;
+    𝑥2ellip                𝑦2ellip              𝑧2ellip
+                                                                                                         3: while ‖∇𝐿1 ‖ ≥ 𝑒𝜖 do
+                   +                     +                 =1                                (14)
+(3𝜎1 + 𝑑)2             (3𝜎2 + 𝑑)2            (3𝜎3 + 𝑑)2                                                  4:        Γ = −[∇2 𝐿1 ]−1 ⋅ ∇𝐿1 ;
+                                                                                                         5:        𝑟 step = 𝑟 step−1 + Γ ;
+where 𝑟 ellip = [𝑥ellip , 𝑦ellip , 𝑧ellip ]T denotes position of a point on the ellip-
+                                                                                                         6:        Update iteration step;
+soidal area. Furthermore, an unconstrained optimization problem can
+                                                                                                         7: end while
+be formulated using the penalty method, which allows for determining
+                                                                                                         8: 𝑟 ∗ellip = 𝑟 step + 𝑟 𝑂2 .
+the point on the ellipsoidal area that is nearest to the pursuit spacecraft.
+  𝐿1 (𝑥ellip , 𝑦ellip , 𝑧ellip , Θ) = ‖𝑟 ellip − 𝑟 𝑃𝑘 ,𝜁 ‖2
+              (                                                             )                              Moreover, the initial guess is selected as the intersection of the line
+                    𝑥2ellip               𝑦2ellip           𝑧2ellip
+     +Θ                             +                 +                −1                    (15)       connecting the pursuit spacecraft’s position and the coordinate origin
+                  (3𝜎1 + 𝑑)2            (3𝜎2 + 𝑑)2        (3𝜎3 + 𝑑)2                                    with the ellipsoid area, as shown in Fig. 4.
+
+                                                                                                    5
+
+===== PDF PAGE 006 =====
+
+H. Liang, Z. Yin, C. Wei et al.                                                                                                                                   Aerospace Science and Technology 171 (2026) 111672
+
+
+
+
+                                                                                       Fig. 5. Flowchart of the proposed method.
+
+
+4. Design of the cooperative encirclement hunting controller
+                                                                                                                          𝑢 𝑃𝑘 ≜ 𝑢 𝑒𝑞,𝑘 + 𝑢 𝑛,𝑘                                                               (19)
+    The previously presented APF method eﬀectively ensures the ﬂight
+safety of the pursuit spacecraft. Nevertheless, it lacks consideration of                                                 with
+the spacecraft’s ﬂight dynamics, limiting its direct use in spacecraft
+ﬂight control [44–47]. Motivated by Refs[48,49]. for single spacecraft                                                    ⎧                                      (         𝑞         𝑞    ) 𝜕∇ 𝜙
+                                                                                                                                                                                       −1      𝑟 𝑘
+                                                                                                                          ⎪𝑢 𝑒𝑞,𝑘 = −𝑓 (𝑟 𝑃𝑘 , 𝑟̇ 𝑃𝑘 ) + 𝑟̈ 𝑃𝑘 − 𝛼𝐼 3×1 + 𝛽 |∇𝑟 𝜙𝑘 | 𝑝
+                                                                                                                                                            𝑑
+control, a cooperative encirclement hunting controller is proposed in                                                                                                                      ⊙
+                                                                                                                          ⎨                                                𝑝                  𝜕𝑡              (20)
+this section to realize the designed dynamic encirclement conﬁguration.                                                   ⎪ 𝑢 = −𝜌 ⋅ 𝑠𝑖𝑔(𝑆 )𝛾 − 𝜆𝑆
+                                                                                                                          ⎩ 𝑛,𝑘                    𝑘           𝑘
+
+4.1. Design of non-singular sliding mode surface                                                                          where 0 < 𝛾 < 1, 𝜌 and 𝜆 are the positive deﬁnite matrices. The sym-
+                                                                                                                          bol ⊙ denotes the Hadamard product, which refers to the element-wise
+     In this subsection, a nonlinear sliding mode surface is designed by                                                  multiplication of vectors. 𝜕∇𝑟 𝜙𝑘 ∕𝜕𝑡 is the partial derivative of ∇𝑟 𝜙𝑘 with
+integrating non-singular terminal sliding mode control (NTSMC) with                                                       respect to time 𝑡.
+the APF method to enable obstacle avoidance in spacecraft ﬂight [44,
+48]. Further, the state error of the pursuit spacecraft is deﬁned by 𝑒 𝑃𝑘 =
+                                                                                                                          𝜕∇𝑟 𝜙𝑘                                      ∑
+                                                                                                                                                                      𝑁+2
+𝑟 𝑃𝑘 − 𝑟 𝑑𝑃 , and the derivative of 𝑒 𝑃𝑘 is denoted as 𝑒̇ 𝑃𝑘 = 𝑟̇ 𝑃𝑘 − 𝑟̇ 𝑑𝑃 . Thus,                                             = ∇𝑟𝑟 𝜙𝑘 ⋅ 𝑟̇ 𝑃𝑘 + ∇𝑟𝑟𝑑 𝜙𝑘 ⋅ 𝑟̇ 𝑑𝑃 +     ∇𝑟𝑟𝑖 𝜙𝑘 ⋅ 𝑟̇ 𝑖                      (21)
+           𝑘                                                                𝑘                                               𝜕𝑡                                     𝑘
+                                                                                                                                                                      𝑖=1
+the nonlinear terminal sliding mode can be written as
+                                                                                                                          where ∇𝑟𝑟 𝜙𝑘 , ∇𝑟𝑟𝑑 𝜙𝑘 and ∇𝑟𝑟𝑖 𝜙𝑘 are the second-order partial derivative
+                                                   𝑞
+                                                                                                                          of 𝜙𝑘 .
+𝑆 𝑘 = 𝑒̇ 𝑃𝑘 + 𝛼∇𝑟 𝜙𝑘 + 𝛽 ⋅ 𝑠𝑖𝑔(∇𝑟 𝜙𝑘              )𝑝                                                        (16)
+                                                                                                                              It should be noted that a singularity will occur when ∇𝑟 𝜙𝑘 = 0, due to
+where 𝛼 and 𝛽 are the positive gains. 𝑞, 𝑝 > 0 are positive odd and 𝑞 <                                                   the condition 𝑞𝑝 − 1 < 0 in the controller (20). To avoid the singularity
+𝑝 < 2𝑞. The function 𝑠𝑖𝑔(⋅) is deﬁned as follows                                                                                                                                      𝑞
+                                                                                                                          problem, the partial derivative of 𝑠𝑖𝑔(∇𝑟 𝜙𝑘 ) 𝑝 with respect to time is
+               [                                                                  ]T                                      modiﬁed as follows:
+                             𝑞                                   𝑞
+            𝑞
+                |          |                        |          |
+𝑠𝑖𝑔(∇𝑟 𝜙𝑘 ) 𝑝 = |∇𝑟 𝜙𝑘 (1) | 𝑝 sgn(∇𝑟 𝜙𝑘 (1) ), ⋯ , |∇𝑟 𝜙𝑘 (3) | 𝑝 sgn(∇𝑟 𝜙𝑘 (3) )
+                |          |                        |          |                                                                          ⎧𝑞
+                                                                                                                                       𝑞             𝑞
+                                                                                                                                                       −1 𝜕∇𝑟 𝜙𝑘
+                                                                                                            (17)          𝜕𝑠𝑖𝑔(∇𝑟 𝜙𝑘 ) 𝑝  ⎪ |∇𝑟 𝜙𝑘 | 𝑝 ⊙                            ∇𝑟 𝜙𝑘 ≠ 0
+                                                                                                                                         =⎨ 𝑝               𝜕𝑡                                                (22)
+                                                                                                                               𝜕𝑡         ⎪0
+where sgn(⋅) denotes the sign function. ∇ is the gradient operator, and                                                                                                             ∇𝑟 𝜙𝑘 = 0
+                                                                                                                                          ⎩
+∇𝑟 𝜙𝑘 is the gradient of 𝜙𝑘 with respect to the pursuit spacecraft position
+vector 𝑟 𝑃𝑘 . The expression is given as                                                                                      Based on the theoretical analysis above, the implementation process
+                                                                                                                          of the proposed algorithm is described as show in Fig. 5.
+
+                     ∑
+                    𝑁+2                                                                                                   Remark 3. In controller (19)-(20), the sign function sgn(⋅) may cause
+∇𝑟 𝜙𝑘 = ∇𝑟 𝜙𝑎,𝑘 +          ∇𝑟 𝜙𝑟𝑖 ,𝑘                                                                                      chattering. To avoid this problem, the hyperbolic tangent function
+                     𝑖=1
+                                                                [                                     ]                   tanh(⋅) is used instead of the sign function in the practical controller
+                                                  ∑
+                                                  𝑁+2               (𝑟 𝑃𝑘 − 𝑟 𝑖 )T𝑁 𝑖 (𝑟 𝑃𝑘 − 𝑟 𝑖 )
+      = 𝑀 (𝑟 𝑝𝑘 − 𝑟 𝑑𝑝 ) + 𝑄 (𝑟 𝑝𝑘 − 𝑟 𝑑𝑝 ) ⋅           𝜓𝑖 exp −                                                          implementation.
+                       𝑘                    𝑘
+                                                  𝑖=1
+                                                                                  𝜔𝑖
+                                                          [                                       ]                       Theorem 1. Under the action of the controller (19), the auxiliary state
+                                            ∑ 𝜓𝑖
+                                            𝑁+2                 (𝑟 𝑃𝑘 − 𝑟 𝑖 )T𝑁 𝑖 (𝑟 𝑃𝑘 − 𝑟 𝑖 )                           (16) and the system error are asymptotically stable.
+      − (𝑟 𝑝𝑘 − 𝑟 𝑑𝑝 )T𝑄 (𝑟 𝑝𝑘 − 𝑟 𝑑𝑝 ) ⋅               exp −                                     𝑁 𝑖 (𝑟 𝑝𝑘 − 𝑟 𝑖 )
+                    𝑘                𝑘
+                                            𝑖=1
+                                                  𝜔𝑖                         𝜔𝑖
+                                                                                                                          Proof. According to Eqs. (16), (21) and (22), the derivative of the slid-
+                                                                                                             (18)
+                                                                                                                          ing mode surface 𝑆 𝑘 can be expressed as:
+4.2. APF-SMC design                                                                                                                                                       𝑞
+                                                                                                                                          𝜕∇ 𝜙     𝜕𝑠𝑖𝑔(∇𝑟 𝜙𝑘 ) 𝑝
+                                                                                                                          𝑆̇ 𝑘 = 𝑒̈ 𝑃𝑘 + 𝛼 𝑟 𝑘 + 𝛽
+    In this subsection, a novel controller is proposed to guide the pursuit                                                                 𝜕𝑡          𝜕𝑡
+                                                                                                                                                                                𝑞
+spacecraft in achieving obstacle avoidance and reaching the desired po-
+                                                                                                                                                 𝜕∇ 𝜙     𝜕𝑠𝑖𝑔(∇𝑟 𝜙𝑘 )          𝑝
+sition. A detailed system stability analysis will also be performed based                                                     = 𝑟̈ 𝑃𝑘 − 𝑟̈ 𝑑𝑃 + 𝛼 𝑟 𝑘 + 𝛽                                                     (23)
+                                                                                                                                             𝑘     𝜕𝑡          𝜕𝑡
+on it.                                                                                                                                                                                        𝑞
+    Combining Eqs. (1) and (16), the controller for the pursuit spacecraft                                                                                             𝜕∇𝑟 𝜙𝑘    𝜕𝑠𝑖𝑔(∇𝑟 𝜙𝑘 ) 𝑝
+                                                                                                                              = 𝑓 (𝑟 𝑃𝑘 , 𝑟̇ 𝑃𝑘 ) + 𝑢 𝑃𝑘 − 𝑟̈ 𝑑𝑃 + 𝛼          +𝛽
+is designed as follows:                                                                                                                                      𝑘           𝜕𝑡           𝜕𝑡
+
+                                                                                                                      6
+
+===== PDF PAGE 007 =====
+
+H. Liang, Z. Yin, C. Wei et al.                                                                                                                  Aerospace Science and Technology 171 (2026) 111672
+
+
+      Further, the Lyapunov function is designed as follows:
+                                                                                              𝑉̇ 𝑘 ≤ −𝜆min (𝜌 )‖𝑆 𝑘 ‖𝛾+1 − 𝜆min (𝜆 )‖𝑆 𝑘 ‖2
+    1                                                                                                                                                                                        (32)
+𝑉𝑘 = 𝑆 T𝑘 𝑆 𝑘                                                                    (24)                                          𝛾+1
+    2
+                                                                      ∎                              ≤ −𝜆min (𝜌 )𝑉𝑘 2 − 2𝜆min (𝜆𝜆 )𝑉𝑘
+      Combining the controller (20) and Eq. (23), it can be obtained that                     It can be concluded that the auxiliary state 𝑆 𝑘 can converge to 𝑆 𝑘 = 0
+                                                                                              in ﬁnite time based on Lemma 1.
+𝑉̇ 𝑘 = 𝑆 T𝑘 𝑆̇ 𝑘                                                                                  In the second step, when 𝑆 𝑘 = 0, it follows from Eq. (16) that:
+       𝑆 T𝑘 (𝜌𝜌 ⋅ 𝑠𝑖𝑔(𝑆
+    = −𝑆              𝑆 𝑘 )𝛾 + 𝜆𝑆 𝑘 )                                            (25)                                                            𝑞
+                                                                                              𝑒̇ 𝑃𝑘 = −𝛼∇𝑟 𝜙𝑘 − 𝛽 ⋅ 𝑠𝑖𝑔(∇𝑟 𝜙𝑘 ) 𝑝                                                            (33)
+    ≤ −𝜆min (𝜌 )‖𝑆 𝑘 ‖𝛾+1 − 𝜆min (𝜆 )‖𝑆 𝑘 ‖2
+                                                                                                 Without loss of generality. It is assumed that the positive deﬁnite
+where the notation 𝜆min (⋅) denotes the minimum eigenvalue of the ma-
+                                                                                              matrices 𝑀 and 𝑄 are diagonal matrices, with the diagonal elements
+trix. The ‖𝑆 𝑘 ‖ is the Euclidean norm (or 2-norm) of the vector 𝑆 𝑘 .
+                                                                                              denoted by 𝑚(𝑐) and 𝑞 (𝑐) (𝑐 = 1, 2, 3), respectively. In this case, each ele-
+    In order to satisfy the Barbalat’s Lemma’s demand, let 𝜉(𝑡) =
+                                                                                              ment in Eq. (18) can be expressed as:
+𝜆min (𝜌 )‖𝑆 𝑘 ‖𝛾+1 + 𝜆min (𝜆 )‖𝑆 𝑘 ‖2 > 0, and then integrating both sides of
+Eq. (25), the expression is obtained as
+                                                                                                                                     ( )2 (𝑐) (𝑐)
+                                                                                              ∇𝑟 𝜙(𝑐)
+                                                                                                  𝑘
+                                                                                                      = 𝑚(𝑐) 𝑒(𝑐)
+                                                                                                              𝑃
+                                                                                                                  + 𝑞 (𝑐) 𝑒(𝑐)
+                                                                                                                           𝑃
+                                                                                                                               Λ(𝑐)
+                                                                                                                                1
+                                                                                                                                    − 𝑒(𝑐)
+                                                                                                                                       𝑃
+                                                                                                                                           𝑞 Λ2
+                                                                                                                           𝑘                 𝑘           𝑘
+                          𝑡                                                                                             ( )2 (𝑐)                                                             (34)
+𝑉𝑘 (𝑡) ≤ 𝑉𝑘 (0) −             𝜉(𝜏)d𝜏                                             (26)                    = 𝑚̂ (𝑐) 𝑒(𝑐) − 𝑒(𝑐) 𝑞̂
+                     ∫0                                                                                            𝑃      𝑃𝑘         𝑘
+
+
+It can be further derived that                                                                where 𝑚̂ (𝑐) = 𝑚(𝑐) + 𝑞 (𝑐) Λ(𝑐)
+                                                                                                                           1
+                                                                                                                               , 𝑞̂(𝑐) = 𝑞 (𝑐) Λ(𝑐)
+                                                                                                                                                2
+                                                                                                                                                    , and
+
+                          𝑡                   𝑡
+                                                                                              ⎧       ∑
+                                                                                                      𝑁+2         ⎡ (𝑟 (𝑐) − 𝑟 𝑑(𝑐) T (𝑐) (𝑐)    𝑑(𝑐) ⎤
+𝑉𝑘 (0) ≥ 𝑉𝑘 (𝑡) +             𝜉(𝜏)d𝜏 ≥            𝜉(𝜏)d𝜏                         (27)         ⎪Λ(𝑐) =                  𝑃𝑘      𝑖 ) 𝑁 𝑖 (𝑟 𝑃𝑘 − 𝑟 𝑖 )
+                     ∫0                  ∫0                                                               𝜓   exp ⎢ −                                 ⎥
+                                                                                              ⎪ 1          𝑖
+                                                                                                                  ⎢                   𝜔𝑖              ⎥
+   Taking the limit of both sides of Eq. (26) as 𝑡 → ∞, the following is                      ⎪       𝑖=1         ⎣                                   ⎦
+                                                                                              ⎨
+obtained:                                                                                     ⎪       ∑ 𝜓𝑖
+                                                                                                      𝑁+2          ⎡   𝑟 (𝑐)
+                                                                                                                              𝑟 𝑑(𝑐) T (𝑐) (𝑐)
+                                                                                                                                      𝑁   𝑟
+                                                                                                                      (𝑟 𝑃 − 𝑖 ) 𝑖 (𝑟 𝑃 − 𝑖 )   𝑟 𝑑(𝑐) ⎤
+                                                                                              ⎪Λ(𝑐) =          exp ⎢− 𝑘                      𝑘         ⎥ ⋅ 𝑁 (𝑐) (𝑟 (𝑐) − 𝑟 (𝑐) )
+                                                                                              ⎪ 2         𝜔        ⎢                  𝜔𝑖               ⎥     𝑖      𝑝𝑘      𝑖
+          𝑡                                                                                   ⎩       𝑖=1   𝑖
+                                                                                                                   ⎣                                   ⎦
+lim           𝜉(𝜏)d𝜏 ≤ 𝑉𝑘 (0) < ∞                                                (28)                                                                                                        (35)
+𝑡→∞ ∫0
+
+furthermore, based on the Barbalat’s Lemma, it can be concluded that                                 Therefore, each element in Eq. (33) can be expressed as:
+
+                                                                                                          (             ( (𝑐) )2 (𝑐) )           (             ( (𝑐) )2 (𝑐) ) 𝑝
+                                                                                                                                                                              𝑞
+
+𝜉(𝑡) = 𝜆min (𝜌 )‖𝑆 𝑘 ‖𝛾+1 + 𝜆min (𝜆 )‖𝑆 𝑘 ‖2 → 0                                 (29)         𝑒̇ (𝑐)
+                                                                                                 𝑃
+                                                                                                     = −𝛼   𝑚
+                                                                                                            ̂ (𝑐) (𝑐)
+                                                                                                                 𝑒𝑃
+                                                                                                                      −  𝑒𝑃
+                                                                                                                                ̂
+                                                                                                                                𝑞      − 𝛽 ⋅ 𝑠𝑖𝑔   𝑚
+                                                                                                                                                   ̂ (𝑐) (𝑐)
+                                                                                                                                                        𝑒 𝑃
+                                                                                                                                                             −  𝑒 𝑃
+                                                                                                                                                                       𝑞
+                                                                                                                                                                       ̂                     (36)
+                                                                                                 𝑘                             𝑘         𝑘                           𝑘       𝑘
+                                                                                                                                                                               𝑞
+which shows that the 𝑆 𝑘 → 0 as 𝑡 → ∞. Hence, the proposed controller
+                                                                                                  Utilizing the symmetry of the function 𝑠𝑖𝑔(∇𝑟 𝜙𝑘                           ) 𝑝 , the theoretical
+(19) can guarantee global asymptotic stability while avoiding obstacles.
+                                                                                              proof is presented for the case ∇𝑟 𝜙𝑘 > 0 (the derivation for ∇𝑟 𝜙𝑘 < 0
+It ﬁnishes the proof.
+                                                                                              follows in a similar manner). Thus, the Eq. (36) can be further simpliﬁed
+Lemma 1. [50] Suppose 𝑉 (𝑥 ) ∶ ℝ𝑛 → ℝ is a positive-deﬁnite function, for
+scalars 𝑎1 > 0, 𝑎2 > 0, 0 < 𝑎3 < 1, if 𝑉̇ (𝑥 ) ≤ −𝑎1 𝑉 (𝑥 ) − 𝑎2 𝑉 𝑎3 (𝑥 ), then 𝑉 (𝑥 )                   (             ( (𝑐) )2 (𝑐) )     (             ( (𝑐) )2 (𝑐) ) 𝑝
+                                                                                                                                                                        𝑞
+
+                                                                                              𝑒̇ (𝑐) = −𝛼   ̂
+                                                                                                            𝑚 (𝑐) (𝑐)
+                                                                                                                 𝑒    −  𝑒      𝑞
+                                                                                                                                ̂      − 𝛽   𝑚
+                                                                                                                                             ̂ (𝑐) (𝑐)
+                                                                                                                                                  𝑒    −  𝑒      𝑞
+                                                                                                                                                                 ̂                           (37)
+can reach the equilibrium in ﬁnite time. In addition,                                            𝑃
+                                                                                                 𝑘                 𝑃       𝑃   𝑘         𝑘          𝑃       𝑃    𝑘       𝑘
+
+                                                                                                     Next, the candidate Lyapunov function is selected as
+                             ( 𝑎 𝑉 (𝑥 )1−𝑎3 + 𝑎 )
+                   1
+𝑇reach ≤ 𝑡0 +              ln 1      0         2
+                                                                                 (30)                1 ( (𝑐) )2
+              𝑎1 (1 − 𝑎3 )             𝑎2                                                     𝑉𝑃𝑘 ,𝑐 =  𝑒                                                                                    (38)
+                                                                                                     2 𝑃𝑘
+where 𝑇reach reﬂects the convergence time.
+                                                                                              subsequently, taking its derivative to time that
+Lemma 2. [51] Suppose 𝑉 (𝑥 ) is a smooth positive-deﬁnite function and
+𝑉̇ (𝑥 ) + 𝜒𝑉 𝜖 (𝑥 ) is a negative semi-deﬁne function for 𝜖 ∈ (0, 1) and 𝜒 ∈ ℝ+ ,             𝑉̇ 𝑃𝑘 ,𝑐 = 𝑒 (𝑐) 𝑒̇ (𝑐)
+                                                                                                           𝑃 𝑃𝑘        𝑘
+then there exists an area such that any 𝑉 (𝑥 ) which starts from 𝑉 (𝑥0 ) can                                      [  (             ( )2 (𝑐) )          (           ( )2 (𝑐) ) 𝑝 ]
+                                                                                                                                                                                    𝑞
+reach 𝑉 (𝑥 ) = 0 in ﬁnite time. Moreover,                                                              = 𝑒(𝑐)    − 𝛼 𝑚̂ (𝑐) 𝑒(𝑐) − 𝑒(𝑐)   𝑞̂     − 𝛽 𝑚̂ (𝑐) 𝑒(𝑐) − 𝑒(𝑐)      𝑞̂
+                                                                                                          𝑃𝑘                 𝑃𝑘       𝑃𝑘                     𝑃𝑘       𝑃𝑘
+                                                                                                                    𝑞[                                                            )𝑞 ]       (39)
+                                                                                                                                  1− (                   )    (
+                                                                                                                                    𝑞
+                                                                                                                 1+
+     𝑉 1−𝜖 (𝑥 0 )                                                                                      = (𝑒 (𝑐)
+                                                                                                            𝑃
+                                                                                                                ) 𝑝 − 𝛼(𝑒 (𝑐) 𝑃
+                                                                                                                                 ) 𝑝 𝑚̂ (𝑐) − 𝑒 (𝑐)
+                                                                                                                                                𝑃
+                                                                                                                                                    𝑞̂(𝑐) − 𝛽 𝑚̂ (𝑐) − 𝑒 (𝑐)
+                                                                                                                                                                         𝑃
+                                                                                                                                                                             𝑞̂(𝑐) 𝑝
+                                                                                                               𝑘                         𝑘                   𝑘                   𝑘
+𝑇𝑠 ≤                                                                             (31)
+     𝜒(1 − 𝜖)                                                                                                      𝑝+𝑞
+                                                                                                                    2𝑝
+                                                                                                       ≤ −𝑉𝑃 ,𝑐 Λ3
+where 𝑇𝑠 is the time needed to reach 𝑉 (𝑥 ) = 0.                                                                   𝑘
+
+                                                                                              where
+Theorem 2. Considering the eﬀect of the sliding manifold (16) and the
+controller (19), the system error 𝑒 𝑃𝑘 will converge to zero within a ﬁnite                           {                                                         )𝑞 }
+                                                                                                                1− (                   )   (
+                                                                                                                  𝑞
+time. In other words, by integrating the obstacle avoidance of APF and the                    Λ3 = min 𝛼(𝑒 (𝑐)
+                                                                                                           𝑃
+                                                                                                               ) 𝑝 𝑚̂ (𝑐) − 𝑒 (𝑐)
+                                                                                                                              𝑃
+                                                                                                                                  𝑞̂(𝑐) + 𝛽 𝑚̂ (𝑐) − 𝑒 (𝑐)
+                                                                                                                                                       𝑃
+                                                                                                                                                           𝑞̂(𝑐) 𝑝                           (40)
+                                                                                                                           𝑘                         𝑘                   𝑘
+rapid convergence of SMC, the pursuit spacecraft can ensure safe ﬂight and
+                                                                                              Combining Lemma 2 and Step 1, it can be concluded that the system
+accomplish encirclement hunting of the non-cooperative target within a ﬁnite
+                                                                                              error 𝑒 𝑃𝑘 can converge to the equilibrium in ﬁnite time. In other words,
+time.
+                                                                                              by integrating the obstacle avoidance of APF and the rapid convergence
+Proof. The proof of Theorem 2 consists of two steps. The ﬁrst step shows                      of SMC, the pursuit spacecraft can ensure safe ﬂight and accomplish
+that the auxiliary state 𝑆 𝑘 can reach 𝑆 𝑘 = 0 within ﬁnite time. Based on                    encirclement hunting of the non-cooperative target within a ﬁnite time.
+Eqs. (24) and (25), the following can be obtained                                             It ﬁnishes the proof.
+
+                                                                                          7
+
+===== PDF PAGE 008 =====
+
+H. Liang, Z. Yin, C. Wei et al.                                                                                Aerospace Science and Technology 171 (2026) 111672
+
+
+
+
+                                          Fig. 6. Comparative simulation results between Monte Carlo and STTM.
+
+
+
+
+5. Numerical simulations                                                         identical target state information (it should be noted that the non-
+                                                                                 cooperative target coincides with the virtual spacecraft before the eva-
+    In this section, to validate the eﬀectiveness of the proposed method         sion maneuver. Therefore, its position and velocity are both zero in the
+for predicting the reachable area of the non-cooperative target, a com-          LVLH coordinate system of the virtual spacecraft), a single-round pre-
+parative simulation is conducted against the conventional and widely             diction of the reachable area is conducted using the STTM. The results
+adopted Monte Carlo approach [52,53]. Furthermore, space pursuit sim-            are subsequently compared with the Monte Carlo simulation results, as
+ulations are then designed and conducted considering the maneuvering             shown in the Fig. 6.
+uncertainty of the non-cooperative target. The results validate the ef-              The comparative simulation results with a control time step of 0.02
+fectiveness of the proposed multi-spacecraft cooperative encirclement            seconds are shown in Fig. 6. The results show that 99.8% of the trajecto-
+hunting strategy.                                                                ries from 1500 Monte Carlo simulations lie within the reachable area by
+                                                                                 the STTM for the non-cooperative target, which conﬁrms the eﬀective-
+5.1. Comparative analysis of STTM and Monte Carlo simulations for                ness of the proposed method according to the 3𝜎 criterion. Moreover, the
+reachable area prediction                                                        3D visualization indicates that the reachable area of the non-cooperative
+                                                                                 target does not exhibit a conical shape. Instead, its central axis
+    In the comparative simulation experiments, the Monte Carlo method            evolves along the reference trajectory and presents a certain degree of
+is selected as the benchmark for comparison because it provides a sta-           curvature.
+tistically reliable and accurate reference for constructing the reach-               To provide clearer insight into the experimental results, simulations
+able area of the non-cooperative target. Its high prediction precision           were conducted in MATLAB/Simulink using an Intel 12th Generation
+is achieved through extensive random samplings that statistically cover          Core i7 processor. The 1500 Monte Carlo simulations required 4.845
+a wide range of possible target maneuvers, making it suitable for verify-        seconds to complete, while the STTM computed the same reachable area
+ing the reliability of the proposed method. In contrast, other approaches        in only 0.0329 seconds. This signiﬁcant diﬀerence highlights the com-
+discussed in the Introduction, such as analytical or linearized reachable-       putational eﬃciency of the proposed method.
+area estimation methods, rely on simpliﬁed dynamic assumptions or
+ﬁxed maneuvering models. These methods are diﬃcult to apply in sce-
+narios involving strong nonlinearity or high maneuvering uncertainty,            5.2. Multi-spacecraft cooperative encirclement hunting simulation
+where the control inputs of the non-cooperative target are unknown.
+Therefore, the Monte Carlo method is chosen as the baseline compari-                 To verify the applicability of the proposed method in multi-
+son method in the experiment.                                                    spacecraft cooperative encirclement hunting tasks, the non-cooperative
+    To predict the reachable area of the non-cooperative target, a Monte         target is assumed to perform random maneuvers based on the parame-
+Carlo simulation approach with 1500 trials is performed based on the             ters listed in Table 1, while the pursuer spacecraft employ the APF-SMC
+target state information shown in Table 1. Furthermore, based on the             controller to establish the encirclement conﬁguration.
+
+                                                                             8
+
+===== PDF PAGE 009 =====
+
+H. Liang, Z. Yin, C. Wei et al.                                                                                                              Aerospace Science and Technology 171 (2026) 111672
+
+
+                Table 1
+                Stochastic control input information of the non-                                                   Table 4
+                cooperative target.                                                                                Parameters of the comparative simulation experiments.
+                  Parameters                             Values                                                      Type                     Parameters
+                                                 −2
+                  Standard deviation 𝜎 𝜂 (m ⋅ s )        [0.7, 0.6, 0.65]T                                           Control parameters       𝐾 𝑃 = 1 × 10−4 I 3×3 , 𝐾 𝐷 = 1 × 10−1 I 3×3
+                  Time constant 𝜏                        [2700, 2300, 2670]T                                         APF parameters           𝜇𝐴 = 1 × 10−4 , 𝜇𝑅 = 0.25, 𝜅 = 50
+                  Prediction horizon (s)                 3
+
+
+Table 2                                                                                              sents the reachable area of the non-cooperative target. Since the target’s
+Initial states of the spacecraft in the ECI coordinate system.                                       control inputs follow the Gaussian distribution deﬁned in Eq. (4) during
+ Spacecraft                  Initial position (m)                  Initial velocity (m/s)            ﬂight, the size and shape of the reachable area vary continuously over
+                        [                        ]T                [                       ]T        time. For visualization purposes, the mean values are used to generate
+ Non-Cooperative Target 6877.630, 73.589, 39.952 × 103              −92.676, 6685.9, 3632.1
+                        [                        ]T                [                       ]T        the plots, which may visually result in longer avoidance paths for the
+ Pursuit spacecraft 1    6877.575, 71.831, 38.997 × 103             −90.242, 6695.9, 3636.3
+                        [                        ]T                [                       ]T        pursuit spacecraft.
+ Pursuit spacecraft 2    6877.461, 75.345, 40.906 × 103             −102.67, 6755.9, 3668.1
+                        [                        ]T                [                       ]T            As illustrated in Figs. 8 and 9, the formation error of the pursuit
+ Pursuit spacecraft 3    6877.545, 71.849, 38.962 × 103             −90.412, 6725.8, 3652.1
+                        [                        ]T                [                       ]T        spacecraft converges rapidly to zero in ﬁnite time, enabling the estab-
+ Pursuit spacecraft 4    6877.494, 74.007, 40.225 × 103             −93.201, 6725.8, 3635.1
+                        [                        ]T                [                       ]T
+ Pursuit spacecraft 5    6877.550, 73.569, 39.987 × 103             −90.405, 6725.8, 3650.1          lishment of a high-precision encirclement conﬁguration while simulta-
+                        [                        ]T                [                       ]T
+ Pursuit spacecraft 6    6877.510, 73.607, 39.917 × 103             −92.601, 6725.8, 3632.1          neously reducing the risk of escape by the non-cooperative target. More-
+                                                                                                     over, it is important to note that the pursuit spacecraft are able to avoid
+ Table 3                                                                                             entering the predicted reachable area of the non-cooperative target dur-
+ APF-SMC controller parameters.                                                                      ing ﬂight by incorporating the obstacle avoidance capability of the APF.
+                                                                                                     This enhances ﬂight safety and eﬀectively reduces the overall cost of the
+   Type                      Parameters
+                                                                                                     encirclement hunting missions.
+   Sliding manifold          𝛼 = 3, 𝛽 = 2, 𝑝 = 13, 𝑞 = 9                                                 Further, to verify the generality and adaptability of the proposed
+   Control parameters        𝜌 = 8 × 10−2 I 3×3 , 𝜆 = 4 × 10−3 I 3×3 , 𝛾 = 0.2                       multi-spacecraft cooperative encirclement strategy, several additional
+   APF parameters            𝑀 = 2.5 × 10−3 I 3×3 , 𝑃 = 5 × 10−6 I 3×3 , 𝜔𝑖 = 1, 𝜓𝑖 = 1, 𝑁 𝑖 =
+                             5 × 10−4 I 3×3
+                                                                                                     simulations are designed according to typical mission scenarios, as
+                                                                                                     shown in Fig. 10. Where the simulation I represents the case where
+                                                                                                     all pursuit spacecraft are released simultaneously on orbit, as shown
+                                                                                                     in Fig. 10a; Moreover, the proposed multi-spacecraft cooperative en-
+                                                                                                     circlement strategy can still achieve convergence and maintain stabil-
+                                                                                                     ity when the pursuit spacecraft start from widely separated positions in
+                                                                                                     simulation II; Finally, simulation III reﬂects a typical constellation-based
+                                                                                                     cooperative pursuit scenario.
+                                                                                                         As shown in Figs. 7 and 10, the proposed multi-spacecraft coopera-
+                                                                                                     tive encirclement strategy achieves global convergence and stable for-
+                                                                                                     mation maintenance in diﬀerent initial spatial distributions of the pur-
+                                                                                                     suit spacecraft. It shows that the proposed method has the potential to
+                                                                                                     adapt to most practical mission scenarios.
+
+                                                                                                     5.3. Comparison with existing cooperative encirclement methods
+
+                                                                                                         In this subsection, comparative simulations are performed between
+                                                                                                     the proposed approach and the non-cooperative target capture method
+                                                                                                     presented in [31] to verify the advantages of the proposed strategy.
+                                                                                                         It should be noted that the maneuvering capability of the non-
+Fig. 7. Simulation result of the proposed multi-spacecraft cooperative encir-                        cooperative target is unknown beforehand. Therefore, the conventional
+clement method.
+                                                                                                     Apollonius sphere approach does not apply to the conﬁguration de-
+                                                                                                     sign. Instead, a static encirclement sphere conﬁguration is employed to
+    Considering that encirclement hunting missions generally pursue tar-                             achieve the encirclement hunting of the target. Furthermore, Ref[31].
+get capture with minimal resource expenditure, the decision-making                                   predicts the motion of the non-cooperative target based on the CW equa-
+process is assumed to prioritize pursuit spacecraft in closer proximity                              tions, and the APF method is introduced to ensure the ﬂight safety of
+to the non-cooperative target. Without loss of generality, the pursuit                               the pursuit spacecraft. The speciﬁc combined potential ﬁeld is given:
+spacecraft are assumed to have similar orbital elements and are initially
+located in a region relatively close to the non-cooperative target, as de-                                         𝜇𝐴 𝜌2𝑘       ∑
+                                                                                                                                𝑁
+                                                                                                                                  𝜇𝑅
+tailed in Table 2.                                                                                   𝑈 (𝑟 𝑃𝑘 ) =            −                                                               (41)
+                                                                                                                     2          𝑖=1
+                                                                                                                                      𝑒𝜅𝜌𝑖
+    Table 3 presents the control gains and parameters associated with
+the APF-SMC. It is noted that the controller parameters are identical                                where 𝜌𝑘 and 𝜌𝑖 denote the distances to the corresponding desired target
+for all pursuit spacecraft. In addition, the encirclement conﬁguration                               and obstacle, respectively. 𝜇𝐴 and 𝜇𝑅 are the coeﬃcients of the attrac-
+gain 𝑘𝑐1 = 1.4 and 𝑘𝑐2 = 1.6, the maximum radius of the non-cooperative                              tive ﬁeld and the repulsive ﬁeld. In addition, a PD controller is designed
+target is 5 m.                                                                                       to guarantee the convergence of the encirclement conﬁguration of the
+    The simulation results of the multi-spacecraft cooperative encir-                                pursuit spacecraft. The detailed parameters used in the experiments are
+clement hunting mission are shown in Figs. 7–9. Where the grid                                       given in Table 4.
+lines in Fig. 7 represent the encirclement conﬁguration formed by the                                    To ensure the reliability of the experimental results, the comparative
+pursuit spacecraft, whose size and shape vary with the reachable area                                simulation experiments are carried out under the same mission environ-
+of the non-cooperative target. Meanwhile, the solid blue region repre-                               ment and parameter settings. Speciﬁcally, the maneuvering uncertainty
+
+                                                                                                 9
+
+===== PDF PAGE 010 =====
+
+H. Liang, Z. Yin, C. Wei et al.                                                                                   Aerospace Science and Technology 171 (2026) 111672
+
+
+
+
+                                      Fig. 8. Relative position error of the pursuit spacecraft under the proposed method.
+
+
+
+
+                                          Fig. 9. Control inputs of the pursuit spacecraft under the proposed method.
+
+
+
+
+                                   Fig. 10. Simulation results of the proposed method for representative mission scenarios.
+
+
+of the non-cooperative target is given in Table 1, and the initial states of        stable encirclement state cannot be maintained. This oscillatory phe-
+the spacecraft are listed in Table 2. The corresponding simulation results          nomenon illustrates the challenge of maintaining a persistent encir-
+are shown in Figs. 11 and 12.                                                       clement when facing a non-cooperative target exhibiting uncertain mo-
+    As shown in Figs. 11 and 12, the existing method in Ref[31].                    tion. In contrast, the proposed method ensures a stable and convergent
+cannot accurately predict the motion trend of the non-cooperative                   encirclement throughout the process, as shown in Figs. 7 and 10. It can
+target, which can only achieve a transient encirclement conﬁgura-                   show that the proposed method can eﬀectively predict the motion be-
+tion. During the process, the target repeatedly alternates between be-              havior of the non-cooperative target and generate smoother and safer
+ing encircled and escaping from the conﬁguration, indicating that a                 control inputs.
+
+
+
+
+                                                                               10
+
+===== PDF PAGE 011 =====
+
+H. Liang, Z. Yin, C. Wei et al.                                                                                       Aerospace Science and Technology 171 (2026) 111672
+
+
+
+
+                                  Fig. 11. Simulation result of multi-spacecraft cooperative encirclement under the existing method.
+
+
+
+
+                                         Fig. 12. Relative position error of the pursuit spacecraft under the existing method.
+
+
+6. Conclusions                                                                         single computation, resulting in a 147-fold increase in computational ef-
+                                                                                       ﬁciency. Meanwhile, the designed APF-SMC controller ensures fast con-
+    This paper proposes a novel strategy for achieving cooperative en-                 vergence in ﬁnite time, enabling the pursuit spacecraft to safely and
+circlement hunting of a non-cooperative target using multiple pursuit                  rapidly form the encirclement conﬁguration.
+spacecraft. In contrast to methods that approximate the target’s motion                    In future work, we will focus on addressing the identiﬁed limitations
+with a single trajectory, the proposed approach improves estimation ac-                of the proposed method and enhancing its robustness and adaptability
+curacy by predicting the reachable area of the non-cooperative target                  under complex and highly maneuverable conditions. Speciﬁcally, we
+based on STTM. Then, considering the strong stochastic characteristics                 will focus on improving the accuracy of the state estimation of the non-
+of the target’s maneuvering capability, the T-H equations are employed                 cooperative target to enhance the applicability of the reachable area
+to model the dynamics. Compared to the CW equations, the T-H for-                      prediction. In addition, we will develop more systematic strategies for
+mulation avoids restrictive orbital assumptions and improves the gen-                  conﬁguration design and assignment as the number of pursuit spacecraft
+eralization of the proposed method across various mission scenarios.                   increases.
+Furthermore, a dynamic encirclement conﬁguration based on the vir-
+tual structure approach is proposed to adapt in real time to the target’s              CRediT authorship contribution statement
+reachable area. To continue, a hybrid control strategy combining arti-
+ﬁcial potential ﬁeld and sliding mode control (APF-SMC) is developed,                     Hao Liang: Writing – review & editing, Writing – original draft,
+ensuring the pursuit spacecraft’s ﬂight safety while eﬀectively executing              Validation, Software, Methodology, Formal analysis, Conceptualization;
+the encirclement hunting tasks. Finally, the simulation results demon-                 Zeyang Yin: Writing – review & editing, Supervision, Investigation,
+strate that the reachable area prediction based on the STTM achieves re-               Formal analysis; Caisheng Wei: Supervision, Project administration,
+sults comparable to those of 1500 Monte Carlo simulations with only a                  Methodology, Investigation; Yongfang Xie: Writing – review & editing,
+
+                                                                                  11
+
+===== PDF PAGE 012 =====
+
+H. Liang, Z. Yin, C. Wei et al.                                                                                                           Aerospace Science and Technology 171 (2026) 111672
+
+
+Investigation, Formal analysis; Xiaofang Chen: Supervision, Investiga-                              [24] H. Gong, S. Gong, J. Li, Pursuit–evasion game for satellites based on continu-
+tion, Formal analysis.                                                                                   ous thrust reachable domain, IEEE Trans. Aerosp. Electron Syst. 56 (6) (2020)
+                                                                                                         4626–4637.
+                                                                                                    [25] Z. Hall, P. Singla, K. Johnson, Reachability-based search for tracking of noncooper-
+Data availability                                                                                        ative maneuvering satellites in data sparse environment, The J. Astronaut. Sci. 70
+                                                                                                         (2) (2023) 9.
+                                                                                                    [26] Y. Zhang, B. Zhu, M. Cheng, S. Li, Trajectory optimization for spacecraft autonomous
+    No data was used for the research described in the article.
+                                                                                                         rendezvous and docking with compound state-triggered constraints, Aerosp. Sci.
+                                                                                                         Technol. 127 (2022) 107733.
+Declaration of interests                                                                            [27] Y. Xu, N. Qi, Z. Li, M. Huo, Z. Fan, Research on proximity strategies for pursuit-
+                                                                                                         evasion game with non-cooperative targets in space, Aerosp. Sci. Technol. 158
+                                                                                                         (2025) 109899.
+    The authors declare that they have no known competing ﬁnancial                                  [28] S. Boone, J. McMahon, Orbital guidance using higher-order state transition tensors,
+interests or personal relationships that could have appeared to inﬂuence                                 J. Guidance, Contr. Dynam. 44 (3) (2021) 493–504.
+the work reported in this paper.                                                                    [29] K. Jin, Z. Yin, Y. Lei, Y. Zhang, X. Zhang, Nonlinear covariance analysis-Based robust
+                                                                                                         rendezvous trajectory design by improved diﬀerential evolution method, Aerospace
+                                                                                                         9 (5) (2022) 277.
+Acknowledgements                                                                                    [30] Q. Dong, Z. Xingyu, L.I. Xiangyu, Conﬁguration uncertainty propagation of
+                                                                                                         gravitational-wave observatory using a directional state transition tensor, Chin. J.
+                                                                                                         Aeronaut. 37 (12) (2024) 174–191.
+   This work was supported by the National Key R&D Program of China
+                                                                                                    [31] J. Cutler, M. Wilde, A. Rivkin, B. Kish, I. Silver, Artiﬁcial potential ﬁeld guidance for
+(NO. 2022YFC2204800), the National Natural Science Foundation of                                         capture of non-cooperative target objects by chaser swarms, in: 2022 IEEE Aerospace
+China (NO. 62373379), and the Natural Science Foundation of Hunan                                        Conference (AERO), IEEE, 2022, pp. 1–12.
+Province (NO. 2024JJ6482).                                                                          [32] X. Fang, C. Wang, L. Xie, J. Chen, Cooperative pursuit with multi-pursuer and one
+                                                                                                         faster free-moving evader, IEEE Trans Cybern 52 (3) (2020) 1405–1414.
+                                                                                                    [33] Y. Zhang, Y. Liu, J. Yang, Z. Lu, J. Zhang, Attitude-orbit coupled control of gravita-
+References                                                                                               tional wave detection spacecraft with communication delays, Sensors 23 (6) (2023)
+                                                                                                         3233.
+ [1] M. Tipaldi, R. Iervolino, P.R. Massenio, Reinforcement learning in spacecraft con-             [34] Y. Song, X. Chen, Z. Yin, Y. Liao, C. Wei, Robust attitude coordinated control for
+     trol applications: advances, prospects, and challenges, Annu. Rev. Contr. 54 (2022)                 gravitational-wave detection spacecraft formation with large-scale communication
+     1–23.                                                                                               delays, Acta Astronaut. 221 (2024) 34–45.
+ [2] Y. Gao, D. Li, S.S. Ge, Time-synchronized tracking control for 6-DOF spacecraft in             [35] Q. Qu, K. Liu, W. Wang, J. Lü, Spacecraft proximity maneuvering and rendezvous
+     rendezvous and docking, IEEE Trans Aerosp Electron Syst 58 (3) (2021) 1676–1691.                    with collision avoidance based on reinforcement learning, IEEE Trans. Aerosp. Elec-
+ [3] N.R. Boone, R.A. Bettinger, Spacecraft survivability in the natural debris environ-                 tron. Syst. 58 (6) (2022) 5823–5834.
+     ment near the stable earth-Moon lagrange points, Adv. Space Res. 67 (8) (2021)                 [36] K. Zhang, M. Li, Z. Hu, X. Yang, K.-K. Zhang, Periodic event-triggered and self-
+     2319–2332.                                                                                          triggered control of spacecraft rendezvous system with input delay, IEEE Trans. Au-
+ [4] S. Wei, T. Dong, Z. Liu, H. Di, Q. Zhang, S. Jin, Spectral clustering-based controller              tom. Sci. Eng. (2024).
+     placement approach in LEO satellite networks, Space: Sci. Technol. 5 (2025) 0200.              [37] D.K. Geller, Linear covariance techniques for orbital rendezvous analysis and au-
+ [5] Z. Liu, Y. Hao, S. Xu, Z. Dang, Optimal impulsive rendezvous for approaching geo-                   tonomous onboard mission planning, J. Guidance, Contr. Dynam. 29 (6) (2006)
+     stationary earth orbit targets with terminal conﬁguration constraints, Space: Sci.                  1404–1414.
+     Technol. 4 (2024) 0157.                                                                        [38] Y. Msala, O. Hamed, M. Talea, M. Aboulfatah, A new method for improving the
+ [6] K. Cui, H. Lin, C. Zhao, Adjusting the catastrophic collision model using outer prob-               fairness of multi-robot task allocation by balancing the distribution of tasks, Journal
+     ability measure theory, Acta Astronaut. 219 (2024) 826–831.                                         of Robotics and Control (JRC) 4 (6) (2023) 743–753.
+ [7] L. Giudici, C. Colombo, A. Horstmann, F. Letizia, S. Lemmens, Density-based evolu-             [39] A. Samiei, L. Sun, Distributed matching-by-clone hungarian-based algorithm for task
+     tionary model of the space debris environment in low-Earth orbit, Acta Astronaut.                   allocation of multiagent systems, IEEE Trans. Rob. 40 (2023) 851–863.
+     219 (2024) 115–127.                                                                            [40] W. Gao, K. Li, C. Wei, Satellite cluster formation reconﬁguration based on the bifur-
+ [8] C. Liu, J. Xu, X. Yue, RBF Neural network-based cooperative electromagnetic                         cating potential ﬁeld, Aerospace 9 (3) (2022) 137.
+     takeover control for large-scale failed spacecraft, IEEE Trans. Aerosp. Electron. Syst.        [41] S. Li, C. Liu, Z. Sun, Finite-time distributed hierarchical control for satellite cluster
+     early access (2025). 1–11                                                                           with collision avoidance, Aerosp. Sci. Technol. 114 (2021) 106750.
+ [9] M. Zhuang, T. Liguo, L.I. Kehang, S. Shenmin, Fixed-time position coordinated track-           [42] C. Wei, X. Wu, B. Xiao, J. Wu, C. Zhang, Adaptive leader-following performance
+     ing control for spacecraft formation ﬂying with collision avoidance, Chin. J. Aero-                 guaranteed formation control for multiple spacecraft with collision avoidance and
+     naut. 34 (11) (2021) 182–199.                                                                       connectivity assurance, Aerosp. Sci. Technol. 120 (2022) 107266.
+[10] W. Wang, C. Li, Y. Guo, Relative position coordinated control for spacecraft                   [43] C. Zhou, Y. Hu, S. Chen, C. Li, Generalized newton/jacobian-free/krylov iteration-
+     formation ﬂying with obstacle/collision avoidance, Nonlinear Dyn. 104 (2021)                        based successive convexiﬁcation for rapid trajectory optimization, Aerosp. Sci. Tech-
+     1329–1342.                                                                                          nol. 161 (2025) 110121.
+[11] Y. Liu, Y. Zhang, J. Jiang, C. Li, Multiple-to-one orbital pursuit: a computational            [44] Y. Xing, Z. Yin, C. Wei, H. Wei, X. Chen, Obstacle-Avoidance safety-Guaranteed
+     game strategy, IEEE Trans. Aerosp. Electron. Syst. 61 (2024) 2213–2225.                             rendezvous control with a velocity safety corridor and prescribed performance, J.
+[12] B. Tian, P. Li, H. Lu, Q. Zong, L. He, Distributed pursuit of an evader with collision              Aerosp. Eng. 37 (5) (2024) 04024054.
+     and obstacle avoidance, IEEE Trans. Cybern. 52 (12) (2021) 13512–13520.                        [45] J. Wang, M. Yang, D. Wang, T. Wang, Distributed average consensus attitude syn-
+[13] B. Yang, P. Liu, J. Feng, S. Li, Two-stage pursuit strategy for incomplete-information              chronization of multi rigid spacecrafts with predeﬁned time event-triggered sliding
+     impulsive space pursuit-evasion mission using reinforcement learning, Aerospace 8                   mode control, Aerosp. Sci. Technol. 159 (2025) 109975.
+     (10) (2021) 299.                                                                               [46] S.A. Kasaeian, M. Ebrahimi, A survey on sliding mode manifolds for space systems
+[14] K.A. Cavalieri, N. Satak, J.E. Hurtado, Incomplete information pursuit-evasion                      guidance and control, Aerosp. Sci. Technol. (2025) 110619.
+     games with uncertain relative dynamics, in: AIAA Guidance, Navigation, and Con-                [47] L. Ge, J. Song, Y. Shen, C. Liu, Q. Fu, S. Song, D. Xiao, Model predictive torque
+     trol Conference, 2014, p. 0971.                                                                     control of a novel multilevel power converter for four-Phase SRMs, IEEE Trans. Ind.
+[15] V. Vittaldev, R.P. Russell, R. Linares, Spacecraft uncertainty propagation using gaus-              Electron. (2025).
+     sian mixture models and polynomial chaos expansions, J. Guidance, Contr. Dynam.                [48] L. Cao, D. Qiao, J. Xu, Suboptimal artiﬁcial potential function sliding mode con-
+     39 (12) (2016) 2615–2626.                                                                           trol for spacecraft rendezvous with obstacle avoidance, Acta Astronaut. 143 (2018)
+[16] Z. Li, H. Zhu, Y. Luo, An escape strategy in orbital pursuit-evasion games with in-                 133–146.
+     complete information, Science China Technol. Sci. 64 (3) (2021) 559–570.                       [49] M. Mancini, D. Ruggiero, Artiﬁcial potential ﬁeld and sliding mode control for space-
+[17] X. Tang, D. Ye, L. Huang, Z. Sun, J. Sun, Pursuit-evasion game switching strate-                    craft attitude maneuver with actuation and pointing constraints, Contr. Eng. Pract.
+     gies for spacecraft with incomplete-information, Aerosp. Sci. Technol. 119 (2021)                   162 (2025) 106373.
+     107112.                                                                                        [50] Z. Zhu, Y. Xia, M. Fu, Attitude stabilization of rigid spacecraft with ﬁnite-time con-
+[18] K. Zhang, Y. Zhang, H. Shi, H. Huang, S. Bi, J. Ye, H. Wang, Escape-zone-based op-                  vergence, Int. J. Robust Nonlinear Contr. 21 (6) (2011) 686–702.
+     timal evasion guidance against multiple orbital pursuers, IEEE Trans. Aerosp. Elec-            [51] Y. Xia, J. Zhang, K. Lu, N. Zhou, Y. Xia, J. Zhang, K. Lu, N. Zhou, Finite-time tracking
+     tron. Syst. 59 (6) (2023) 7698–7714.                                                                control of rigid spacecraft under actuator saturations and faults, Finite Time and
+[19] X. Lin, G. Zhang, Continuous-thrust reachable set for linear relative motion near                   Cooperative Control of Flight Vehicles (2019) 141–169.
+     elliptical orbits, IEEE Trans. Aerosp. Electron. Syst. 59 (6) (2023) 9117–9127.                [52] Y. Yin, M. Wang, Y. Shi, H. Zhang, Midcourse correction of earth-Moon distant ret-
+[20] H. Zhang, G. Zhang, Reachable domain of ground track with a single impulse, IEEE                    rograde orbit transfer trajectories based on high-order state transition tensors, As-
+     Trans. Aerosp. Electron. Syst. 57 (2) (2020) 1105–1122.                                             trodynamics 7 (3) (2023) 335–349.
+[21] C. Xia, G. Zhang, Y. Geng, Reachable domain with a single coplanar impulse con-                [53] C. Giordano, Characterization of Gauss–Markov stochastic sequences for mission
+     sidering the target-visit constraint, Adv. Space Res. 69 (10) (2022) 3847–3855.                     analysis, Astrodynamics 8 (1) (2024) 135–148.
+[22] D. Xue, J. Li, H. Baoyin, F. Jiang, Reachable domain for spacecraft with a single
+     impulse, J. Guidance, Contr. Dynam. 33 (3) (2010) 934–942.
+[23] E. Liu, Y. Yan, Y. Yang, Analysis and determination of capture area for space debris
+     removal based on reachable domain, Adv. Space Res. 68 (3) (2021) 1613–1626.
+
+
+                                                                                               12
+

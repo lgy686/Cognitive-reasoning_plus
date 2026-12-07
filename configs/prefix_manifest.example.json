@@ -1,0 +1,10 @@
+{
+  "degradation": "clean",
+  "parts": [
+    {
+      "metrics": "data/upstream/part1/metrics.json",
+      "scores": "data/upstream/part1/scores.npz",
+      "windows": "data/upstream/part1/windows_test.npz"
+    }
+  ]
+}

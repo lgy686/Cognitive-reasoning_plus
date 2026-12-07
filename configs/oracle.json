@@ -1,0 +1,26 @@
+{
+  "mode": "oracle",
+  "archive": "data/behavior_dataset_scale_v5r_two_body_j2",
+  "ledger": "configs/archive_groups.csv",
+  "output": "outputs/oracle",
+  "horizon_s": 1800,
+  "anchor_seconds": [
+    1800,
+    3600,
+    5400,
+    7200,
+    9000
+  ],
+  "variant": "full",
+  "regularization_C": [
+    0.1,
+    1,
+    10
+  ],
+  "alpha": 0.1,
+  "top_k": 2,
+  "seed": 2026,
+  "support_weights": [
+    0
+  ]
+}
