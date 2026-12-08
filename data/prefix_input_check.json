@@ -1,0 +1,414 @@
+{
+  "root": "E:\\python_save\\madLEO\\behavior_sim\\output",
+  "archive": "E:\\python_save\\madLEO\\behavior_sim\\output\\behavior_dataset_scale_v5r_two_body_j2",
+  "counts": {
+    "scores": 1345,
+    "提前量非零或未标明": 1231,
+    "lead0": 114
+  },
+  "required_splits": [
+    "calibration",
+    "test",
+    "train"
+  ],
+  "lead0_archives": {
+    "E:\\python_save\\madLEO\\behavior_sim\\output\\ast_supplement_v1\\data\\chain": 3,
+    "E:\\python_save\\madLEO\\behavior_sim\\output\\ast_supplement_v1\\data\\control": 3,
+    "E:\\python_save\\madLEO\\behavior_sim\\output\\ast_supplement_v1\\data\\duration": 3,
+    "E:\\python_save\\madLEO\\behavior_sim\\output\\ast_supplement_v1\\data\\geometry": 3,
+    "E:\\python_save\\madLEO\\behavior_sim\\output\\ast_supplement_v1\\data\\orbit": 3,
+    "E:\\python_save\\madLEO\\behavior_sim\\output\\behavior_dataset_scale_v5r_two_body_j2": 21,
+    "E:\\python_save\\madLEO\\behavior_sim\\output\\mstcn_comparison_v1\\data\\chain": 15,
+    "E:\\python_save\\madLEO\\behavior_sim\\output\\mstcn_comparison_v1\\data\\control": 15,
+    "E:\\python_save\\madLEO\\behavior_sim\\output\\mstcn_comparison_v1\\data\\duration": 15,
+    "E:\\python_save\\madLEO\\behavior_sim\\output\\mstcn_comparison_v1\\data\\geometry": 15,
+    "E:\\python_save\\madLEO\\behavior_sim\\output\\mstcn_comparison_v1\\data\\orbit": 15,
+    "E:\\python_save\\madLEO\\behavior_sim\\output\\paper_supplement_v1\\data\\iid": 3
+  },
+  "groups": [
+    {
+      "checkpoint": "47d8a7fa8d608a38818f46f89894c0123d1f14dc37f06024fed17ebcf4547731",
+      "normalizer": "fa0375daa58db75f8e06110b359e96186b61a11a671bef2354cd64c2963667fd",
+      "ablation": "none",
+      "parts": {
+        "test": [
+          {
+            "metrics": "E:\\python_save\\madLEO\\behavior_sim\\output\\ast_supplement_v1\\evaluations\\eval_source_mstcn_0_2026\\metrics.json",
+            "scores": "E:\\python_save\\madLEO\\behavior_sim\\output\\ast_supplement_v1\\evaluations\\eval_source_mstcn_0_2026\\scores.npz",
+            "windows": "E:\\python_save\\madLEO\\behavior_sim\\output\\ast_supplement_v1\\windows\\source_L0\\windows_test.npz"
+          }
+        ]
+      },
+      "missing_splits": [
+        "calibration",
+        "train"
+      ]
+    },
+    {
+      "checkpoint": "6b9a8a6b5436389f81a9ada26c162c41c0d5b0f4c0a924b5d6c4a11fbb12bbc4",
+      "normalizer": "fa0375daa58db75f8e06110b359e96186b61a11a671bef2354cd64c2963667fd",
+      "ablation": "none",
+      "parts": {
+        "test": [
+          {
+            "metrics": "E:\\python_save\\madLEO\\behavior_sim\\output\\ast_supplement_v1\\evaluations\\eval_source_mstcn_0_2027\\metrics.json",
+            "scores": "E:\\python_save\\madLEO\\behavior_sim\\output\\ast_supplement_v1\\evaluations\\eval_source_mstcn_0_2027\\scores.npz",
+            "windows": "E:\\python_save\\madLEO\\behavior_sim\\output\\ast_supplement_v1\\windows\\source_L0\\windows_test.npz"
+          }
+        ]
+      },
+      "missing_splits": [
+        "calibration",
+        "train"
+      ]
+    },
+    {
+      "checkpoint": "1ae5ab8f246e1d0625aca0a007c4c4d2cbd0a749f195145e71d85d4a2651a71e",
+      "normalizer": "fa0375daa58db75f8e06110b359e96186b61a11a671bef2354cd64c2963667fd",
+      "ablation": "none",
+      "parts": {
+        "test": [
+          {
+            "metrics": "E:\\python_save\\madLEO\\behavior_sim\\output\\ast_supplement_v1\\evaluations\\eval_source_mstcn_0_2028\\metrics.json",
+            "scores": "E:\\python_save\\madLEO\\behavior_sim\\output\\ast_supplement_v1\\evaluations\\eval_source_mstcn_0_2028\\scores.npz",
+            "windows": "E:\\python_save\\madLEO\\behavior_sim\\output\\ast_supplement_v1\\windows\\source_L0\\windows_test.npz"
+          }
+        ]
+      },
+      "missing_splits": [
+        "calibration",
+        "train"
+      ]
+    },
+    {
+      "checkpoint": "14e7439b1f315319fc5396011a19122a1a8875c7ea71db00d6a3369e077d0063",
+      "normalizer": "fa0375daa58db75f8e06110b359e96186b61a11a671bef2354cd64c2963667fd",
+      "ablation": "none",
+      "parts": {
+        "test": [
+          {
+            "metrics": "E:\\python_save\\madLEO\\behavior_sim\\output\\mstcn_comparison_v1\\evaluations\\eval_source_mstcn_L0_s2026\\metrics.json",
+            "scores": "E:\\python_save\\madLEO\\behavior_sim\\output\\mstcn_comparison_v1\\evaluations\\eval_source_mstcn_L0_s2026\\scores.npz",
+            "windows": "E:\\python_save\\madLEO\\behavior_sim\\output\\mstcn_comparison_v1\\windows\\source_L0\\windows_test.npz"
+          }
+        ]
+      },
+      "missing_splits": [
+        "calibration",
+        "train"
+      ]
+    },
+    {
+      "checkpoint": "809c9b08bbba40a9d3956c98ea1f2a38448adb79915ce43e5fd515adaa97d79b",
+      "normalizer": "fa0375daa58db75f8e06110b359e96186b61a11a671bef2354cd64c2963667fd",
+      "ablation": "none",
+      "parts": {
+        "test": [
+          {
+            "metrics": "E:\\python_save\\madLEO\\behavior_sim\\output\\mstcn_comparison_v1\\evaluations\\eval_source_mstcn_L0_s2027\\metrics.json",
+            "scores": "E:\\python_save\\madLEO\\behavior_sim\\output\\mstcn_comparison_v1\\evaluations\\eval_source_mstcn_L0_s2027\\scores.npz",
+            "windows": "E:\\python_save\\madLEO\\behavior_sim\\output\\mstcn_comparison_v1\\windows\\source_L0\\windows_test.npz"
+          }
+        ]
+      },
+      "missing_splits": [
+        "calibration",
+        "train"
+      ]
+    },
+    {
+      "checkpoint": "f944983c1ffbb3bfd26c004d7d171230686a2132da7d1275415885c843481714",
+      "normalizer": "fa0375daa58db75f8e06110b359e96186b61a11a671bef2354cd64c2963667fd",
+      "ablation": "none",
+      "parts": {
+        "test": [
+          {
+            "metrics": "E:\\python_save\\madLEO\\behavior_sim\\output\\mstcn_comparison_v1\\evaluations\\eval_source_mstcn_L0_s2028\\metrics.json",
+            "scores": "E:\\python_save\\madLEO\\behavior_sim\\output\\mstcn_comparison_v1\\evaluations\\eval_source_mstcn_L0_s2028\\scores.npz",
+            "windows": "E:\\python_save\\madLEO\\behavior_sim\\output\\mstcn_comparison_v1\\windows\\source_L0\\windows_test.npz"
+          }
+        ]
+      },
+      "missing_splits": [
+        "calibration",
+        "train"
+      ]
+    },
+    {
+      "checkpoint": "03c15a73ae1931b75dcb6e0859023e2cda275b989b24357652fda572c343ad6a",
+      "normalizer": "fa0375daa58db75f8e06110b359e96186b61a11a671bef2354cd64c2963667fd",
+      "ablation": "none",
+      "parts": {
+        "test": [
+          {
+            "metrics": "E:\\python_save\\madLEO\\behavior_sim\\output\\mstcn_comparison_v1\\evaluations\\eval_source_mstcn_original_compact_L0_s2026\\metrics.json",
+            "scores": "E:\\python_save\\madLEO\\behavior_sim\\output\\mstcn_comparison_v1\\evaluations\\eval_source_mstcn_original_compact_L0_s2026\\scores.npz",
+            "windows": "E:\\python_save\\madLEO\\behavior_sim\\output\\mstcn_comparison_v1\\windows\\source_L0\\windows_test.npz"
+          }
+        ]
+      },
+      "missing_splits": [
+        "calibration",
+        "train"
+      ]
+    },
+    {
+      "checkpoint": "fa40e6ab9bdbf108dbc31ed9b52020befcd99f8b4237a617417249a6a9d80763",
+      "normalizer": "fa0375daa58db75f8e06110b359e96186b61a11a671bef2354cd64c2963667fd",
+      "ablation": "none",
+      "parts": {
+        "test": [
+          {
+            "metrics": "E:\\python_save\\madLEO\\behavior_sim\\output\\mstcn_comparison_v1\\evaluations\\eval_source_mstcn_original_compact_L0_s2027\\metrics.json",
+            "scores": "E:\\python_save\\madLEO\\behavior_sim\\output\\mstcn_comparison_v1\\evaluations\\eval_source_mstcn_original_compact_L0_s2027\\scores.npz",
+            "windows": "E:\\python_save\\madLEO\\behavior_sim\\output\\mstcn_comparison_v1\\windows\\source_L0\\windows_test.npz"
+          }
+        ]
+      },
+      "missing_splits": [
+        "calibration",
+        "train"
+      ]
+    },
+    {
+      "checkpoint": "2ba46fd52da6d044b54f67afa43e23236a98e848ebe1eec4a33984410b906310",
+      "normalizer": "fa0375daa58db75f8e06110b359e96186b61a11a671bef2354cd64c2963667fd",
+      "ablation": "none",
+      "parts": {
+        "test": [
+          {
+            "metrics": "E:\\python_save\\madLEO\\behavior_sim\\output\\mstcn_comparison_v1\\evaluations\\eval_source_mstcn_original_compact_L0_s2028\\metrics.json",
+            "scores": "E:\\python_save\\madLEO\\behavior_sim\\output\\mstcn_comparison_v1\\evaluations\\eval_source_mstcn_original_compact_L0_s2028\\scores.npz",
+            "windows": "E:\\python_save\\madLEO\\behavior_sim\\output\\mstcn_comparison_v1\\windows\\source_L0\\windows_test.npz"
+          }
+        ]
+      },
+      "missing_splits": [
+        "calibration",
+        "train"
+      ]
+    },
+    {
+      "checkpoint": "873971b83e77bfaac367197dc803397b9d14fb190404d413d0e025c8d31f39f5",
+      "normalizer": "fa0375daa58db75f8e06110b359e96186b61a11a671bef2354cd64c2963667fd",
+      "ablation": "none",
+      "parts": {
+        "test": [
+          {
+            "metrics": "E:\\python_save\\madLEO\\behavior_sim\\output\\mstcn_comparison_v1\\evaluations\\eval_source_mstcn_original_full_L0_s2026\\metrics.json",
+            "scores": "E:\\python_save\\madLEO\\behavior_sim\\output\\mstcn_comparison_v1\\evaluations\\eval_source_mstcn_original_full_L0_s2026\\scores.npz",
+            "windows": "E:\\python_save\\madLEO\\behavior_sim\\output\\mstcn_comparison_v1\\windows\\source_L0\\windows_test.npz"
+          }
+        ]
+      },
+      "missing_splits": [
+        "calibration",
+        "train"
+      ]
+    },
+    {
+      "checkpoint": "e74092fbf864eecf9d703442051bdd919085bf30a3b8cac75a2088378d8da2cb",
+      "normalizer": "fa0375daa58db75f8e06110b359e96186b61a11a671bef2354cd64c2963667fd",
+      "ablation": "none",
+      "parts": {
+        "test": [
+          {
+            "metrics": "E:\\python_save\\madLEO\\behavior_sim\\output\\mstcn_comparison_v1\\evaluations\\eval_source_mstcn_original_full_L0_s2027\\metrics.json",
+            "scores": "E:\\python_save\\madLEO\\behavior_sim\\output\\mstcn_comparison_v1\\evaluations\\eval_source_mstcn_original_full_L0_s2027\\scores.npz",
+            "windows": "E:\\python_save\\madLEO\\behavior_sim\\output\\mstcn_comparison_v1\\windows\\source_L0\\windows_test.npz"
+          }
+        ]
+      },
+      "missing_splits": [
+        "calibration",
+        "train"
+      ]
+    },
+    {
+      "checkpoint": "ad27f9a5217f95740920d74c7640c69e1c4e3c39486e71b46b27bd0acb453773",
+      "normalizer": "fa0375daa58db75f8e06110b359e96186b61a11a671bef2354cd64c2963667fd",
+      "ablation": "none",
+      "parts": {
+        "test": [
+          {
+            "metrics": "E:\\python_save\\madLEO\\behavior_sim\\output\\mstcn_comparison_v1\\evaluations\\eval_source_mstcn_original_full_L0_s2028\\metrics.json",
+            "scores": "E:\\python_save\\madLEO\\behavior_sim\\output\\mstcn_comparison_v1\\evaluations\\eval_source_mstcn_original_full_L0_s2028\\scores.npz",
+            "windows": "E:\\python_save\\madLEO\\behavior_sim\\output\\mstcn_comparison_v1\\windows\\source_L0\\windows_test.npz"
+          }
+        ]
+      },
+      "missing_splits": [
+        "calibration",
+        "train"
+      ]
+    },
+    {
+      "checkpoint": "28e81ed9499072304bcaf7fe6eddd3fbbb46e4954185918f2c3119720d216faa",
+      "normalizer": "fa0375daa58db75f8e06110b359e96186b61a11a671bef2354cd64c2963667fd",
+      "ablation": "none",
+      "parts": {
+        "test": [
+          {
+            "metrics": "E:\\python_save\\madLEO\\behavior_sim\\output\\mstcn_comparison_v1\\evaluations\\eval_source_mstcn_shared_compact_L0_s2026\\metrics.json",
+            "scores": "E:\\python_save\\madLEO\\behavior_sim\\output\\mstcn_comparison_v1\\evaluations\\eval_source_mstcn_shared_compact_L0_s2026\\scores.npz",
+            "windows": "E:\\python_save\\madLEO\\behavior_sim\\output\\mstcn_comparison_v1\\windows\\source_L0\\windows_test.npz"
+          }
+        ]
+      },
+      "missing_splits": [
+        "calibration",
+        "train"
+      ]
+    },
+    {
+      "checkpoint": "de4f965973fa8ccf63be2e7080e22659d6f15be119ae06e99b6b8fa9af143c73",
+      "normalizer": "fa0375daa58db75f8e06110b359e96186b61a11a671bef2354cd64c2963667fd",
+      "ablation": "none",
+      "parts": {
+        "test": [
+          {
+            "metrics": "E:\\python_save\\madLEO\\behavior_sim\\output\\mstcn_comparison_v1\\evaluations\\eval_source_mstcn_shared_compact_L0_s2027\\metrics.json",
+            "scores": "E:\\python_save\\madLEO\\behavior_sim\\output\\mstcn_comparison_v1\\evaluations\\eval_source_mstcn_shared_compact_L0_s2027\\scores.npz",
+            "windows": "E:\\python_save\\madLEO\\behavior_sim\\output\\mstcn_comparison_v1\\windows\\source_L0\\windows_test.npz"
+          }
+        ]
+      },
+      "missing_splits": [
+        "calibration",
+        "train"
+      ]
+    },
+    {
+      "checkpoint": "d8bc597243bdcc6daf30b79baf37a8ca6ffc00f4f532d56faba2dc643e11c302",
+      "normalizer": "fa0375daa58db75f8e06110b359e96186b61a11a671bef2354cd64c2963667fd",
+      "ablation": "none",
+      "parts": {
+        "test": [
+          {
+            "metrics": "E:\\python_save\\madLEO\\behavior_sim\\output\\mstcn_comparison_v1\\evaluations\\eval_source_mstcn_shared_compact_L0_s2028\\metrics.json",
+            "scores": "E:\\python_save\\madLEO\\behavior_sim\\output\\mstcn_comparison_v1\\evaluations\\eval_source_mstcn_shared_compact_L0_s2028\\scores.npz",
+            "windows": "E:\\python_save\\madLEO\\behavior_sim\\output\\mstcn_comparison_v1\\windows\\source_L0\\windows_test.npz"
+          }
+        ]
+      },
+      "missing_splits": [
+        "calibration",
+        "train"
+      ]
+    },
+    {
+      "checkpoint": "5ecb4cedb246d2b5744f3e2cc3693d87ede32f6d6a349b3e5439895b3a5c58ef",
+      "normalizer": "fa0375daa58db75f8e06110b359e96186b61a11a671bef2354cd64c2963667fd",
+      "ablation": "none",
+      "parts": {
+        "test": [
+          {
+            "metrics": "E:\\python_save\\madLEO\\behavior_sim\\output\\mstcn_comparison_v1\\evaluations\\eval_source_mstcn_shared_full_L0_s2026\\metrics.json",
+            "scores": "E:\\python_save\\madLEO\\behavior_sim\\output\\mstcn_comparison_v1\\evaluations\\eval_source_mstcn_shared_full_L0_s2026\\scores.npz",
+            "windows": "E:\\python_save\\madLEO\\behavior_sim\\output\\mstcn_comparison_v1\\windows\\source_L0\\windows_test.npz"
+          }
+        ]
+      },
+      "missing_splits": [
+        "calibration",
+        "train"
+      ]
+    },
+    {
+      "checkpoint": "1d4472e323438fb5f07bd388a32a04e0b311e7722bf62340f88e56a6c0710561",
+      "normalizer": "fa0375daa58db75f8e06110b359e96186b61a11a671bef2354cd64c2963667fd",
+      "ablation": "none",
+      "parts": {
+        "test": [
+          {
+            "metrics": "E:\\python_save\\madLEO\\behavior_sim\\output\\mstcn_comparison_v1\\evaluations\\eval_source_mstcn_shared_full_L0_s2027\\metrics.json",
+            "scores": "E:\\python_save\\madLEO\\behavior_sim\\output\\mstcn_comparison_v1\\evaluations\\eval_source_mstcn_shared_full_L0_s2027\\scores.npz",
+            "windows": "E:\\python_save\\madLEO\\behavior_sim\\output\\mstcn_comparison_v1\\windows\\source_L0\\windows_test.npz"
+          }
+        ]
+      },
+      "missing_splits": [
+        "calibration",
+        "train"
+      ]
+    },
+    {
+      "checkpoint": "9adca75fba3ad640a631bbd99f80662d01d7d2e9692f74858d72f22cffca9b59",
+      "normalizer": "fa0375daa58db75f8e06110b359e96186b61a11a671bef2354cd64c2963667fd",
+      "ablation": "none",
+      "parts": {
+        "test": [
+          {
+            "metrics": "E:\\python_save\\madLEO\\behavior_sim\\output\\mstcn_comparison_v1\\evaluations\\eval_source_mstcn_shared_full_L0_s2028\\metrics.json",
+            "scores": "E:\\python_save\\madLEO\\behavior_sim\\output\\mstcn_comparison_v1\\evaluations\\eval_source_mstcn_shared_full_L0_s2028\\scores.npz",
+            "windows": "E:\\python_save\\madLEO\\behavior_sim\\output\\mstcn_comparison_v1\\windows\\source_L0\\windows_test.npz"
+          }
+        ]
+      },
+      "missing_splits": [
+        "calibration",
+        "train"
+      ]
+    },
+    {
+      "checkpoint": "8b29c5e17acea9138c23f1e4c66b1e82e64288d99a1a4b99c9bb30b2c2c187b7",
+      "normalizer": "a5eedeb620204827ce89b8fd657b9bb4e7915430c892c2141e7fd9e50287c5cb",
+      "ablation": "none",
+      "parts": {
+        "calibration": [
+          {
+            "metrics": "E:\\python_save\\madLEO\\behavior_sim\\output\\paper_supplement_v1\\calibration\\fixed__mstcn_L0_s2026__head\\metrics.json",
+            "scores": "E:\\python_save\\madLEO\\behavior_sim\\output\\paper_supplement_v1\\calibration\\fixed__mstcn_L0_s2026__head\\scores.npz",
+            "windows": "E:\\python_save\\madLEO\\behavior_sim\\output\\paper_supplement_v1\\windows\\fixed_L0\\windows_calibration.npz"
+          }
+        ]
+      },
+      "missing_splits": [
+        "test",
+        "train"
+      ]
+    },
+    {
+      "checkpoint": "156e426acc99eff9df99bc265377bd7a3cbd87ae9b2944027c9696e550d2d490",
+      "normalizer": "a5eedeb620204827ce89b8fd657b9bb4e7915430c892c2141e7fd9e50287c5cb",
+      "ablation": "none",
+      "parts": {
+        "calibration": [
+          {
+            "metrics": "E:\\python_save\\madLEO\\behavior_sim\\output\\paper_supplement_v1\\calibration\\fixed__mstcn_L0_s2027__head\\metrics.json",
+            "scores": "E:\\python_save\\madLEO\\behavior_sim\\output\\paper_supplement_v1\\calibration\\fixed__mstcn_L0_s2027__head\\scores.npz",
+            "windows": "E:\\python_save\\madLEO\\behavior_sim\\output\\paper_supplement_v1\\windows\\fixed_L0\\windows_calibration.npz"
+          }
+        ]
+      },
+      "missing_splits": [
+        "test",
+        "train"
+      ]
+    },
+    {
+      "checkpoint": "140c528880dd54058f55443fa69da024cbb2b560c2f59bb935b9ed24c390b284",
+      "normalizer": "a5eedeb620204827ce89b8fd657b9bb4e7915430c892c2141e7fd9e50287c5cb",
+      "ablation": "none",
+      "parts": {
+        "calibration": [
+          {
+            "metrics": "E:\\python_save\\madLEO\\behavior_sim\\output\\paper_supplement_v1\\calibration\\fixed__mstcn_L0_s2028__head\\metrics.json",
+            "scores": "E:\\python_save\\madLEO\\behavior_sim\\output\\paper_supplement_v1\\calibration\\fixed__mstcn_L0_s2028__head\\scores.npz",
+            "windows": "E:\\python_save\\madLEO\\behavior_sim\\output\\paper_supplement_v1\\windows\\fixed_L0\\windows_calibration.npz"
+          }
+        ]
+      },
+      "missing_splits": [
+        "test",
+        "train"
+      ]
+    }
+  ],
+  "eligible_combinations": 0,
+  "problems": [],
+  "issues": [
+    "主实验另需已核查的分组台账：data\\verified_groups.csv",
+    "当前档案没有唯一可匹配的完整分片组合，详见报告的 groups、missing_splits 和 problems。"
+  ]
+}
