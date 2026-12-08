@@ -1,0 +1,22 @@
+{
+  "python": "3.11.16 | packaged by Anaconda, Inc. | (main, Aug 27 2026, 14:36:16) [MSC v.1942 64 bit (AMD64)]",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "packages": {
+    "numpy": "1.26.4",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.6.1",
+    "joblib": "1.6.0"
+  },
+  "code": {
+    "calibration.py": "fe9b7c76bf98c4bc7f452bed58cda2c6049590577aa02f1a7ae8b01566c9f938",
+    "cases.py": "086d037e986e5d348a515991e6badf95f01f7eeb8d099b23329cb0e8cb299649",
+    "compare.py": "24a4a49e6f487991d3e8c3d058b892c23e4fa860bcf3f3e387f365b9b2d36325",
+    "dataset.py": "2462675aa3deca42e4ade735fbeddc6aae2cebafae13d2276ff9526a059f9934",
+    "export_prefix.py": "535df4f80d50ac6027368e49c633fde9815eea09e83f39db7dce5a853e6a5532",
+    "models.py": "fbb99fd2645445f6b355bbd9849de73fec29345321eabce4158ecc38077adbe7",
+    "run.py": "50b0fdc2ab23de364472f27af5e8b6663378e7d9953f212589ea35baa15ad9d2",
+    "suite.py": "423ce6b0463e208562b24abb59444c18a4706791411f26cb73a3b067713e2a2c",
+    "support.py": "109a0c61026abf5c171096ac05c3e0066a24cfda9ddca610aab5b19fc3373cc1",
+    "__init__.py": "56261f2550db78b980b87e0b6383aca6559b1938cb90297a6047aca39d81998c"
+  }
+}

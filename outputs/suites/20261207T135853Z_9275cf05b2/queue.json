@@ -1,0 +1,43 @@
+{
+  "suite": "oracle",
+  "status": "complete",
+  "steps": [
+    {
+      "name": "tests",
+      "command": [
+        "E:\\Anaconda\\anaconda\\envs\\madleo\\python.exe",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests"
+      ],
+      "log": "outputs\\suites\\20261207T135853Z_9275cf05b2\\tests.log",
+      "status": "complete"
+    },
+    {
+      "name": "oracle",
+      "command": [
+        "E:\\Anaconda\\anaconda\\envs\\madleo\\python.exe",
+        "-m",
+        "goal3.run",
+        "--config",
+        "outputs\\suites\\20261207T135853Z_9275cf05b2\\oracle.json"
+      ],
+      "log": "outputs\\suites\\20261207T135853Z_9275cf05b2\\oracle.log",
+      "status": "complete"
+    },
+    {
+      "name": "oracle_no_history",
+      "command": [
+        "E:\\Anaconda\\anaconda\\envs\\madleo\\python.exe",
+        "-m",
+        "goal3.run",
+        "--config",
+        "outputs\\suites\\20261207T135853Z_9275cf05b2\\oracle_no_history.json"
+      ],
+      "log": "outputs\\suites\\20261207T135853Z_9275cf05b2\\oracle_no_history.log",
+      "status": "complete"
+    }
+  ]
+}
