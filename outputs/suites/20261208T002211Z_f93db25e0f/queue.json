@@ -1,0 +1,35 @@
+{
+  "suite": "main",
+  "status": "failed",
+  "steps": [
+    {
+      "name": "tests",
+      "command": [
+        "E:\\Anaconda\\anaconda\\envs\\madleo\\python.exe",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests"
+      ],
+      "log": "outputs\\suites\\20261208T002211Z_f93db25e0f\\tests.log",
+      "status": "complete"
+    },
+    {
+      "name": "export_prefix",
+      "command": [
+        "E:\\Anaconda\\anaconda\\envs\\madleo\\python.exe",
+        "-m",
+        "goal3.export_prefix",
+        "--manifest",
+        "data/prefix_manifest.json",
+        "--out",
+        "outputs\\suites\\20261208T002211Z_f93db25e0f\\prefix"
+      ],
+      "log": "outputs\\suites\\20261208T002211Z_f93db25e0f\\export_prefix.log",
+      "status": "failed",
+      "error": "Command '['E:\\\\Anaconda\\\\anaconda\\\\envs\\\\madleo\\\\python.exe', '-m', 'goal3.export_prefix', '--manifest', 'data/prefix_manifest.json', '--out', 'outputs\\\\suites\\\\20261208T002211Z_f93db25e0f\\\\prefix']' returned non-zero exit status 1."
+    }
+  ],
+  "error": "Command '['E:\\\\Anaconda\\\\anaconda\\\\envs\\\\madleo\\\\python.exe', '-m', 'goal3.export_prefix', '--manifest', 'data/prefix_manifest.json', '--out', 'outputs\\\\suites\\\\20261208T002211Z_f93db25e0f\\\\prefix']' returned non-zero exit status 1."
+}
