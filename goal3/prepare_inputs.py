@@ -129,7 +129,17 @@ def main():
         elif summaries:
             best = min(summaries, key=lambda s: len(s["missing_splits"]))
             if best["missing_splits"]:
-                print("分片最齐的组仍缺少：" + ", ".join(f"windows_{s}.npz 及其配套评价" for s in best["missing_splits"]))
+                print("此模型组尚未配齐的上游划分：" + ", ".join(best["missing_splits"]))
+                dirs = {Path(part["windows"]).parent for parts in best["parts"].values() for part in parts}
+                for split in best["missing_splits"]:
+                    name = f"windows_{split}.npz"
+                    found = sorted(str(d / name) for d in dirs if (d / name).is_file())
+                    if found:
+                        print(f"  {split}：窗口已存在，但未匹配到同组评价和概率。窗口：{found[0]}")
+                    else:
+                        print(f"  {split}：此组已知窗口目录未见 {name}；其他目录是否有副本待核实。")
+                if not ledger.is_file():
+                    print("当前按整份档案索引检查；核定实验场景后，再判断实际需要哪些上游划分。")
             else:
                 print("同一划分有多份评价，需依据实验记录选定来源。")
     if problems:
